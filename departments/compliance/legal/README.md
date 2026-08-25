@@ -1,6 +1,6 @@
 # Legal / Compliance Agent
 
-> Agent ID: `LEGAL-001` · Trạng thái: `planned` · Phase: 0/1 (active — gate)
+> Agent ID: `LEGAL-001` · Trạng thái: `planned` · Phase applicability: 1 (gate)
 
 Phòng ban **pháp lý & tuân thủ** — legal research & compliance intelligence. Đứng NGOÀI Product Factory, là gate cứng (PASS/FLAG/BLOCK).
 

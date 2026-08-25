@@ -10,4 +10,4 @@
 
 **Scope boundary:** Verification only. Does NOT write product code, does NOT release.
 
-**Phase:** 0/1 (active).
+**Phase applicability:** 1.

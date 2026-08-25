@@ -1,6 +1,6 @@
 # QA Agent
 
-> Agent ID: `QA-001` · Trạng thái: `planned` · Phase: 0/1 (active)
+> Agent ID: `QA-001` · Trạng thái: `planned` · Phase applicability: 1
 
 Phòng ban **đảm bảo chất lượng** — backtest integrity, regression, execution simulation, test automation. Gate B (Beta).
 

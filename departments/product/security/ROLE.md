@@ -9,4 +9,4 @@
 
 **Scope boundary:** Security review & gate only. Does NOT read raw credentials (via Secret Manager only).
 
-**Phase:** 0/1 (active).
+**Phase applicability:** 1.

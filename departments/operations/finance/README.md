@@ -1,6 +1,6 @@
 # Finance / Ops Agent
 
-> Agent ID: `FINOPS-001` · Trạng thái: `planned` · Phase: 2 (dormant)
+> Agent ID: `FINOPS-001` · Trạng thái: `planned` · Phase applicability: 2
 
 Phòng ban **tài chính & vận hành** — bookkeeping, pricing/cost, budget.
 

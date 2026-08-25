@@ -9,4 +9,4 @@
 
 **Scope boundary:** Support only. No financial advice, no product changes.
 
-**Phase:** khi có user (dormant in Phase 0).
+**Phase applicability:** khi có user.

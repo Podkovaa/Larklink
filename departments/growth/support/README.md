@@ -1,6 +1,6 @@
 # Support Agent
 
-> Agent ID: `SUPPORT-001` · Trạng thái: `planned` · Phase: khi có user (dormant)
+> Agent ID: `SUPPORT-001` · Trạng thái: `planned` · Phase applicability: khi có user
 
 Phòng ban **chăm sóc khách hàng** — CS, FAQ, escalation.
 

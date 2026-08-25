@@ -9,4 +9,4 @@
 
 **Scope boundary:** Sales & onboarding. No profit guarantees, no financial advice.
 
-**Phase:** 2.5 (dormant in Phase 0).
+**Phase applicability:** 2.5.

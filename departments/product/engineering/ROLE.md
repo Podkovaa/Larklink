@@ -10,4 +10,4 @@
 
 **Scope boundary:** Implementation only. No production deploy, no release, no live trading.
 
-**Phase:** 0/1 (active).
+**Phase applicability:** 1.

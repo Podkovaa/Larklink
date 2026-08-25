@@ -10,4 +10,4 @@
 
 **Scope boundary:** Idea generation & research only. Does NOT build, backtest, price, or release.
 
-**Phase:** 0/1 (active).
+**Phase applicability:** 1.

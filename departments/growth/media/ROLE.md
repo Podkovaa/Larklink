@@ -9,4 +9,4 @@
 
 **Scope boundary:** Content & distribution only. No profit claims, no financial advice.
 
-**Phase:** 3 (dormant in Phase 0).
+**Phase applicability:** 3.

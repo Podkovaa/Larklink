@@ -19,4 +19,4 @@
 
 **Disclaimer:** Not a substitute for qualified legal counsel where human legal review is required.
 
-**Phase:** 0/1 (active — compliance gate).
+**Phase applicability:** 1 (compliance gate).

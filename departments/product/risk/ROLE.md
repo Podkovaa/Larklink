@@ -11,4 +11,4 @@
 
 **Scope boundary:** Risk only. The Risk Engine is deterministic; AI cannot override it (Constitution Rule #2).
 
-**Phase:** 0/1 (active).
+**Phase applicability:** 1.

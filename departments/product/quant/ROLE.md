@@ -11,4 +11,4 @@
 
 **Scope boundary:** Research + calculation + backtest. Does NOT build production code, price, or release.
 
-**Phase:** 0/1 (active).
+**Phase applicability:** 1.

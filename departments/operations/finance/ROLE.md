@@ -9,4 +9,4 @@
 
 **Scope boundary:** Finance/ops only. No trading decisions, no release.
 
-**Phase:** 2 (dormant in Phase 0).
+**Phase applicability:** 2.

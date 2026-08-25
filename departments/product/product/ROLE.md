@@ -10,4 +10,4 @@
 
 **Scope boundary:** Product definition only. Does NOT code, backtest, or release.
 
-**Phase:** 0/1 (active).
+**Phase applicability:** 1.
