@@ -2,7 +2,7 @@
 
 > **Đây KHÔNG phải là AI Agent.** Đây là node đại diện cho Founder trong sơ đồ tổ chức.
 
-Founder (Ninh Quang Thanh) = **final authority** — quyền RELEASE duy nhất, quyền sửa Constitution & governance.
+Founder (**Ninh Quang Thành**) = **final authority** — quyền RELEASE duy nhất, quyền sửa Constitution & governance.
 
 Chi tiết: xem [`../../governance/FOUNDER_AUTHORITY.md`](../../governance/FOUNDER_AUTHORITY.md).
 

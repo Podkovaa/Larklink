@@ -4,6 +4,7 @@
 
 **Responsibilities:**
 - Jurisdiction & financial-product classification.
+- **Per-region triage:** products ship global (Founder: Hà Nội, VN; customers: worldwide) → review per deployment jurisdiction; 1 region = 1 legal check, release gate mở theo vùng đã review (`FOUNDER_AUTHORITY.md` / `OPC_OPERATING_MODEL.md` §5).
 - Regulation research, platform terms (TradingView/Binance), licensing, IP, data rights, privacy.
 - Marketing claim review.
 - Produce Compliance Report with verdict.

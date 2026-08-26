@@ -9,7 +9,7 @@
 
 ## 1. Định danh & Vision
 
-- **OPC = One-Person Company** do Founder (Ninh Quang Thanh) điều hành. Bên trong là các **AI Agents đóng vai trò phòng ban**; Founder là người ra quyết định cuối.
+- **OPC = One-Person Company** do Founder (**Ninh Quang Thành**) điều hành. Bên trong là các **AI Agents đóng vai trò phòng ban**; Founder là người ra quyết định cuối.
 - **Hướng duy nhất:** xây hệ sinh thái **Trading Technology Products** cho **trader, investor và developer**, tập trung vào automated trading, strategy, risk management, AI trading và các công cụ hỗ trợ quyết định đầu tư.
 - **6 mảng sản phẩm (product surface):**
   1. **Trading Products** — indicator, strategy, bot.

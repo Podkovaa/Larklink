@@ -8,6 +8,7 @@
 
 | File | Nội dung |
 |---|---|
+| [OPC_OPERATING_MODEL.md](OPC_OPERATING_MODEL.md) | Mô hình vận hành "1 model 2 tiers" + 3 asset + backlog P1 |
 | [FOUNDER_AUTHORITY.md](FOUNDER_AUTHORITY.md) | Founder = final authority, quyền RELEASE duy nhất |
 | [AGENT_CONTRACT.md](AGENT_CONTRACT.md) | Schema chuẩn cho mọi agent contract |
 | [AGENT_PERMISSION_MATRIX.md](AGENT_PERMISSION_MATRIX.md) | Ma trận Read/Write/Execute/Approve/Release |

@@ -4,7 +4,19 @@
 
 ## Ai là Founder
 
-**Ninh Quang Thanh** — CEO / Founder của OPC. Founder không phải là AI Agent.
+| Thông tin | Giá trị |
+|---|---|
+| **Tên** | **Ninh Quang Thành** |
+| **Vai trò** | CEO / Founder của OPC — **không phải AI Agent** |
+| **GitHub** | https://github.com/Podkovaa/ (OPC repo hiện tại: `Podkovaa/overview-hub`) |
+| **Vị trí hiện tại** | Hà Nội, Việt Nam |
+| **Phạm vi khách hàng** | **Global** — sản phẩm build cho thị trường toàn cầu |
+
+### Jurisdiction policy (chốt Founder 2026-08-25)
+
+- Founder đặt tại **Hà Nội, Việt Nam**; nhưng sản phẩm phục vụ **thị trường global**.
+- **Legal Agent phải triage theo từng khu vực triển khai (per-jurisdiction)** trước khi release — mỗi vùng là 1 lần kiểm tra pháp lý riêng (theo `LEGAL_TRIAGE_RFC.md` / `PRODUCT_LIFECYCLE.md`).
+- Release Gate chỉ mở cho vùng nào Legal đã review xong vùng đó; **không dùng chung 1 verdict cho mọi vùng**.
 
 ## Quyền duy nhất của Founder
 
