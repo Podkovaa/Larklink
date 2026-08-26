@@ -109,6 +109,7 @@ Nhưng cả ba **phải được quản trị như asset** — không tự độ
 | **D12** | POC repo trên GitHub | POC repo = **`Podkovaa/product-lab`** (private). Push **core trước**; sau này mỗi sản phẩm = **1 mục/folder riêng** (hoặc repo riêng nếu cần). Chốt 2026-08-26. |
 | **D13** | Strategy versioned module | Strategy tách thành **module versioned trong `strategies/`** (SKU-bound) + **update path cho user** (versioning strategy, theo `CLAUDE.md` §8). Chốt 2026-08-26. |
 | **D14** | Kill switch hình thức | **Kết hợp cả hai:** in-process gate check từng lệnh (lớp chính) + **watchdog lightweight riêng** (lớp dự phòng khi main process chết + thao tác tay) + **Telegram alert**. Chưa build ngay (chưa có execution) nhưng **bắt buộc thiết kế đúng từ đầu khi build Execution (P1-BUILD)**. Chốt 2026-08-26. |
+| **D15** | Vùng ưu tiên Legal Triage | Triển khai trước: **Việt Nam + Mỹ**; các vùng khác triage theo rollout sau. Chốt 2026-08-26 — **đóng open item #2, P1-03 input đủ**. |
 
 ---
 
@@ -130,6 +131,7 @@ Nhưng cả ba **phải được quản trị như asset** — không tự độ
 | Liability | Nếu bot loss tiền thì liability model? |
 
 > **Jurisdiction đã chốt (Founder, 2026-08-25):** Founder tại **Hà Nội, Việt Nam**; sản phẩm build **global** (khách hàng toàn cầu). Hệ quả: **Legal Triage chạy per-jurisdiction** — mỗi khu vực triển khai là 1 lần triage/legal review riêng; Release Gate mở theo từng vùng đã review, không dùng chung 1 verdict cho mọi vùng (xem `FOUNDER_AUTHORITY.md` → Jurisdiction policy).
+> **Vùng triển khai ưu tiên (chốt 2026-08-26, D15):** **Việt Nam + Mỹ** trước; các vùng khác triage theo rollout.
 
 → Verdict: `LOW / MEDIUM / HIGH / BLOCKED` (theo `LEGAL_TRIAGE_RFC.md` / `PRODUCT_LIFECYCLE.md`).
 
@@ -222,7 +224,7 @@ Mỗi case phải trả lời *"Founder này làm điều gì mà OPC của mìn
 ## 9. Open items (chờ Founder)
 
 1. ~~**POC repo access**~~ — **ĐÃ ĐÓNG (2026-08-26, D9):** POC repo = `C:\Workspace\pj03-AI CRYPTO TRADING AGENT` (pj03) → GitHub **`Podkovaa/product-lab`** (D12). OPC repo: `Podkovaa/opc`. **P1-01 hoàn tất** (`opc-p1-01-v0.1` → `governance/P1_POC_ARCHITECTURE_REVIEW.md`).
-2. **Legal Triage input — đã nhận một phần (2026-08-25):** Founder tại **Hà Nội, Việt Nam**; khách hàng **global** → triage chạy **per-region** (xem §5). Còn lại cần Founder chốt: **thứ tự vùng ưu tiên** (region nào triển khai trước) để Legal tập trung research đúng vùng khi chạy P1-03.
+2. ~~**Legal Triage input**~~ — **ĐÃ ĐỦ (2026-08-26, D15):** Founder tại **Hà Nội, Việt Nam**; khách hàng **global**; triage chạy **per-region** (xem §5); **vùng ưu tiên = Việt Nam + Mỹ**, các vùng khác theo rollout. **P1-03 sẵn sàng chạy.**
 3. ~~**Kill switch hình thức**~~ — **ĐÃ CHỐT (2026-08-26, D14):** kết hợp in-process gate + watchdog riêng + Telegram alert; build tại P1-BUILD (Execution).
 4. **P1-02 Productization Review** — sẵn sàng chạy sau khi Founder approve (input: P1-01 + D10–D13).
 
