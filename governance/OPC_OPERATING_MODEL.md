@@ -37,8 +37,8 @@ Nếu coi là 1 factory mà vertical đầu tiên (Trading Technology) chạy *t
 
 | Tầng | Repo | Mục tiêu | Không phải |
 |---|---|---|---|
-| **LAB (ngắn)** | POC repo | Discover → Experiment → Validate → Generate Evidence | không bị ép tuân thủ toàn bộ production architecture của OPC |
-| **FACTORY (dài)** | OPC repo | Govern → Productize → Release → Sell → Operate | không phải nơi thử nghiệm strategy lung tung |
+| **LAB (ngắn)** | POC repo = `C:\Workspace\pj03-AI CRYPTO TRADING AGENT` (pj03) | Discover → Experiment → Validate → Generate Evidence | không bị ép tuân thủ toàn bộ production architecture của OPC |
+| **FACTORY (dài)** | OPC repo = `C:\Workspace\OPC` → `Podkovaa/opc` | Govern → Productize → Release → Sell → Operate | không phải nơi thử nghiệm strategy lung tung |
 
 ---
 
@@ -103,6 +103,7 @@ Nhưng cả ba **phải được quản trị như asset** — không tự độ
 | **D6** | Market Intelligence | `OPC_MARKET_INTELLIGENCE/` phục vụ Product Factory, **không research vô hạn**. Mỗi case phải trả lời *"Founder này làm gì mà OPC áp dụng được?"* — không chỉ *"kiếm bao nhiêu tiền"*. |
 | **D7** | No-code-first | **Không** bắt đầu Phase 1 bằng code Trading System. Task đầu là **P1 Architecture Review** (POC → map component → experimental/reusable/product-grade → output `PRODUCTIZATION_REVIEW.md`). |
 | **D8** | FOUNDER GATE | Thêm gate **APPROVE / ITERATE** giữa P1-05 (Product Definition) và Build. Product Definition là nơi **Founder** chốt business direction, **không phải Agent**. Khác Gate A (build feasibility). |
+| **D9** | POC repo xác định | POC/LAB tier = **pj03** (`C:\Workspace\pj03-AI CRYPTO TRADING AGENT`); FACTORY tier = OPC repo (`C:\Workspace\OPC` → `Podkovaa/opc`). Chốt 2026-08-26 — đóng open item #1, **P1-01 được phép chạy**. |
 
 ---
 
@@ -215,7 +216,7 @@ Mỗi case phải trả lời *"Founder này làm điều gì mà OPC của mìn
 
 ## 9. Open items (chờ Founder)
 
-1. **POC repo access** — P1-01 / P1-02 cần truy cập POC repo (project khác). Founder GitHub đã biết: `https://github.com/Podkovaa/` (OPC repo hiện tại: `Podkovaa/overview-hub`). **Chưa chạy P1-01 khi chưa có đường dẫn chính xác POC repo.**
+1. ~~**POC repo access**~~ — **ĐÃ ĐÓNG (2026-08-26, D9):** POC repo = `C:\Workspace\pj03-AI CRYPTO TRADING AGENT` (pj03). Founder GitHub: `https://github.com/Podkovaa/` · OPC repo: `Podkovaa/opc`. **P1-01 đang chạy.**
 2. **Legal Triage input — đã nhận một phần (2026-08-25):** Founder tại **Hà Nội, Việt Nam**; khách hàng **global** → triage chạy **per-region** (xem §5). Còn lại cần Founder chốt: **thứ tự vùng ưu tiên** (region nào triển khai trước) để Legal tập trung research đúng vùng khi chạy P1-03.
 
 > Đã chốt (không còn open): Distribution Discovery = P1-04; MI scaffold = defer đến khi P1-04 cần case.
