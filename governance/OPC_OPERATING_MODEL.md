@@ -110,6 +110,7 @@ Nhưng cả ba **phải được quản trị như asset** — không tự độ
 | **D13** | Strategy versioned module | Strategy tách thành **module versioned trong `strategies/`** (SKU-bound) + **update path cho user** (versioning strategy, theo `CLAUDE.md` §8). Chốt 2026-08-26. |
 | **D14** | Kill switch hình thức | **Kết hợp cả hai:** in-process gate check từng lệnh (lớp chính) + **watchdog lightweight riêng** (lớp dự phòng khi main process chết + thao tác tay) + **Telegram alert**. Chưa build ngay (chưa có execution) nhưng **bắt buộc thiết kế đúng từ đầu khi build Execution (P1-BUILD)**. Chốt 2026-08-26. |
 | **D15** | Vùng ưu tiên Legal Triage | Triển khai trước: **Việt Nam + Mỹ**; các vùng khác triage theo rollout sau. Chốt 2026-08-26 — **đóng open item #2, P1-03 input đủ**. |
+| **D16** | Legal Triage verdict | P1-03 (VN+US): **C1 Indicator = LOW/PASS (cả 2 vùng)** · C2 Signal = MEDIUM/FLAG · C3 Bot = HIGH/FLAG→BLOCK. Xác nhận thứ tự C1→C2→C3. C2/C3 cần qualified counsel trước launch; C3 launch ngoài VN/US trước. Xem `artifacts/legal/P1-03_LEGAL_TRIAGE_VN_US.md`. Chốt 2026-08-26. |
 
 ---
 
