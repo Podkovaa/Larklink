@@ -122,3 +122,17 @@ Kết luận P1-01: **ITERATE trước khi productize** — danh sách red flag 
 ---
 
 > **Nguyên tắc:** file này là artifact P1-01 — Agent chỉ tổng hợp + đề xuất; mọi quyết định (A–D) chờ Founder chốt, ghi vào Decision Log `OPC_OPERATING_MODEL.md` §4. Không tự ý mở P1-02 trước khi Founder approve.
+
+---
+
+## 8. Addendum — Founder decisions (2026-08-26)
+
+Trả lời open questions §7 — chi tiết tại `OPC_OPERATING_MODEL.md` §4 (D10–D13):
+
+| Câu hỏi | Quyết định Founder |
+|---|---|
+| SKU claim (A1) | **Multi-symbol portfolio** (+0.15–0.26R) — D10 |
+| `.agents/skills/` (B2) | **Purge ngay, chờ Security review** — D11 (đã xóa khỏi agent workspace) |
+| POC repo + versioning (D4) | **`Podkovaa/product-lab`** (private), push core trước; sau này mỗi sản phẩm 1 mục/folder riêng — D12 |
+| Strategy layer (A2) | **Có** — module versioned `strategies/` + update path cho user — D13 |
+| Kill switch hình thức (B3) | **Chưa chốt** — đã giải thích 2 hình thức (in-process gate / watchdog riêng / kết hợp); quyết định trước P1-BUILD |
