@@ -135,4 +135,4 @@ Trả lời open questions §7 — chi tiết tại `OPC_OPERATING_MODEL.md` §4
 | `.agents/skills/` (B2) | **Purge ngay, chờ Security review** — D11 (đã xóa khỏi agent workspace) |
 | POC repo + versioning (D4) | **`Podkovaa/product-lab`** (private), push core trước; sau này mỗi sản phẩm 1 mục/folder riêng — D12 |
 | Strategy layer (A2) | **Có** — module versioned `strategies/` + update path cho user — D13 |
-| Kill switch hình thức (B3) | **Chưa chốt** — đã giải thích 2 hình thức (in-process gate / watchdog riêng / kết hợp); quyết định trước P1-BUILD |
+| Kill switch hình thức (B3) | **Đã chốt (D14):** kết hợp in-process gate + watchdog riêng + Telegram alert; build tại P1-BUILD |

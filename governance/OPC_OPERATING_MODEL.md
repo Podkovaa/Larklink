@@ -108,6 +108,7 @@ Nhưng cả ba **phải được quản trị như asset** — không tự độ
 | **D11** | `.agents/skills/` purge | **Purge ngay** (đã xóa khỏi agent workspace 2026-08-26, chờ **Security review**) — 18 Binance skills (wallet/payment/trading) là bypass execution-chain. **Không tái thêm skill LLM nào trước khi Security Agent review.** |
 | **D12** | POC repo trên GitHub | POC repo = **`Podkovaa/product-lab`** (private). Push **core trước**; sau này mỗi sản phẩm = **1 mục/folder riêng** (hoặc repo riêng nếu cần). Chốt 2026-08-26. |
 | **D13** | Strategy versioned module | Strategy tách thành **module versioned trong `strategies/`** (SKU-bound) + **update path cho user** (versioning strategy, theo `CLAUDE.md` §8). Chốt 2026-08-26. |
+| **D14** | Kill switch hình thức | **Kết hợp cả hai:** in-process gate check từng lệnh (lớp chính) + **watchdog lightweight riêng** (lớp dự phòng khi main process chết + thao tác tay) + **Telegram alert**. Chưa build ngay (chưa có execution) nhưng **bắt buộc thiết kế đúng từ đầu khi build Execution (P1-BUILD)**. Chốt 2026-08-26. |
 
 ---
 
@@ -222,7 +223,7 @@ Mỗi case phải trả lời *"Founder này làm điều gì mà OPC của mìn
 
 1. ~~**POC repo access**~~ — **ĐÃ ĐÓNG (2026-08-26, D9):** POC repo = `C:\Workspace\pj03-AI CRYPTO TRADING AGENT` (pj03) → GitHub **`Podkovaa/product-lab`** (D12). OPC repo: `Podkovaa/opc`. **P1-01 hoàn tất** (`opc-p1-01-v0.1` → `governance/P1_POC_ARCHITECTURE_REVIEW.md`).
 2. **Legal Triage input — đã nhận một phần (2026-08-25):** Founder tại **Hà Nội, Việt Nam**; khách hàng **global** → triage chạy **per-region** (xem §5). Còn lại cần Founder chốt: **thứ tự vùng ưu tiên** (region nào triển khai trước) để Legal tập trung research đúng vùng khi chạy P1-03.
-3. **Kill switch hình thức (open)** — Founder cần chốt: in-process gate / watchdog riêng / kết hợp (đã giải thích 2026-08-26, xem P1-01 §7-B3). Chưa cần build ngay (chưa có execution) nhưng **phải chốt trước P1-BUILD**.
+3. ~~**Kill switch hình thức**~~ — **ĐÃ CHỐT (2026-08-26, D14):** kết hợp in-process gate + watchdog riêng + Telegram alert; build tại P1-BUILD (Execution).
 4. **P1-02 Productization Review** — sẵn sàng chạy sau khi Founder approve (input: P1-01 + D10–D13).
 
 > Đã chốt (không còn open): Distribution Discovery = P1-04; MI scaffold = defer đến khi P1-04 cần case.
