@@ -110,7 +110,12 @@ Nhưng cả ba **phải được quản trị như asset** — không tự độ
 | **D13** | Strategy versioned module | Strategy tách thành **module versioned trong `strategies/`** (SKU-bound) + **update path cho user** (versioning strategy, theo `CLAUDE.md` §8). Chốt 2026-08-26. |
 | **D14** | Kill switch hình thức | **Kết hợp cả hai:** in-process gate check từng lệnh (lớp chính) + **watchdog lightweight riêng** (lớp dự phòng khi main process chết + thao tác tay) + **Telegram alert**. Chưa build ngay (chưa có execution) nhưng **bắt buộc thiết kế đúng từ đầu khi build Execution (P1-BUILD)**. Chốt 2026-08-26. |
 | **D15** | Vùng ưu tiên Legal Triage | Triển khai trước: **Việt Nam + Mỹ**; các vùng khác triage theo rollout sau. Chốt 2026-08-26 — **đóng open item #2, P1-03 input đủ**. |
-| **D16** | Legal Triage verdict | P1-03 (VN+US): **C1 Indicator = LOW/PASS (cả 2 vùng)** · C2 Signal = MEDIUM/FLAG · C3 Bot = HIGH/FLAG→BLOCK. Xác nhận thứ tự C1→C2→C3. C2/C3 cần qualified counsel trước launch; C3 launch ngoài VN/US trước. Xem `artifacts/legal/P1-03_LEGAL_TRIAGE_VN_US.md`. Chốt 2026-08-26. |
+| **D17** | Mô hình vốn | Toàn bộ là dự án cá nhân — vốn của Founder, **không kêu gọi vốn ngoài**. Vốn khởi đầu: **$500**. Chốt 2026-08-26 (xem `governance/DESK_OS_RFC.md`). |
+| **D18** | Test thị trường trước | Chạy **Futures vốn nhỏ trước** (Binance; OKX sau) để test lợi nhuận, trước khi mở desk khác. Desk khác cần min vốn theo đề xuất (RFC §5). Chốt 2026-08-26. |
+| **D19** | Lộ trình vốn live | **Paper/testnet → small live khi qua gate từng desk** (giữ D1). Chốt 2026-08-26. |
+| **D20** | KPI | Agent soạn + đề xuất; **Founder duyệt cuối** sau chỉnh sửa (RFC §8). Chốt 2026-08-26. |
+| **D21** | Ưu tiên & hạ tầng | Chạy **song song** Desk OS + Product Factory; build lên **VPS 24/7 + AI Agent điều phối**; satellites **pj03 (spot)** + **pj04 (futures)** tích hợp vào hệ thống tổng. Chốt 2026-08-26. |
+| **D22** | Approve DESK_OS_RFC + cấp vốn theo rủi ro | Founder **APPROVE** `DESK_OS_RFC.md` (tag `opc-desk-os-v0.1`): xây **đủ 6 desk** (DCA/Grid/Trend/MR/Arb/MM); desk **rủi ro cao → vốn nhỏ hơn** để giảm rủi ro vốn, vẫn đóng góp profit tổng; desk dưới vốn tối thiểu kỹ thuật chạy paper/đợi. Chốt 2026-08-26. |
 
 ---
 
