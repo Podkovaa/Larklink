@@ -116,6 +116,9 @@ Nhưng cả ba **phải được quản trị như asset** — không tự độ
 | **D20** | KPI | Agent soạn + đề xuất; **Founder duyệt cuối** sau chỉnh sửa (RFC §8). Chốt 2026-08-26. |
 | **D21** | Ưu tiên & hạ tầng | Chạy **song song** Desk OS + Product Factory; build lên **VPS 24/7 + AI Agent điều phối**; satellites **pj03 (spot)** + **pj04 (futures)** tích hợp vào hệ thống tổng. Chốt 2026-08-26. |
 | **D22** | Approve DESK_OS_RFC + cấp vốn theo rủi ro | Founder **APPROVE** `DESK_OS_RFC.md` (tag `opc-desk-os-v0.1`): xây **đủ 6 desk** (DCA/Grid/Trend/MR/Arb/MM); desk **rủi ro cao → vốn nhỏ hơn** để giảm rủi ro vốn, vẫn đóng góp profit tổng; desk dưới vốn tối thiểu kỹ thuật chạy paper/đợi. Chốt 2026-08-26. |
+| **D23** | Tên module chuẩn | Folder/repo module đặt tên chuẩn: **pj04 Futures Engine · pj05 DCA · pj06 Grid · pj07 Trend/Momentum · pj08 Mean Reversion · pj09 Arbitrage (research) · pj10 Market Making (research)**; folder mới luôn `pjNN-<TÊN_SẢN_PHẨM>`, không hỏi lại. pj03 giữ tên (Spot Engine base). Chốt 2026-08-26 (xem `DESK_OS_ROADMAP.md`). |
+| **D24** | Repo model | Mỗi sản phẩm **1 repo riêng**; sẽ **merge chung vào repo OPC khi sản phẩm chạy tốt + ổn định doanh số**; mỗi lần tích hợp vào hệ thống tổng OPC đều note Integration Ledger; control plane đặt trong OPC (master). Chốt 2026-08-26. |
+| **D25** | Kickoff module | Roadmap chỉ **note thứ tự kickoff đề xuất**; **Founder tự implement từng sản phẩm khi phù hợp** — Agent không tự khởi động module mới khi chưa được yêu cầu. Chốt 2026-08-26. |
 
 ---
 
