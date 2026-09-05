@@ -118,6 +118,7 @@ File: `governance/INTEGRATIONS.md` — tạo khi M1 bắt đầu. Mỗi lần t�
 - **Kickoff:** chỉ note thứ tự (mục 4); Founder tự implement khi phù hợp.
 - **Control plane code:** đặt trong OPC (master) khi mở M1 — theo D24 (OPC là nơi tích hợp/merge cuối).
 - **Push:** các commit governance đã push lên origin (2026-08-26).
+- **Framing:** Desk OS được nhìn qua reference **AI-Native Crypto Fund Management OS** — `FUND_OS_ARCHITECTURE_V2.md` (tầng L0–L6; gap G1–G9 trong `FUND_OS_GAP_ANALYSIS.md`). Tên repo pjNN giữ nguyên (D23); labels desk→strategy, control plane→fund layer.
 
 ---
 

@@ -119,6 +119,7 @@ Nhưng cả ba **phải được quản trị như asset** — không tự độ
 | **D23** | Tên module chuẩn | Folder/repo module đặt tên chuẩn: **pj04 Futures Engine · pj05 DCA · pj06 Grid · pj07 Trend/Momentum · pj08 Mean Reversion · pj09 Arbitrage (research) · pj10 Market Making (research)**; folder mới luôn `pjNN-<TÊN_SẢN_PHẨM>`, không hỏi lại. pj03 giữ tên (Spot Engine base). Chốt 2026-08-26 (xem `DESK_OS_ROADMAP.md`). |
 | **D24** | Repo model | Mỗi sản phẩm **1 repo riêng**; sẽ **merge chung vào repo OPC khi sản phẩm chạy tốt + ổn định doanh số**; mỗi lần tích hợp vào hệ thống tổng OPC đều note Integration Ledger; control plane đặt trong OPC (master). Chốt 2026-08-26. |
 | **D25** | Kickoff module | Roadmap chỉ **note thứ tự kickoff đề xuất**; **Founder tự implement từng sản phẩm khi phù hợp** — Agent không tự khởi động module mới khi chưa được yêu cầu. Chốt 2026-08-26. |
+| **D26** | Reframe Fund OS | Áp dụng framing **AI-Native Crypto Fund Management OS** (prop, nội bộ): desk → Strategy Portfolio, control plane → fund layer, Binance/OKX = venues. Thứ tự: (2) gap analysis → (1)-nhẹ reference architecture v2 → (3) benchmark quỹ thật sau (khi cần). Chốt 2026-08-26 (xem `FUND_OS_ASSESSMENT.md`, `FUND_OS_GAP_ANALYSIS.md`, `FUND_OS_ARCHITECTURE_V2.md`). |
 
 ---
 
