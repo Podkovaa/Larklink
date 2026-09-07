@@ -17,3 +17,8 @@ node_modules/
 *.tmp
 *.log
 agency-agents/
+
+# DeepSeek Harness project skills: track only the converter skill; generated
+# book skills may embed copyrighted content -> keep them untracked by default.
+.agents/skills/*
+!.agents/skills/book-to-skill/
