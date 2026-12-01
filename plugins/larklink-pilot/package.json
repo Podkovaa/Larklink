@@ -1,0 +1,13 @@
+{
+  "name": "larklink-pilot-plugin",
+  "version": "0.1.0",
+  "description": "CLI plugin to run the full Larklink Feed Policy Check pilot step‑by‑step for a new client (KH).",
+  "type": "module",
+  "main": "index.js",
+  "bin": {
+    "larklink-pilot": "./index.js"
+  },
+  "dependencies": {
+    "inquirer": "^9.2.7"
+  }
+}
