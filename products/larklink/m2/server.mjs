@@ -1,7 +1,8 @@
 import { createServer } from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { OpsError, openOps, required, sha256 } from './ops.mjs';
+import { OpsError, ac23Appendix, openOps, required, sha256 } from './ops.mjs';
+import { publishAttestation } from './attestation.mjs';
 import { renderReport } from './pdf.mjs';
 import { openStore } from '../m1/store.mjs';
 import { parseStagingRequest } from '../m3/request-profile.mjs';
@@ -47,7 +48,7 @@ async function body(request) {
 }
 
 export async function startOperations({ database, operatorToken, viewerToken, founderToken, operatorActor, founderActor,
-  settlement, port = 4322, render = renderReport }) {
+  settlement, attestationPublisher, port = 4322, render = renderReport }) {
   const check = value => typeof value === 'string' && /^[A-Za-z0-9_-]{32,128}$/.test(value);
   const identities = [['operator', operatorToken,
     operatorActor === undefined ? undefined : required(operatorActor, 'danh tính vận hành', 80)], ['viewer', viewerToken]];
@@ -132,6 +133,27 @@ export async function startOperations({ database, operatorToken, viewerToken, fo
         return;
       }
       if (!operator) throw new OpsError('Cần quyền vận hành', 403);
+      const attestationRoute = /^reports\/([1-9]\d{0,8})\/(attestation|manifest\.json)$/.exec(route ?? '');
+      if (attestationRoute) {
+        const selected = Number(attestationRoute[1]);
+        if (request.method === 'GET') {
+          const result = ops.attestation(id, selected);
+          if (attestationRoute[2] === 'manifest.json') {
+            send(response, 200, 'application/json; charset=utf-8', result.manifest);
+          } else {
+            json(response, 200, result);
+          }
+          return;
+        }
+        if (request.method === 'POST' && attestationRoute[2] === 'attestation') {
+          const { retry = false } = await body(request);
+          if (typeof retry !== 'boolean') throw new OpsError('Retry phải là giá trị boolean', 400);
+          if (!attestationPublisher) throw new OpsError('Chưa cấu hình kết nối CRE cho backend', 503);
+          const result = await publishAttestation(ops, attestationPublisher, id, selected, retry);
+          json(response, result.status === 'confirmed' ? 200 : 202, result);
+          return;
+        }
+      }
       const exported = /^reports\/([1-9]\d{0,8})\.(ac23\.json|json|pdf)$/.exec(route ?? '');
       if (request.method === 'GET' && exported) {
         const record = ops.report(id, Number(exported[1]));
@@ -139,11 +161,7 @@ export async function startOperations({ database, operatorToken, viewerToken, fo
         const format = exported[2];
         const name = 'larklink-' + id.replace(/[^a-z0-9_-]/gi, '-') + '-v' + record.version + '.' + format;
         let content = format === 'pdf' ? record.pdf : record.snapshot;
-        if (format === 'ac23.json') {
-          if (!record.report.ac23) throw new OpsError('Phiên bản này chưa có phụ lục AC-23', 404);
-          content = JSON.stringify({ requestId: id, reportVersion: record.version, reportStatus: record.state,
-            ...record.report.ac23, review: record.report.review, delivery: record.report.delivery }, null, 2) + '\n';
-        }
+        if (format === 'ac23.json') content = ac23Appendix(record);
         send(response, 200, format === 'pdf' ? 'application/pdf' : 'application/json; charset=utf-8',
           content, { 'content-disposition': 'attachment; filename="' + name + '"' });
         return;

@@ -18,6 +18,7 @@
   ],
   "scripts": {
     "test": "node --test products/larklink/m0/acceptance.test.mjs products/larklink/m1/acceptance.test.mjs products/larklink/m2/acceptance.test.mjs products/larklink/m3/acceptance.test.mjs products/larklink/m4/acceptance.test.mjs products/larklink/pilot/e2e.test.mjs",
-    "test:cli": "node --test products/larklink/pilot/cli.test.mjs"
+    "test:cli": "node --test products/larklink/pilot/cli.test.mjs",
+    "test:attestation": "node onchain/scripts/test-df-attestation.mjs"
   }
 }

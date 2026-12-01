@@ -1,0 +1,15 @@
+{
+  "name": "larklink-cre-df-attestation",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "cre-compile main.ts workflow.wasm"
+  },
+  "dependencies": {
+    "@chainlink/cre-sdk": "1.23.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

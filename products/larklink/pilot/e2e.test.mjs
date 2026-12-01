@@ -51,7 +51,11 @@ test('DF E2E: intake → signed order → scoped API → AC-23 → delivered →
   });
   const operator = token();
   const viewer = token();
-  operations = await startOperations({ database: technical, operatorToken: operator, viewerToken: viewer, port: 0 });
+  const chain = process.env.LARKLINK_DF_ATTESTATION_E2E === '1'
+    ? await (await import('../../../onchain/scripts/test-df-attestation.mjs')).attestationFixture() : null;
+  const opsOptions = { database: technical, operatorToken: operator, viewerToken: viewer,
+    attestationPublisher: chain?.publisher, port: 0 };
+  operations = await startOperations(opsOptions);
   const path = '/ops/requests/' + id;
   async function call(route, data, key = operator) {
     return fetch(operations.url + route, { method: data ? 'POST' : 'GET',
@@ -163,6 +167,7 @@ test('DF E2E: intake → signed order → scoped API → AC-23 → delivered →
   assert.equal(new Set(observations.map(row => row.runId)).size, 4);
   await action('report/approve', 409, { reason: 'Bản nháp cũ' });
   await action('report/refresh', 200, { reason: 'Đủ bốn ca AC-23' });
+  if (chain) await response(path + '/reports/2/attestation', 409, {});
   await action('report/approve', 200, { reason: 'Đã đối chiếu các dòng' });
   await action('report/deliver', 200, { reason: 'Bàn giao mẫu', recipient: 'Đầu mối nhận mẫu', reference: 'SAMPLE-DELIVERY' });
   const appendixBytes = await (await response(path + '/reports/2.ac23.json', 200)).text();
@@ -186,6 +191,50 @@ test('DF E2E: intake → signed order → scoped API → AC-23 → delivered →
   }
   const pdf = Buffer.from(await (await response(path + '/reports/2.pdf', 200)).arrayBuffer());
   assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
+  let attestation;
+  if (chain) {
+    const route = path + '/reports/2/attestation';
+    await response(route, 403, {}, viewer);
+    await response(route, 503, {});
+    const pending = await (await response(route, 200)).json();
+    assert.equal(pending.status, 'pending');
+    assert.equal(pending.attempt, 1);
+    assert.equal(pending.txHash, null);
+    const manifestBytes = await (await response(path + '/reports/2/manifest.json', 200)).text();
+    const reportJson = await (await response(path + '/reports/2.json', 200)).text();
+    assert.equal(manifestBytes, pending.manifest);
+    assert.equal('0x' + sha256(manifestBytes), pending.manifestHash);
+    assert.deepEqual(JSON.parse(manifestBytes), {
+      schemaVersion: 1, reportId: pending.reportId, reportVersion: 2,
+      files: [{ format: 'pdf', sha256: sha256(pdf) }, { format: 'json', sha256: sha256(reportJson) },
+        { format: 'ac23.json', sha256: sha256(appendixBytes) }],
+    });
+    assert.deepEqual(chain.inputs, [{ manifestHash: pending.manifestHash, reportId: pending.reportId }]);
+    assert.equal((await chain.recorder.getReport(pending.reportId))[0], pending.manifestHash);
+
+    opsOptions.port = Number(new URL(operations.url).port);
+    await operations.close();
+    operations = await startOperations(opsOptions);
+    const cliCommand = (...args) => exec(process.execPath, [cli('../../../plugins/larklink/cli.js'), 'df', ...args], {
+      env: { ...process.env, LARKLINK_OPS_URL: operations.url, LARKLINK_OPS_KEY: operator }, windowsHide: true,
+    });
+    const exportFile = join(root, 'manifest.json');
+    await cliCommand('manifest', id, '2', exportFile);
+    assert.equal(await readFile(exportFile, 'utf8'), manifestBytes);
+    assert.equal(JSON.parse((await cliCommand('attestation', id, '2')).stdout).status, 'pending');
+    attestation = JSON.parse((await cliCommand('attest', id, '2')).stdout);
+    assert.equal(attestation.status, 'confirmed');
+    assert.equal(attestation.attempt, 1);
+    assert.equal(attestation.reportId, pending.reportId);
+    assert.equal(attestation.manifestHash, pending.manifestHash);
+    assert.equal(attestation.chainId, '31337');
+    assert.equal(attestation.recorder, chain.recorder.target);
+    assert.deepEqual(await (await response(route, 200, { retry: true })).json(), attestation);
+    const entries = await chain.recorder.queryFilter(chain.recorder.filters.ReportStored(pending.reportId));
+    assert.equal(entries.length, 1);
+    assert.equal(entries[0].transactionHash, attestation.txHash);
+    assert.equal(chain.submissions(), 1);
+  }
   if (page) {
     await page.getByRole('button', { name: 'Tải lại', exact: true }).click();
     await page.getByText('4 / 4 ca đã ghi', { exact: true }).waitFor();
@@ -199,6 +248,15 @@ test('DF E2E: intake → signed order → scoped API → AC-23 → delivered →
   assert.equal(await (await response(path + '/reports/2.ac23.json', 200)).text(), appendixBytes);
   await action('report/approve', 200, { reason: 'Duyệt bản sửa' });
   await action('report/deliver', 200, { reason: 'Bàn giao bản sửa', recipient: 'Đầu mối nhận mẫu', reference: 'SAMPLE-DELIVERY-REV' });
+  if (chain) {
+    const revised = await (await response(path + '/reports/3/attestation', 200, {})).json();
+    assert.equal(revised.status, 'confirmed');
+    assert.match(revised.executionId, /^0x[a-f0-9]{64}$/);
+    assert.notEqual(revised.reportId, attestation.reportId);
+    assert.notEqual(revised.manifestHash, attestation.manifestHash);
+    assert.equal((await chain.recorder.getReport(attestation.reportId))[0], attestation.manifestHash);
+    assert.equal(chain.submissions(), 2);
+  }
 
   async function fixture(name, value) {
     const file = join(root, name + '.json');
@@ -241,6 +299,7 @@ test('DF E2E: intake → signed order → scoped API → AC-23 → delivered →
     try {
       assert.throws(() => restored.details(id), /Không tìm thấy/);
       assert.equal(restored.report(id, 2), null);
+      if (chain) assert.throws(() => restored.attestation(id, 2), /Chưa có bằng chứng/);
     } finally {
       restored.close();
     }
@@ -254,6 +313,7 @@ test('DF E2E: intake → signed order → scoped API → AC-23 → delivered →
       build: manifest, mode: 'sample', orderId: order, requestId: id, observations, appendix,
       pdfSha256: sha256(pdf), ac22: replay?.result ?? null,
       reconciliation: { status: matched.status, receipts: 2, receivedVnd: matched.receivedVnd },
+      ...(attestation ? { attestation, creSubmissions: chain.submissions() } : {}),
       closed: closed.state, restore: { technicalDeletionReapplied: true, financialRecordRetained: true }, browserChecked: Boolean(page),
     }, null, 2) + '\n');
   }

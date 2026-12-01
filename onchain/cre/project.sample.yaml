@@ -1,0 +1,4 @@
+staging-settings:
+  rpcs:
+    - chain-name: "ethereum-testnet-sepolia"
+      url: "https://rpc.example.invalid"

@@ -1,7 +1,12 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { connectStore } from '../m1/store.mjs';
 
 export const sha256 = value => createHash('sha256').update(value).digest('hex');
+export function ac23Appendix(record) {
+  if (!record.report.ac23) throw new OpsError('Phiên bản này chưa có phụ lục AC-23', 404);
+  return JSON.stringify({ requestId: record.request_id, reportVersion: record.version, reportStatus: record.state,
+    ...record.report.ac23, review: record.report.review, delivery: record.report.delivery }, null, 2) + '\n';
+}
 export const DAY = 86_400_000;
 const terminal = ['closed', 'cancelled', 'rejected'];
 const scenarios = [
@@ -41,6 +46,14 @@ export function openOps(path, clock = Date.now) {
         version INTEGER NOT NULL, state TEXT NOT NULL CHECK (state IN ('draft','approved','delivered')),
         snapshot TEXT NOT NULL, pdf BLOB NOT NULL, json_sha256 TEXT NOT NULL, pdf_sha256 TEXT NOT NULL,
         PRIMARY KEY(request_id,version)
+      ) STRICT;
+      CREATE TABLE IF NOT EXISTS report_attestations (
+        request_id TEXT NOT NULL, version INTEGER NOT NULL, report_id TEXT NOT NULL UNIQUE,
+        manifest TEXT NOT NULL, manifest_hash TEXT NOT NULL, chain_id TEXT NOT NULL, recorder TEXT NOT NULL,
+        attempt_at TEXT, attempt_count INTEGER NOT NULL DEFAULT 0, execution_id TEXT,
+        tx_hash TEXT, block_number INTEGER,
+        PRIMARY KEY(request_id,version),
+        FOREIGN KEY(request_id,version) REFERENCES report_versions(request_id,version) ON DELETE CASCADE
       ) STRICT;
       CREATE TABLE IF NOT EXISTS df_orders (
         id TEXT PRIMARY KEY, request_id TEXT NOT NULL UNIQUE, customer TEXT NOT NULL,
@@ -91,6 +104,71 @@ export function openOps(path, clock = Date.now) {
       throw new OpsError('Mã SHA-256 của báo cáo không khớp');
     }
     return { ...row, report: JSON.parse(row.snapshot) };
+  }
+  const attestationRow = (id, selected) =>
+    get('SELECT * FROM report_attestations WHERE request_id=? AND version=?', id, selected);
+
+  function attestation(id, selected) {
+    const row = attestationRow(id, selected);
+    if (!row) throw new OpsError('Chưa có bằng chứng on-chain cho phiên bản này', 404);
+    if ('0x' + sha256(row.manifest) !== row.manifest_hash) throw new OpsError('Manifest không khớp SHA-256');
+    return {
+      reportId: row.report_id, manifestHash: row.manifest_hash, manifest: row.manifest,
+      chainId: row.chain_id, recorder: row.recorder,
+      status: row.tx_hash ? 'confirmed' : row.attempt_at ? 'pending' : 'prepared',
+      attempt: row.attempt_count, attemptedAt: row.attempt_at, executionId: row.execution_id,
+      txHash: row.tx_hash, blockNumber: row.block_number,
+    };
+  }
+
+  function prepareAttestation(id, selected, target) {
+    return tx(() => {
+      const record = version(id, selected);
+      if (!record) throw new OpsError('Không tìm thấy phiên bản báo cáo', 404);
+      if (record.state !== 'delivered' || !record.report.ac23) throw new OpsError('Cần báo cáo DF đã bàn giao');
+      if (!attestationRow(id, selected)) {
+        const reportId = '0x' + randomBytes(32).toString('hex');
+        const manifest = JSON.stringify({
+          schemaVersion: 1, reportId, reportVersion: selected,
+          files: [
+            { format: 'pdf', sha256: record.pdf_sha256 },
+            { format: 'json', sha256: record.json_sha256 },
+            { format: 'ac23.json', sha256: sha256(ac23Appendix(record)) },
+          ],
+        }) + '\n';
+        write(`INSERT INTO report_attestations(request_id,version,report_id,manifest,manifest_hash,chain_id,recorder)
+          VALUES (?,?,?,?,?,?,?)`, id, selected, reportId, manifest, '0x' + sha256(manifest), target.chainId, target.recorder);
+      }
+      const current = attestation(id, selected);
+      if (current.chainId !== target.chainId || current.recorder !== target.recorder) {
+        throw new OpsError('Phiên bản này đã gắn với mạng hoặc recorder khác');
+      }
+      return current;
+    });
+  }
+
+  function claimAttestation(id, selected, retry) {
+    return tx(() => {
+      const current = attestation(id, selected);
+      // Allow an ambiguous submission time to become visible before an explicit retry.
+      if (current.status === 'confirmed' || (current.attemptedAt &&
+        (!retry || clock() - Date.parse(current.attemptedAt) < 60_000))) return null;
+      write(`UPDATE report_attestations SET attempt_at=?,attempt_count=attempt_count+1,execution_id=NULL
+        WHERE request_id=? AND version=?`, time(), id, selected);
+      return attestation(id, selected);
+    });
+  }
+
+  function saveAttestationExecution(id, selected, attempt, executionId) {
+    write(`UPDATE report_attestations SET execution_id=? WHERE request_id=? AND version=? AND attempt_count=? AND tx_hash IS NULL`,
+      executionId, id, selected, attempt);
+    return attestation(id, selected);
+  }
+
+  function confirmAttestation(id, selected, { txHash, blockNumber }) {
+    write('UPDATE report_attestations SET tx_hash=?,block_number=? WHERE request_id=? AND version=? AND tx_hash IS NULL',
+      txHash, blockNumber, id, selected);
+    return attestation(id, selected);
   }
   function runRows(id, withEvidence = false) {
     return all(withEvidence
@@ -311,6 +389,7 @@ export function openOps(path, clock = Date.now) {
   }
   return {
     close: () => db.close(), planReport, commitReport, endCase, purgeRecord, signPilot, recordMatrix,
+    attestation, prepareAttestation, claimAttestation, saveAttestationExecution, confirmAttestation,
     identity: () => get('SELECT id FROM store_identity WHERE singleton=1').id,
     list: () => all(`SELECT r.id, r.revision, COALESCE(l.state,r.state) AS state, l.at AS lifecycleAt,
       (SELECT COUNT(*) FROM runs x WHERE x.request_id=r.id) AS runCount

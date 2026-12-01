@@ -9,9 +9,10 @@
 
 ## Nối vào luồng DF
 
-- [ ] Tạo manifest từ đúng phiên bản PDF, JSON và phụ lục AC-23 đã bàn giao. Backend lưu ID ngẫu nhiên ổn định cho phiên bản và SHA-256 của manifest.
-- [ ] Nối workflow CRE với receiver. Đăng ký Forwarder đúng mạng cùng workflow ID và chủ sở hữu workflow đã duyệt. Gửi ID phiên bản và SHA-256 trong payload. Chỉ gửi dữ liệu mẫu khi diễn tập.
-- [ ] Lưu mạng, địa chỉ contract, tx hash và trạng thái xác nhận trong hồ sơ backend. Thử khôi phục sau khi mất kết nối, gửi lại và ghi bản sửa. Bàn giao cách đối chiếu hash để khách kiểm độc lập.
+- [x] Tạo manifest từ đúng phiên bản PDF, JSON và phụ lục AC-23 đã bàn giao. Backend lưu ID ngẫu nhiên ổn định cho phiên bản và SHA-256 của manifest.
+- [x] Chuẩn bị workflow gửi ID phiên bản và SHA-256 đến receiver. Kiểm payload và quyền Forwarder bằng dữ liệu mẫu trên Hardhat.
+- [x] Lưu mạng, địa chỉ contract, tx hash và trạng thái xác nhận trong hồ sơ backend. Diễn tập phục hồi phản hồi mất, retry và phiên bản sửa trước khi chốt hồ sơ VND.
+- [ ] Đăng ký Forwarder thật cùng workflow ID và chủ sở hữu ở mạng đã duyệt. Xác nhận luồng qua CRE thực tế.
 
 ## Sepolia và production
 

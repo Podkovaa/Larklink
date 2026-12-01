@@ -14,6 +14,8 @@ Thumbs.db
 node_modules/
 /onchain/artifacts/
 /onchain/cache/
+/onchain/cre/df-attestation/workflow.js
+/onchain/cre/df-attestation/workflow.wasm
 
 # Temp files
 *.tmp

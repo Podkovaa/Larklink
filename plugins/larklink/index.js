@@ -16,6 +16,9 @@ const usage = [
   'larklink df status <request-id>',
   'larklink df action <request-id> <ready|report/refresh|report/reopen|lifecycle/cancel|lifecycle/reject> <input.json>',
   'larklink df export <request-id> <report-version> <restricted-directory>',
+  'larklink df attest <request-id> <report-version> [--retry]',
+  'larklink df attestation <request-id> <report-version>',
+  'larklink df manifest <request-id> <report-version> <manifest-file>',
   'larklink finance <restricted-ledger.sqlite> <open|receive|link-report|show> ...',
   'larklink df close <request-id> <restricted-ledger.sqlite> <input.json>',
 ].join('\n');
@@ -82,6 +85,8 @@ function record(api, id) {
     },
     change: (route, current, actor, data) => api.json(path + '/' + route, { ...data, actor, revision: current.revision }),
     report: (version, format) => api.bytes(path + '/reports/' + version + '.' + format),
+    attest: (version, data) => api.json(path + '/reports/' + version + '/attestation', data),
+    manifest: version => api.bytes(path + '/reports/' + version + '/manifest.json'),
   };
 }
 
@@ -285,6 +290,16 @@ export async function main(args) {
   const request = record(api, id);
   if (action === 'status' && args.length === 3) return print(status(await request.details()));
   if (action === 'export' && args.length === 5) return print(await exportReport(request, value, file));
+  if (/^[1-9]\d{0,8}$/.test(value ?? '')) {
+    if (action === 'attest' && (args.length === 4 || (args.length === 5 && file === '--retry'))) {
+      return print(await request.attest(value, { retry: file === '--retry' }));
+    }
+    if (action === 'attestation' && args.length === 4) return print(await request.attest(value));
+    if (action === 'manifest' && args.length === 5) {
+      await writeFile(file, await request.manifest(value), { flag: 'wx', mode: 0o600 });
+      return;
+    }
+  }
   if (action === 'close' && args.length === 5) return print(await close(request, value, await input(file)));
   if (action === 'action' && args.length === 5 &&
       ['ready', 'pilot/ready', 'report/refresh', 'report/reopen', 'lifecycle/cancel', 'lifecycle/reject'].includes(value)) {

@@ -1,0 +1,8 @@
+staging-settings:
+  deployment-registry: "private"
+  user-workflow:
+    workflow-name: "larklink-df-attestation"
+  workflow-artifacts:
+    workflow-path: "."
+    config-path: "./config.sample.json"
+    secrets-path: ""
