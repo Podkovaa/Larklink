@@ -1,0 +1,8 @@
+{
+  "network": "sepolia",
+  "rewardEscrow": "0x0000000000000000000000000000000000000000",
+  "reportRecorder": "0x0000000000000000000000000000000000000000",
+  "token": "0x0000000000000000000000000000000000000000",
+  "chainId": 11155111,
+  "rpcUrl": "https://sepolia.infura.io/v3/YOUR_PROJECT_ID"
+}
