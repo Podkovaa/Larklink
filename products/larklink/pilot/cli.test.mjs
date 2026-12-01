@@ -20,7 +20,7 @@ const profile = JSON.parse(await readFile(new URL('./staging-local.sample.json',
 const token = () => randomBytes(32).toString('base64url');
 const windowAt = offset => new Date(Date.now() + offset).toISOString();
 
-test('installed larklink CLI: resume, AC-23, delivery, segregated VND reconciliation and close', { timeout: 120_000 }, async t => {
+test('installed larklink CLI: resume, AC-23, delivery, segregated VND reconciliation and close', { timeout: 180_000 }, async t => {
   const npm = process.env.npm_execpath;
   assert.ok(npm, 'Run this test with npm run test:cli');
   const root = await mkdtemp(join(tmpdir(), 'larklink-cli-'));
@@ -28,7 +28,7 @@ test('installed larklink CLI: resume, AC-23, delivery, segregated VND reconcilia
   const financeDir = join(root, 'finance');
   const finance = join(financeDir, 'receipts.sqlite');
   const output = join(root, 'exports');
-  const installed = join(root, 'install');
+  const installed = join(root, 'install with spaces');
   const env = { ...process.env, npm_config_cache: join(root, 'cache') };
   let customer;
   let ops;
@@ -51,7 +51,7 @@ test('installed larklink CLI: resume, AC-23, delivery, segregated VND reconcilia
   const packageRoot = join(installed, 'node_modules', 'larklink-plugin');
   const manifest = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
   const bin = join(packageRoot, manifest.bin.larklink);
-  assert.match((await runNpm(['exec', '--offline', '--', 'larklink', '--help'], installed)).stdout, /larklink pilot apply/);
+  assert.match((await runNpm(['exec', '--offline', '--', 'larklink', '--help'], installed)).stdout, /larklink df apply/);
 
   const founder = token();
   const operator = token();
@@ -75,7 +75,7 @@ test('installed larklink CLI: resume, AC-23, delivery, segregated VND reconcilia
   ]);
   env.LARKLINK_OPS_URL = startup.url;
   const command = async (...args) =>
-    JSON.parse((await exec(process.execPath, [bin, ...args], { cwd: root, env, windowsHide: true })).stdout);
+    JSON.parse((await runNpm(['exec', '--offline', '--', 'larklink', ...args], installed)).stdout);
   const fixture = async (name, value) => {
     const file = join(root, name + '.json');
     await writeFile(file, JSON.stringify(value));
@@ -87,12 +87,13 @@ test('installed larklink CLI: resume, AC-23, delivery, segregated VND reconcilia
   const plan = { requestId: id, intake: { profile, mode: 'sample' } };
   const intake = await fixture('intake', plan);
   env.LARKLINK_OPS_KEY = viewer;
-  await assert.rejects(command('pilot', 'apply', intake), /HTTP 403/);
+  await assert.rejects(command('df', 'apply', intake), /HTTP 403/);
   env.LARKLINK_OPS_KEY = operator;
-  const parallel = await Promise.all([command('pilot', 'apply', intake), command('pilot', 'apply', intake)]);
+  const parallel = await Promise.all([command('df', 'apply', intake), command('df', 'apply', intake)]);
   assert.deepEqual(parallel[0], parallel[1]);
   assert.equal(parallel[0].orderId, null);
-  await assert.rejects(command('pilot', 'apply', await fixture('different-profile', {
+  assert.deepEqual(await command('pilot', 'status', id), parallel[0]);
+  await assert.rejects(command('df', 'apply', await fixture('different-profile', {
     ...plan, intake: { ...plan.intake, profile: { ...profile, customer: 'another-customer' } },
   })), /Đầu vào khác/);
   const agree = { orderId: order, signedRef: 'SIGNED-CLI-SAMPLE', connectionRef: 'LOCAL-CLI-SAMPLE',
@@ -101,11 +102,11 @@ test('installed larklink CLI: resume, AC-23, delivery, segregated VND reconcilia
     requestId: compare, intake: { profile: { ...profile, id: compare }, mode: 'service' },
     sign: { ...agree, orderId: 'DF-CLI-SERVICE' },
   });
-  await assert.rejects(command('pilot', 'apply', service), /HTTP 403.*Founder/);
+  await assert.rejects(command('df', 'apply', service), /HTTP 403.*Founder/);
   env.LARKLINK_OPS_KEY = founder;
-  assert.equal((await command('pilot', 'apply', service)).orderId, 'DF-CLI-SERVICE');
+  assert.equal((await command('df', 'apply', service)).orderId, 'DF-CLI-SERVICE');
   const sign = await fixture('sign', { requestId: id, sign: agree });
-  assert.equal((await command('pilot', 'apply', sign)).orderId, order);
+  assert.equal((await command('df', 'apply', sign)).orderId, order);
   const { token: feed, keyId } = await command('api', technical, 'key-add-staging', profile.customer, id, windowAt(1800_000));
   env.LARKLINK_FEED_KEY = feed;
 
@@ -118,6 +119,10 @@ test('installed larklink CLI: resume, AC-23, delivery, segregated VND reconcilia
   const feedConfig = { environment: 'local-rehearsal', apiBaseUrl: customer.url,
     pollIntervalMs: 2000, requestTimeoutMs: 3000, operationTimeoutMs: 12000, maxPostAttempts: 2 };
   env.LARKLINK_OPS_KEY = operator;
+  const beforeReady = await command('df', 'status', id);
+  const ready = await fixture('ready', { reason: 'Cho phép gọi từ ứng dụng mẫu', expectedRevision: beforeReady.revision });
+  assert.equal((await command('df', 'action', id, 'ready', ready)).state, 'ready');
+  await assert.rejects(command('df', 'action', id, 'ready', ready), /expectedRevision/);
   const checks = [['normal', 'meets_policy'], ['stale', 'stale'], ['rpc', 'unreadable'], ['configuration', 'config_mismatch']];
   for (const [code, expected] of checks) {
     mode = code;
@@ -128,29 +133,29 @@ test('installed larklink CLI: resume, AC-23, delivery, segregated VND reconcilia
     const scenario = { requestId: id, feed: feedConfig, cases: [row] };
     if (code === 'normal') {
       const invalid = { ...scenario, cases: [{ ...row, artifactRef: '' }] };
-      await assert.rejects(command('pilot', 'apply', await fixture('mid-run-stop', invalid)), /HTTP 400/);
-      const incomplete = await command('pilot', 'status', id);
+      await assert.rejects(command('df', 'apply', await fixture('mid-run-stop', invalid)), /HTTP 400/);
+      const incomplete = await command('df', 'status', id);
       assert.equal(incomplete.runs.length, 1);
       assert.equal(incomplete.cases.length, 0);
     }
     const file = await fixture(code, scenario);
-    const result = await command('pilot', 'apply', file);
+    const result = await command('df', 'apply', file);
     const recorded = result.cases.find(entry => entry.code === code);
     assert.equal(result.runs.find(run => run.runId === recorded.runId).outcome, expected);
-    if (code === 'normal') assert.deepEqual(await command('pilot', 'apply', file), result);
+    if (code === 'normal') assert.deepEqual(await command('df', 'apply', file), result);
   }
-  assert.deepEqual((await command('pilot', 'status', compare)).runs, []);
+  assert.deepEqual((await command('df', 'status', compare)).runs, []);
   const report = await fixture('report-actions', { requestId: id, report: {
     draft: { reason: 'Đã chạy đủ bốn ca' }, approve: { reason: 'Đã rà soát' },
     deliver: { reason: 'Đã giao bản mẫu', recipient: 'Kỹ sư mẫu', reference: 'DELIVERED-CLI' },
   } });
-  const delivered = await command('pilot', 'apply', report);
+  const delivered = await command('df', 'apply', report);
   assert.equal(delivered.state, 'delivered');
   assert.equal(new Set(delivered.cases.map(row => row.runId)).size, 4);
-  assert.deepEqual(await command('pilot', 'apply', report), delivered);
-  const files = await command('pilot', 'export', id, '1', output);
+  assert.deepEqual(await command('df', 'apply', report), delivered);
+  const files = await command('df', 'export', id, '1', output);
   assert.deepEqual(files.map(item => item.format), ['json', 'pdf', 'ac23.json']);
-  assert.deepEqual(await command('pilot', 'export', id, '1', output), files);
+  assert.deepEqual(await command('df', 'export', id, '1', output), files);
   assert.equal((await readFile(files[1].file)).subarray(0, 5).toString(), '%PDF-');
   assert.equal(JSON.parse(await readFile(files[2].file, 'utf8')).rows.length, 4);
 
@@ -162,13 +167,13 @@ test('installed larklink CLI: resume, AC-23, delivery, segregated VND reconcilia
   assert.equal((await ledger('open', technical, id, fee)).status, 'pending');
   const close = await fixture('close', { reason: 'Đã đối soát', actor: 'supplied-but-ignored' });
   env.LARKLINK_OPS_KEY = founder;
-  await assert.rejects(command('pilot', 'close', id, finance, close), /Cần thực thu VND/);
+  await assert.rejects(command('df', 'close', id, finance, close), /Cần thực thu VND/);
   const first = await readReceipt('BANK-CLI-1', 1_000_000);
   const second = await readReceipt('BANK-CLI-2', 2_000_000);
   assert.equal((await ledger('receive', order, first)).status, 'partial');
   assert.equal((await ledger('receive', order, first)).receivedVnd, 1_000_000);
   assert.equal((await ledger('receive', order, second)).status, 'matched');
-  await assert.rejects(command('pilot', 'close', id, finance, close), /liên kết bản báo cáo/);
+  await assert.rejects(command('df', 'close', id, finance, close), /liên kết bản báo cáo/);
   assert.equal((await ledger('link-report', technical, id, '1')).reports[0].runIds.length, 4);
 
   const rawClose = await fetch(startup.url + '/ops/requests/' + id + '/lifecycle/close', {
@@ -178,13 +183,13 @@ test('installed larklink CLI: resume, AC-23, delivery, segregated VND reconcilia
   assert.equal(rawClose.status, 409);
   await rawClose.body.cancel();
   env.LARKLINK_OPS_KEY = operator;
-  await assert.rejects(command('pilot', 'close', id, finance, close), /HTTP 403.*Founder/);
+  await assert.rejects(command('df', 'close', id, finance, close), /HTTP 403.*Founder/);
   env.LARKLINK_OPS_KEY = founder;
-  const closed = await command('pilot', 'close', id, finance, close);
+  const closed = await command('df', 'close', id, finance, close);
   assert.equal(closed.state, 'closed');
-  assert.deepEqual(await command('pilot', 'close', id, finance, close), closed);
+  assert.deepEqual(await command('df', 'close', id, finance, close), closed);
   assert.equal((await command('api', technical, 'key-revoke', keyId)).revoked, true);
-  assert.equal((await command('pilot', 'status', compare)).state, 'new');
+  assert.equal((await command('df', 'status', compare)).state, 'new');
   const opsStore = openOps(technical);
   try {
     assert.equal(opsStore.details(id, true).order, null);

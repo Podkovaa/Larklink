@@ -160,7 +160,7 @@ export async function startOperations({ database, operatorToken, viewerToken, fo
       if (route === 'pilot/sign') {
         json(response, 200, ops.signPilot(id, data.revision, { ...data, actor }));
       } else if (route === 'pilot/ready') {
-        if (!current.pilot) throw new OpsError('Cần hồ sơ DF pilot');
+        if (!current.pilot) throw new OpsError('Cần hồ sơ dịch vụ DF');
         try {
           store.ready(id, data.revision, actor, required(data.reason, 'lý do'), data.retryOfRunId || null);
         } catch (error) {

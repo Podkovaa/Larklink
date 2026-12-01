@@ -1,14 +1,14 @@
-# Các việc kế toán cần xác nhận cho đơn DF pilot đầu tiên
+# Các việc kế toán cần xác nhận cho đơn dịch vụ DF đầu tiên
 
 **Phiên bản v0.1 · 01/12/2026 · Founder đã duyệt nội dung câu hỏi**
 
-Larklink dự kiến cung cấp dịch vụ nghiệm thu một Chainlink Data Feed trên staging, bàn giao endpoint, báo cáo và ma trận AC-23. Theo quyết định pilot, giá tham chiếu khoảng **115 USDT**, báo giá theo đơn ghi số VND và thanh toán bằng **chuyển khoản VND**. Cần xác nhận cách xử lý theo thị trường của khách đầu tiên, trong nước hoặc nước ngoài.
+Larklink dự kiến cung cấp dịch vụ nghiệm thu một Chainlink Data Feed trên staging, bàn giao endpoint, báo cáo và ma trận AC-23. Theo quyết định về giá dịch vụ DF, giá tham chiếu khoảng **115 USDT**, báo giá theo đơn ghi số VND và thanh toán bằng **chuyển khoản VND**. Cần xác nhận cách xử lý theo thị trường của khách đầu tiên, trong nước hoặc nước ngoài.
 
 ## Hồ sơ Founder cung cấp qua kênh hạn chế quyền
 
 - Thông tin đăng ký, mã số thuế, địa chỉ, người ký hoặc giấy ủy quyền và tài khoản dự kiến nhận tiền.
 - Loại khách dự kiến, nơi đăng ký, thông tin hóa đơn, nơi sử dụng dịch vụ và cách thanh toán qua ngân hàng. Dùng thông tin đủ để đánh giá đơn và lưu ở kho được phép.
-- Bản chào, mẫu hợp đồng và mô tả giao hàng gồm endpoint, báo cáo và ma trận AC-23. Nêu mốc dự kiến ký, giao, xác nhận nghiệm thu và thu tiền. [Bản chào](../product/2026-12-01_LARKLINK_DF_PILOT_OFFER_DRAFT.md) · [Mẫu hợp đồng](2026-12-01_LARKLINK_DF_PILOT_CONTRACT_DRAFT.md)
+- Bản chào, mẫu hợp đồng và mô tả giao hàng gồm endpoint, báo cáo và ma trận AC-23. Nêu mốc dự kiến ký, giao, xác nhận nghiệm thu và thu tiền. [Bản chào](../product/2026-12-01_LARKLINK_DF_OFFER_DRAFT.md) · [Mẫu hợp đồng](2026-12-01_LARKLINK_DF_CONTRACT_DRAFT.md)
 
 ## Các xác nhận cần có bằng văn bản
 
@@ -36,4 +36,4 @@ Theo quyết định của Founder, **ma trận AC-23 là phụ lục của báo
 
 Đầu ra cho Founder gồm **kết luận áp dụng cho đơn**, các điều khoản cần sửa trong hợp đồng và việc phải hoàn tất trước ký, trước thu hoặc trước lập hóa đơn. Ghi ngày xác nhận, người xác nhận và tham chiếu kết luận. Lưu kết luận, chứng từ và thông tin tài khoản ở kho hạn chế quyền.
 
-Mọi đề nghị thanh toán bằng USDT/LINK thuộc nhánh xác nhận riêng R-02. Điều kiện thu của bản hợp đồng pilot này là chuyển khoản VND. [Bộ câu hỏi R-02](../../products/research/R-02_KETOAN_HOIDAP.md) · [Kế hoạch triển khai pilot](../../products/DEPLOYMENT_PLAN.md)
+Mọi đề nghị thanh toán bằng USDT/LINK thuộc nhánh xác nhận riêng R-02. Điều kiện thu của hợp đồng dịch vụ DF này là chuyển khoản VND. [Bộ câu hỏi R-02](../../products/research/R-02_KETOAN_HOIDAP.md) · [Kế hoạch triển khai DF](../../products/DEPLOYMENT_PLAN.md)

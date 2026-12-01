@@ -12,12 +12,12 @@ const usage = [
   'larklink api <database> serve <build-manifest> [port]',
   'larklink api <database> key-add-staging <customer> <request-id> <expires-at-utc>',
   'larklink api <database> key-revoke <key-id>',
-  'larklink pilot apply <plan.json>',
-  'larklink pilot status <request-id>',
-  'larklink pilot action <request-id> <report/refresh|report/reopen|lifecycle/cancel|lifecycle/reject> <input.json>',
-  'larklink pilot export <request-id> <report-version> <restricted-directory>',
+  'larklink df apply <plan.json>',
+  'larklink df status <request-id>',
+  'larklink df action <request-id> <ready|report/refresh|report/reopen|lifecycle/cancel|lifecycle/reject> <input.json>',
+  'larklink df export <request-id> <report-version> <restricted-directory>',
   'larklink finance <restricted-ledger.sqlite> <open|receive|link-report|show> ...',
-  'larklink pilot close <request-id> <restricted-ledger.sqlite> <input.json>',
+  'larklink df close <request-id> <restricted-ledger.sqlite> <input.json>',
 ].join('\n');
 const tools = { ops: 'm2/main.mjs', api: 'm1/main.mjs', finance: 'pilot/main.mjs', m0: 'm0/main.mjs' };
 const sha256 = value => createHash('sha256').update(value).digest('hex');
@@ -107,7 +107,7 @@ async function loadCase(api, request, plan) {
     }
     state = await request.details();
   }
-  if (!state.pilot || !state.pilotInput) throw new Error('Cần phiếu DF pilot và quyền vận hành');
+  if (!state.pilot || !state.pilotInput) throw new Error('Cần phiếu dịch vụ DF và quyền vận hành');
   if (staged && (state.pilot.mode !== plan.intake.mode ||
       !isDeepStrictEqual(state.intake, staged.intake) ||
       !isDeepStrictEqual(state.pilotInput, { customer: staged.customer, policy: staged.policy }))) {
@@ -185,6 +185,11 @@ async function report(request, actor, stages) {
 }
 
 async function apply(api, plan) {
+  if (Object.keys(plan).some(key => !['requestId', 'actor', 'intake', 'sign', 'cases', 'feed', 'report'].includes(key)) ||
+      (plan.cases !== undefined && (!Array.isArray(plan.cases) || plan.cases.some(row => !caseCodes.includes(row?.code)) ||
+      new Set(plan.cases.map(row => row.code)).size !== plan.cases.length))) {
+    throw new Error('Plan có trường hoặc danh sách ca không hợp lệ');
+  }
   const request = record(api, plan.requestId);
   if (plan.intake && plan.intake.profile?.id !== plan.requestId) throw new Error('Mã phiếu và profile phải khớp');
   const actor = plan.actor ?? 'CLI';
@@ -239,7 +244,7 @@ async function close(request, ledgerPath, data) {
   const latest = current.reports[0];
   if (current.state === 'closed') return status(current);
   if (current.state !== 'delivered' || !current.pilot?.order_id || latest?.state !== 'delivered') {
-    throw new Error('Cần phiếu pilot và báo cáo đã bàn giao');
+    throw new Error('Cần phiếu dịch vụ DF và báo cáo đã bàn giao');
   }
   if (!(await lstat(ledgerPath)).isFile()) throw new Error('Cần đường dẫn sổ thực thu riêng');
   const ledger = openLedger(ledgerPath);
@@ -274,7 +279,7 @@ export async function main(args) {
   const [group, action, id, value, file] = args;
   if (!group || group === '--help' || group === 'help') return console.log(usage);
   if (has(tools, group)) return localTool(group, args.slice(1));
-  if (group !== 'pilot') throw new Error(usage);
+  if (group !== 'df' && group !== 'pilot') throw new Error(usage);
   const api = operations();
   if (action === 'apply' && args.length === 3) return apply(api, await input(id));
   const request = record(api, id);
@@ -282,9 +287,14 @@ export async function main(args) {
   if (action === 'export' && args.length === 5) return print(await exportReport(request, value, file));
   if (action === 'close' && args.length === 5) return print(await close(request, value, await input(file)));
   if (action === 'action' && args.length === 5 &&
-      ['report/refresh', 'report/reopen', 'lifecycle/cancel', 'lifecycle/reject'].includes(value)) {
+      ['ready', 'pilot/ready', 'report/refresh', 'report/reopen', 'lifecycle/cancel', 'lifecycle/reject'].includes(value)) {
     const data = await input(file);
-    return print(await request.change(value, await request.details(), data.actor ?? 'CLI', data));
+    const current = await request.details();
+    const route = value === 'ready' ? 'pilot/ready' : value;
+    if (route === 'pilot/ready' && data.expectedRevision !== current.revision) {
+      throw new Error('Cần expectedRevision khớp trạng thái phiếu trước lần gọi của ứng dụng');
+    }
+    return print(await request.change(route, current, data.actor ?? 'CLI', data));
   }
   throw new Error(usage);
 }

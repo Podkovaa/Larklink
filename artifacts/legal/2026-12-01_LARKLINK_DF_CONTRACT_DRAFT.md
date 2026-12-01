@@ -1,4 +1,4 @@
-# Mẫu hợp đồng dịch vụ nghiệm thu Data Feed
+# Mẫu hợp đồng dịch vụ nghiệm thu Data Feed (DF)
 
 **Mẫu v0.1 · 01/12/2026 · Founder đã duyệt nội dung mẫu**
 

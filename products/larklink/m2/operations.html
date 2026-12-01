@@ -30,7 +30,7 @@
           <summary>Tiếp nhận hồ sơ DF</summary>
           <form id="pilot-intake-form">
             <label>Hồ sơ staging (JSON)<input type="file" id="pilot-profile" accept=".json,application/json" required></label>
-            <label>Dữ liệu<select id="pilot-mode"><option value="sample">Mẫu</option><option value="service">Đơn dịch vụ</option></select></label>
+            <label>Dữ liệu<select id="pilot-mode"><option value="service">Đơn dịch vụ</option><option value="sample">Dữ liệu mẫu</option></select></label>
             <label>Người tiếp nhận<input id="pilot-intake-actor" required maxlength="80"></label>
             <button class="primary">Tạo hồ sơ DF</button>
           </form>
@@ -42,7 +42,7 @@
         </div>
         <div id="details" hidden>
           <section id="pilot-panel" class="panel" hidden>
-            <div class="card-head"><h3>Đơn DF pilot</h3><span id="pilot-state"></span></div>
+            <div class="card-head"><h3>Đơn dịch vụ DF</h3><span id="pilot-state"></span></div>
             <p id="pilot-summary"></p>
             <form id="pilot-sign" hidden>
               <div class="fields">

@@ -23,6 +23,7 @@ agency-agents/
 /tmp/
 *.sqlite
 *.sqlite-*
+*.sqlite.*
 *.tgz
 .env
 .env.*

@@ -35,7 +35,7 @@ async function execute(entry, ...args) {
   return JSON.parse(stdout);
 }
 
-test('DF pilot E2E: intake → signed order → scoped API → AC-23 → delivered → receipts → close and restore', { timeout: 90_000 }, async t => {
+test('DF E2E: intake → signed order → scoped API → AC-23 → delivered → receipts → close and restore', { timeout: 90_000 }, async t => {
   const root = await mkdtemp(join(tmpdir(), 'larklink-pilot-'));
   const technical = join(root, 'technical.sqlite');
   await mkdir(join(root, 'finance'));
@@ -81,6 +81,9 @@ test('DF pilot E2E: intake → signed order → scoped API → AC-23 → deliver
     await page.getByLabel('Khóa truy cập').fill(operator);
     await page.getByRole('button', { name: 'Mở màn hình' }).click();
     await page.getByText('Tiếp nhận hồ sơ DF', { exact: true }).click();
+    const modeField = page.locator('#pilot-mode');
+    assert.equal(await modeField.inputValue(), 'service');
+    await modeField.selectOption('sample');
     await page.getByLabel('Hồ sơ staging (JSON)', { exact: true }).setInputFiles(profilePath);
     await page.getByLabel('Người tiếp nhận', { exact: true }).fill(actor);
     await page.getByRole('button', { name: 'Tạo hồ sơ DF' }).click();
@@ -90,7 +93,7 @@ test('DF pilot E2E: intake → signed order → scoped API → AC-23 → deliver
   }
   await response('/ops/requests', 409, intake);
   await action('pilot/ready', 409, { reason: 'Thiếu đơn ký' });
-  await assert.rejects(admin('key-add-staging', profile.customer, id, windowAt(60_000)), /signed pilot/);
+  await assert.rejects(admin('key-add-staging', profile.customer, id, windowAt(60_000)), /signed DF order/);
   const agreement = { orderId: order, signedRef: 'SIGNED-SAMPLE', connectionRef: 'STAGING-SAMPLE',
     opensAt: windowAt(-10_000), expiresAt: windowAt(3_600_000) };
   if (page) {

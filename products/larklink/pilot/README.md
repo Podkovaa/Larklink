@@ -1,4 +1,4 @@
-# Vận hành luồng DF pilot trên local
+# Vận hành luồng dịch vụ DF trên local
 
 Luồng xử lý gồm tiếp nhận hồ sơ, ghi nhận đơn đã ký và cửa sổ staging, cấp khóa, chạy API, ghi bốn ca AC-23, duyệt và bàn giao, đối soát VND, đóng và lưu giữ hồ sơ. Hồ sơ mẫu dùng một feed ETH/USD trên Ethereum Mainnet. [Quyết định của Founder](../../../artifacts/product/2026-12-01_LARKLINK_DF_E2E_APPROVAL.md)
 

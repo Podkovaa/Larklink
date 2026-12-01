@@ -344,7 +344,7 @@ export function openOps(path, clock = Date.now) {
     createOrder({ id, requestId, expectedVnd, actor }) {
       return tx(() => {
         const record = request(requestId);
-        if (pilot(requestId)) throw new OpsError('Hồ sơ DF pilot dùng sổ thực thu riêng');
+        if (pilot(requestId)) throw new OpsError('Hồ sơ dịch vụ DF dùng sổ thực thu riêng');
         if (terminal.includes(record.lifecycle) || record.lifecycle === 'cancel_pending') throw new OpsError('Hồ sơ đã kết thúc hoặc đang hủy');
         if (get('SELECT 1 FROM df_orders WHERE id=? OR request_id=?', id, requestId)) {
           throw new OpsError('Hồ sơ hoặc mã đơn đã có nghĩa vụ phí');

@@ -192,7 +192,7 @@ export function openStore(path) {
         }
         const agreement = pilot(requestId);
         if (agreement && (!agreement.signed_ref || canonical > agreement.expires_at)) {
-          throw new Error('A signed pilot order and expiry within its staging window are required');
+          throw new Error('A signed DF order and expiry within its staging window are required');
         }
         return { ...issueKey(customer, requestId, canonical), requestId, expiresAt: canonical };
       });
@@ -225,7 +225,7 @@ export function openStore(path) {
             get('SELECT 1 FROM request_lifecycle WHERE request_id=?', id)) throw new Error('Request cannot be made ready');
         const agreement = pilot(id);
         if (agreement && (!agreement.signed_ref || now() >= agreement.expires_at)) {
-          throw new Error('A signed pilot order with a valid staging window is required');
+          throw new Error('A signed DF order with a valid staging window is required');
         }
         if (retryOfRunId && (record.state !== 'review' || !validRetry(retryOfRunId, id))) {
           throw new Error('Retry requires a failed run from the same request');
