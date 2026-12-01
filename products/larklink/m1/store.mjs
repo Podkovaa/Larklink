@@ -14,7 +14,7 @@ export class ApiError extends Error {
   }
 }
 
-export function openStore(path) {
+export function connectStore(path) {
   const db = new DatabaseSync(path);
   try {
     db.exec(`
@@ -46,11 +46,28 @@ export function openStore(path) {
         seq INTEGER PRIMARY KEY, request_id TEXT NOT NULL REFERENCES requests(id) ON DELETE CASCADE,
         state TEXT NOT NULL, actor TEXT NOT NULL, reason TEXT NOT NULL, at TEXT NOT NULL, run_id TEXT
       ) STRICT;
+      CREATE TABLE IF NOT EXISTS request_lifecycle (
+        request_id TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE,
+        state TEXT NOT NULL CHECK (state IN ('delivered','closed','cancel_pending','cancelled','rejected')),
+        actor TEXT NOT NULL, reason TEXT NOT NULL, at TEXT NOT NULL
+      ) STRICT;
+      CREATE TABLE IF NOT EXISTS deleted_requests (request_id TEXT PRIMARY KEY) STRICT;
+      CREATE TABLE IF NOT EXISTS store_identity (
+        singleton INTEGER PRIMARY KEY CHECK (singleton=1), id TEXT NOT NULL
+      ) STRICT;
     `);
+    if (!db.prepare('SELECT id FROM store_identity WHERE singleton=1').get()) {
+      db.prepare('INSERT OR IGNORE INTO store_identity VALUES (1,?)').run(randomUUID());
+    }
   } catch (error) {
     db.close();
     throw error;
   }
+  return db;
+}
+
+export function openStore(path) {
+  const db = connectStore(path);
   const get = (sql, ...args) => db.prepare(sql).get(...args);
   const all = (sql, ...args) => db.prepare(sql).all(...args);
   const write = (sql, ...args) => db.prepare(sql).run(...args);
@@ -109,6 +126,12 @@ export function openStore(path) {
     write(`UPDATE runs SET state=?, finished_at=?, result=?, evidence_id=?, evidence=?, evidence_sha256=?
       WHERE id=?`, result.runStatus, finishedAt, JSON.stringify(result), evidenceId, evidence, digest(evidence), id);
     setState(record.request_id, 'review', 'worker', result.reasonCode ?? result.observationResult, id);
+    const cancellation = get("SELECT actor,reason FROM request_lifecycle WHERE request_id=? AND state='cancel_pending'", record.request_id);
+    if (cancellation) {
+      write("UPDATE request_lifecycle SET state='cancelled', at=? WHERE request_id=?", finishedAt, record.request_id);
+      write('UPDATE requests SET revoked_at=? WHERE id=?', finishedAt, record.request_id);
+      history(record.request_id, 'cancelled', cancellation.actor, cancellation.reason, id);
+    }
   }
 
   return {
@@ -128,6 +151,7 @@ export function openStore(path) {
         throw new Error('Intake is incomplete');
       }
       transaction(() => {
+        if (get('SELECT 1 FROM deleted_requests WHERE request_id=?', id)) throw new Error('Request ID has been deleted');
         write('INSERT INTO requests(id,customer,state,intake,policy) VALUES (?,?,?,?,?)',
           id, customer, 'new', JSON.stringify(intake), JSON.stringify(preparePolicy(policy)));
         history(id, 'new', operator, 'intake_created');
@@ -137,7 +161,8 @@ export function openStore(path) {
       transaction(() => {
         const record = request(id);
         if (!record || record.revision !== revision) throw new Error('Reload the current request revision');
-        if (record.revoked_at || !['new', 'review'].includes(record.state)) throw new Error('Request cannot be made ready');
+        if (record.revoked_at || !['new', 'review'].includes(record.state) ||
+            get('SELECT 1 FROM request_lifecycle WHERE request_id=?', id)) throw new Error('Request cannot be made ready');
         if (retryOfRunId && (record.state !== 'review' || !validRetry(retryOfRunId, id))) {
           throw new Error('Retry requires a failed run from the same request');
         }
@@ -169,7 +194,9 @@ export function openStore(path) {
           return replay;
         }
         if (record.state === 'processing') throw new ApiError(409, 'run_in_progress');
-        if (record.state !== 'ready') throw new ApiError(409, 'request_not_ready');
+        if (record.state !== 'ready' || get('SELECT 1 FROM request_lifecycle WHERE request_id=?', record.id)) {
+          throw new ApiError(409, 'request_not_ready');
+        }
         const policy = JSON.parse(record.policy);
         if (policy.policyId !== input.policyId || policy.policyVersion !== input.policyVersion) {
           throw new ApiError(409, 'policy_not_approved');

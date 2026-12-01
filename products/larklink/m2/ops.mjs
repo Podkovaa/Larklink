@@ -1,0 +1,310 @@
+import { createHash } from 'node:crypto';
+import { connectStore } from '../m1/store.mjs';
+
+export const sha256 = value => createHash('sha256').update(value).digest('hex');
+export const DAY = 86_400_000;
+const terminal = ['closed', 'cancelled', 'rejected'];
+const scenarios = [
+  ['normal', 'meets_policy', 'Giá hợp lệ'],
+  ['stale', 'stale', 'Quá hạn'],
+  ['rpc', 'unreadable', 'Lỗi RPC'],
+  ['configuration', 'config_mismatch', 'Sai cấu hình'],
+];
+
+export class OpsError extends Error {
+  constructor(message, status = 409) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export function required(value, label, max = 240) {
+  if (typeof value !== 'string' || !value.trim() || value.length > max || /[\u0000-\u001f\u007f]/.test(value)) {
+    throw new OpsError('Cần giá trị hợp lệ cho ' + label, 400);
+  }
+  return value.trim();
+}
+
+const positiveVnd = value => {
+  if (!Number.isSafeInteger(value) || value <= 0) throw new OpsError('Số tiền VND phải là số nguyên dương', 400);
+  return value;
+};
+
+export function openOps(path, clock = Date.now) {
+  const db = connectStore(path);
+  const time = () => new Date(clock()).toISOString();
+  try {
+    db.exec(`
+      PRAGMA secure_delete = ON;
+      CREATE TABLE IF NOT EXISTS report_versions (
+        request_id TEXT NOT NULL REFERENCES requests(id) ON DELETE CASCADE,
+        version INTEGER NOT NULL, state TEXT NOT NULL CHECK (state IN ('draft','approved','delivered')),
+        snapshot TEXT NOT NULL, pdf BLOB NOT NULL, json_sha256 TEXT NOT NULL, pdf_sha256 TEXT NOT NULL,
+        PRIMARY KEY(request_id,version)
+      ) STRICT;
+      CREATE TABLE IF NOT EXISTS df_orders (
+        id TEXT PRIMARY KEY, request_id TEXT NOT NULL UNIQUE, customer TEXT NOT NULL,
+        scope TEXT NOT NULL, reference_usdt TEXT NOT NULL, expected_vnd INTEGER NOT NULL,
+        sample INTEGER NOT NULL CHECK (sample=1), opened_at TEXT NOT NULL, opened_by TEXT NOT NULL,
+        receipt_ref TEXT UNIQUE, received_vnd INTEGER, received_at TEXT, reconciled_by TEXT
+      ) STRICT;
+    `);
+  } catch (error) {
+    db.close();
+    throw error;
+  }
+  const get = (sql, ...args) => db.prepare(sql).get(...args);
+  const all = (sql, ...args) => db.prepare(sql).all(...args);
+  const write = (sql, ...args) => db.prepare(sql).run(...args);
+  function tx(work, mode = 'IMMEDIATE') {
+    db.exec('BEGIN ' + mode);
+    try {
+      const value = work();
+      db.exec('COMMIT');
+      return value;
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+  function request(id) {
+    const record = get(`SELECT r.*, l.state AS lifecycle, l.at AS lifecycle_at
+      FROM requests r LEFT JOIN request_lifecycle l ON l.request_id=r.id WHERE r.id=?`, id);
+    if (!record) throw new OpsError('Không tìm thấy hồ sơ', 404);
+    return record;
+  }
+  function change(id, state, actor, reason, runId = null) {
+    write('UPDATE requests SET revision=revision+1 WHERE id=?', id);
+    write('INSERT INTO request_history(request_id,state,actor,reason,at,run_id) VALUES (?,?,?,?,?,?)',
+      id, state, actor, reason, time(), runId);
+  }
+  function version(id, selected) {
+    const row = selected === undefined
+      ? get('SELECT * FROM report_versions WHERE request_id=? ORDER BY version DESC LIMIT 1', id)
+      : get('SELECT * FROM report_versions WHERE request_id=? AND version=?', id, selected);
+    if (!row) return null;
+    if (sha256(row.snapshot) !== row.json_sha256 || sha256(row.pdf) !== row.pdf_sha256) {
+      throw new OpsError('Mã SHA-256 của báo cáo không khớp');
+    }
+    return { ...row, report: JSON.parse(row.snapshot) };
+  }
+  function runRows(id, withEvidence = false) {
+    return all(withEvidence
+      ? 'SELECT * FROM runs WHERE request_id=? ORDER BY rowid'
+      : 'SELECT id,state,evidence_id,accepted_at,finished_at,result FROM runs WHERE request_id=? ORDER BY rowid', id);
+  }
+  function summarizedRun(row) {
+    const result = row.result ? JSON.parse(row.result) : null;
+    return { runId: row.id, state: row.state, acceptedAt: row.accepted_at, finishedAt: row.finished_at,
+      evidenceId: row.evidence_id, outcome: result?.observationResult ?? null, reason: result?.reasonCode ?? null };
+  }
+  function evidence(row) {
+    if (!row.evidence || sha256(row.evidence) !== row.evidence_sha256) return null;
+    return JSON.parse(row.evidence);
+  }
+  function compileReport(record, number, actor, reason, previous) {
+    const intake = JSON.parse(record.intake);
+    const runs = runRows(record.id, true).filter(run => !['queued', 'started'].includes(run.state)).map(row => {
+      const original = evidence(row);
+      return {
+        ...summarizedRun(row), evidenceSha256: original ? row.evidence_sha256 : null,
+        evidenceStatus: original ? 'available' : 'missing_or_invalid',
+        build: original?.build ?? null, policy: original?.policy ?? null,
+        block: original?.source?.block ?? null, roundId: original?.source?.roundId ?? null,
+        chainId: original?.source?.chainId ?? null, proxy: original?.source?.proxy ?? null,
+        decimals: original?.source?.decimals ?? null, observedAt: original?.observedAt ?? null,
+        observation: original?.observation ?? null, retryOfRunId: row.retry_of,
+      };
+    });
+    if (!runs.length) throw new OpsError('Cần ít nhất một lần chạy đã kết thúc');
+    return {
+      schemaVersion: 1, requestId: record.id, version: number, previousVersion: previous?.version ?? null,
+      status: 'draft', scope: intake.scope, purpose: intake.purpose, intendedRecipient: intake.recipient,
+      createdAt: time(), createdBy: actor, revisionReason: reason, review: null, delivery: null,
+      runs,
+      scenarios: scenarios.map(([code, outcome, label]) => ({
+        code, label, feedRunIds: runs.filter(run => run.outcome === outcome).map(run => run.runId),
+        applicationStatus: 'not_checked', applicationLabel: 'Chưa kiểm',
+      })),
+    };
+  }
+  function planReport(id, action, { actor, reason, recipient, reference, revision }) {
+    return tx(() => {
+      const record = request(id);
+      if (revision !== undefined && record.revision !== revision) throw new OpsError('Hồ sơ đã thay đổi. Tải lại trước khi thao tác');
+      const latest = version(id);
+      const plan = { id, action, revision: record.revision, latestVersion: latest?.version, latestSha: latest?.json_sha256 };
+      if (action === 'draft' && record.state === 'review' && !record.lifecycle && !latest) {
+        return { ...plan, report: compileReport(record, 1, actor, reason, null) };
+      }
+      if (action === 'reopen' && record.lifecycle === 'delivered' && latest?.state === 'delivered') {
+        return { ...plan, report: compileReport(record, latest.version + 1, actor, reason, latest) };
+      }
+      if (action === 'approve' && record.state === 'review' && !record.lifecycle && latest?.state === 'draft') {
+        if (latest.report.runs.some(run => run.evidenceStatus !== 'available')) {
+          throw new OpsError('Cần xử lý bằng chứng thiếu hoặc không khớp trước khi duyệt');
+        }
+        // Old drafts remain readable, but review must cover every currently finalized run.
+        const currentRuns = runRows(id, true);
+        if (currentRuns.length !== latest.report.runs.length || currentRuns.some((run, index) =>
+          run.id !== latest.report.runs[index].runId || !evidence(run) || run.evidence_sha256 !== latest.report.runs[index].evidenceSha256)) {
+          throw new OpsError('Có lần chạy mới, hãy làm mới bản nháp từ hồ sơ');
+        }
+        return { ...plan, report: { ...latest.report, status: 'approved', review: { actor, at: time(), reason } } };
+      }
+      if (action === 'refresh' && record.state === 'review' && !record.lifecycle && ['draft','approved'].includes(latest?.state)) {
+        return { ...plan, report: compileReport(record, latest.version + 1, actor, reason, latest) };
+      }
+      if (action === 'deliver' && record.state === 'review' && !record.lifecycle && latest?.state === 'approved') {
+        const currentRuns = runRows(id, true);
+        if (currentRuns.length !== latest.report.runs.length || currentRuns.some((run, index) =>
+          run.id !== latest.report.runs[index].runId || !evidence(run) || run.evidence_sha256 !== latest.report.runs[index].evidenceSha256)) {
+          throw new OpsError('Có lần chạy mới, cần làm mới và duyệt lại trước khi bàn giao');
+        }
+        return { ...plan, report: { ...latest.report, status: 'delivered',
+          delivery: { actor, recipient: required(recipient, 'người nhận'), reference: required(reference, 'tham chiếu bàn giao'), at: time() } } };
+      }
+      throw new OpsError(action === 'deliver' ? 'Cần phiên bản đã duyệt trước khi bàn giao' : 'Trạng thái hồ sơ chưa cho phép thao tác');
+    }, 'DEFERRED');
+  }
+  function commitReport(plan, pdf) {
+    return tx(() => {
+      const record = request(plan.id);
+      const latest = version(plan.id);
+      if (record.revision !== plan.revision || latest?.version !== plan.latestVersion || latest?.json_sha256 !== plan.latestSha) {
+        throw new OpsError('Hồ sơ đã thay đổi. Tải lại trước khi thao tác');
+      }
+      const report = plan.report;
+      const snapshot = JSON.stringify(report, null, 2) + '\n';
+      const row = [report.status, snapshot, pdf, sha256(snapshot), sha256(pdf)];
+      if (latest?.version === report.version) {
+        write('UPDATE report_versions SET state=?,snapshot=?,pdf=?,json_sha256=?,pdf_sha256=? WHERE request_id=? AND version=?',
+          ...row, plan.id, report.version);
+      } else {
+        write('INSERT INTO report_versions(state,snapshot,pdf,json_sha256,pdf_sha256,request_id,version) VALUES (?,?,?,?,?,?,?)',
+          ...row, plan.id, report.version);
+      }
+      if (plan.action === 'deliver') {
+        write('INSERT INTO request_lifecycle(request_id,state,actor,reason,at) VALUES (?,?,?,?,?)',
+          plan.id, 'delivered', report.delivery.actor, report.delivery.reference, report.delivery.at);
+      } else if (plan.action === 'reopen') {
+        write('DELETE FROM request_lifecycle WHERE request_id=?', plan.id);
+      }
+      const detail = report.delivery ?? report.review ?? { actor: report.createdBy, reason: report.revisionReason };
+      change(plan.id, 'report_' + plan.action, detail.actor, detail.reason ?? detail.reference);
+      return { version: report.version, state: report.status };
+    });
+  }
+  function endCase(id, action, revision, actor, reason) {
+    return tx(() => {
+      const record = request(id);
+      if (record.revision !== revision) throw new OpsError('Hồ sơ đã thay đổi. Tải lại trước khi thao tác');
+      let state;
+      if (action === 'close' && record.lifecycle === 'delivered') state = 'closed';
+      if (action === 'reject' && !record.lifecycle && ['new','ready'].includes(record.state)) state = 'rejected';
+      if (action === 'cancel' && !record.lifecycle) state = record.state === 'processing' ? 'cancel_pending' : 'cancelled';
+      if (!state) throw new OpsError('Trạng thái hồ sơ chưa cho phép kết thúc');
+      const at = time();
+      write(`INSERT INTO request_lifecycle(request_id,state,actor,reason,at) VALUES (?,?,?,?,?)
+        ON CONFLICT(request_id) DO UPDATE SET state=excluded.state,actor=excluded.actor,reason=excluded.reason,at=excluded.at`,
+      id, state, actor, reason, at);
+      if (state !== 'cancel_pending') write('UPDATE requests SET revoked_at=? WHERE id=?', at, id);
+      change(id, state, actor, reason);
+      return { state, at };
+    });
+  }
+  function purgeRecord(id, actor, at, recordTombstone, approval = null) {
+    return tx(() => {
+      const record = request(id);
+      if (!terminal.includes(record.lifecycle)) throw new OpsError('Chỉ xóa hồ sơ đã kết thúc');
+      if (Date.parse(at) < Date.parse(record.lifecycle_at) + 90 * DAY && !approval) {
+        throw new OpsError('Chưa đủ 90 ngày. Yêu cầu xóa sớm cần tham chiếu phê duyệt');
+      }
+      const counts = {
+        runs: get('SELECT COUNT(*) AS n FROM runs WHERE request_id=?', id).n,
+        reports: get('SELECT COUNT(*) AS n FROM report_versions WHERE request_id=?', id).n,
+      };
+      recordTombstone({ id, actor, at, approval, counts });
+      write('INSERT OR IGNORE INTO deleted_requests(request_id) VALUES (?)', id);
+      write('DELETE FROM requests WHERE id=?', id);
+      return counts;
+    });
+  }
+  return {
+    close: () => db.close(), planReport, commitReport, endCase, purgeRecord,
+    identity: () => get('SELECT id FROM store_identity WHERE singleton=1').id,
+    list: () => all(`SELECT r.id, r.revision, COALESCE(l.state,r.state) AS state, l.at AS lifecycleAt,
+      (SELECT COUNT(*) FROM runs x WHERE x.request_id=r.id) AS runCount
+      FROM requests r LEFT JOIN request_lifecycle l ON l.request_id=r.id ORDER BY r.rowid DESC`),
+    details(id, full = false) {
+      return tx(() => {
+        const record = request(id);
+        const reports = all('SELECT version,state,json_sha256,pdf_sha256 FROM report_versions WHERE request_id=? ORDER BY version DESC', id);
+        const result = { id, state: record.lifecycle ?? record.state, revision: record.revision,
+          lifecycleAt: record.lifecycle_at, runs: runRows(id).map(summarizedRun), reports };
+        if (full) {
+          result.intake = JSON.parse(record.intake);
+          result.order = get('SELECT * FROM df_orders WHERE request_id=?', id) ?? null;
+        }
+        return result;
+      }, 'DEFERRED');
+    },
+    report: version,
+    runEvidence(id, runId) {
+      const record = get('SELECT * FROM runs WHERE request_id=? AND id=?', id, runId);
+      if (!record) throw new OpsError('Không tìm thấy lần chạy trong hồ sơ', 404);
+      const original = evidence(record);
+      if (!original) throw new OpsError('Thiếu bằng chứng gốc hoặc mã SHA-256 không khớp');
+      return { original, sha256: record.evidence_sha256 };
+    },
+    createOrder({ id, requestId, expectedVnd, actor }) {
+      return tx(() => {
+        const record = request(requestId);
+        if (terminal.includes(record.lifecycle) || record.lifecycle === 'cancel_pending') throw new OpsError('Hồ sơ đã kết thúc hoặc đang hủy');
+        if (get('SELECT 1 FROM df_orders WHERE id=? OR request_id=?', id, requestId)) {
+          throw new OpsError('Hồ sơ hoặc mã đơn đã có nghĩa vụ phí');
+        }
+        write(`INSERT INTO df_orders(id,request_id,customer,scope,reference_usdt,expected_vnd,sample,opened_at,opened_by)
+          VALUES (?,?,?,?,?,?,1,?,?)`,
+        id, requestId, record.customer, JSON.parse(record.intake).scope, '115', positiveVnd(expectedVnd), time(), actor);
+      });
+    },
+    matchReceipt({ orderId, receiptRef, amount, actor }) {
+      return tx(() => {
+        const order = get('SELECT * FROM df_orders WHERE id=?', orderId);
+        if (!order) throw new OpsError('Không tìm thấy đơn', 404);
+        if (order.receipt_ref || get('SELECT 1 FROM df_orders WHERE receipt_ref=?', receiptRef)) {
+          throw new OpsError('Đơn đã đối soát hoặc chứng từ đã được dùng');
+        }
+        if (positiveVnd(amount) !== order.expected_vnd) throw new OpsError('Số VND trên chứng từ lệch nghĩa vụ phí');
+        write('UPDATE df_orders SET receipt_ref=?,received_vnd=?,received_at=?,reconciled_by=? WHERE id=?',
+          receiptRef, amount, time(), actor, orderId);
+      });
+    },
+    order(id) {
+      const entry = get('SELECT * FROM df_orders WHERE id=?', id);
+      if (!entry) throw new OpsError('Không tìm thấy đơn', 404);
+      return { ...entry, runs: runRows(entry.request_id).map(summarizedRun) };
+    },
+    due(at) {
+      return all("SELECT request_id FROM request_lifecycle WHERE state IN ('closed','cancelled','rejected') AND at<=?",
+        new Date(Date.parse(at) - 90 * DAY).toISOString()).map(row => row.request_id);
+    },
+    applyDeleted(ids) {
+      return tx(() => {
+        for (const id of ids) {
+          write('INSERT OR IGNORE INTO deleted_requests(request_id) VALUES (?)', id);
+          write('DELETE FROM requests WHERE id=?', id);
+        }
+      });
+    },
+    scrub() {
+      const checkpoint = () => {
+        if (get('PRAGMA wal_checkpoint(TRUNCATE)').busy) throw new OpsError('Dừng kết nối đang giữ kho trước khi dọn tệp SQLite');
+      };
+      checkpoint();
+      db.exec('VACUUM');
+      checkpoint();
+    },
+  };
+}

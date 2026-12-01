@@ -1,0 +1,153 @@
+import { createServer } from 'node:http';
+import { timingSafeEqual } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { OpsError, openOps, required, sha256 } from './ops.mjs';
+import { renderReport } from './pdf.mjs';
+
+const assets = {
+  '/': ['operations.html', 'text/html'],
+  '/operations.css': ['operations.css', 'text/css'],
+  '/operations.js': ['operations.js', 'text/javascript'],
+};
+const safeHeaders = {
+  'cache-control': 'no-store',
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'no-referrer',
+  'content-security-policy': "default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+};
+const reportActions = ['draft', 'refresh', 'approve', 'deliver', 'reopen'];
+
+function send(response, status, mime, data, extra = {}) {
+  response.writeHead(status, { ...safeHeaders, 'content-type': mime, ...extra });
+  response.end(data);
+}
+const json = (response, status, data) => send(response, status, 'application/json; charset=utf-8', JSON.stringify(data));
+
+async function body(request) {
+  if (request.headers['content-type']?.split(';')[0].trim() !== 'application/json') {
+    throw new OpsError('Yêu cầu dữ liệu JSON', 400);
+  }
+  const parts = [];
+  let size = 0;
+  for await (const part of request.iterator({ destroyOnReturn: false })) {
+    size += part.length;
+    if (size > 4096) throw new OpsError('Dữ liệu quá dài', 400);
+    parts.push(part);
+  }
+  try {
+    const input = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(parts)));
+    if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error();
+    return input;
+  } catch {
+    throw new OpsError('Dữ liệu JSON không hợp lệ', 400);
+  }
+}
+
+export async function startOperations({ database, operatorToken, viewerToken, port = 4322, render = renderReport }) {
+  const check = value => typeof value === 'string' && /^[A-Za-z0-9_-]{32,128}$/.test(value);
+  if (!check(operatorToken) || !check(viewerToken) || operatorToken === viewerToken) {
+    throw new Error('Provide two distinct URL-safe operation keys of at least 32 characters');
+  }
+  const access = Object.entries({ operator: operatorToken, viewer: viewerToken })
+    .map(([role, token]) => [role, Buffer.from(sha256(token), 'hex')]);
+  const ops = openOps(database);
+  let host;
+  const server = createServer(async (request, response) => {
+    try {
+      if (request.headers.host !== host || (request.headers.origin && request.headers.origin !== 'http://' + host)) {
+        throw new OpsError('Nguồn truy cập không hợp lệ', 403);
+      }
+      const path = request.url;
+      if (request.method === 'GET' && Object.hasOwn(assets, path)) {
+        const [file, type] = assets[path];
+        send(response, 200, type + '; charset=utf-8', await readFile(new URL(file, import.meta.url)));
+        return;
+      }
+      const token = /^Bearer ([A-Za-z0-9_-]{32,128})$/i.exec(request.headers.authorization)?.[1];
+      const digest = Buffer.from(sha256(token ?? ''), 'hex');
+      const role = access.find(([, key]) => timingSafeEqual(digest, key))?.[0];
+      if (!role) throw new OpsError('Cần khóa vận hành hợp lệ', 401);
+      const operator = role === 'operator';
+      if (request.method === 'GET' && path === '/ops/session') {
+        json(response, 200, { role });
+        return;
+      }
+      if (request.method === 'GET' && path === '/ops/requests') {
+        json(response, 200, ops.list());
+        return;
+      }
+      const match = /^\/ops\/requests\/([^/]+)(?:\/(.+))?$/.exec(path);
+      if (!match) throw new OpsError('Không tìm thấy đường dẫn', 404);
+      let id;
+      try {
+        id = decodeURIComponent(match[1]);
+      } catch {
+        throw new OpsError('Mã hồ sơ không hợp lệ', 400);
+      }
+      const route = match[2];
+      if (request.method === 'GET' && !route) {
+        json(response, 200, ops.details(id, operator));
+        return;
+      }
+      if (!operator) throw new OpsError('Cần quyền vận hành', 403);
+      const exported = /^reports\/([1-9]\d{0,8})\.(json|pdf)$/.exec(route ?? '');
+      if (request.method === 'GET' && exported) {
+        const record = ops.report(id, Number(exported[1]));
+        if (!record) throw new OpsError('Không tìm thấy phiên bản báo cáo', 404);
+        const format = exported[2];
+        const name = 'larklink-' + id.replace(/[^a-z0-9_-]/gi, '-') + '-v' + record.version + '.' + format;
+        send(response, 200, format === 'pdf' ? 'application/pdf' : 'application/json; charset=utf-8',
+          format === 'pdf' ? record.pdf : record.snapshot, { 'content-disposition': 'attachment; filename="' + name + '"' });
+        return;
+      }
+      if (request.method !== 'POST') throw new OpsError('Không tìm thấy đường dẫn', 404);
+      const data = await body(request);
+      const actor = required(data.actor, 'người thao tác', 80);
+      if (route?.startsWith('report/') && reportActions.includes(route.slice(7))) {
+        if (!Number.isSafeInteger(data.revision) || data.revision < 0) throw new OpsError('Thiếu phiên bản hồ sơ hiện tại', 400);
+        const plan = ops.planReport(id, route.slice(7), {
+          actor, reason: required(data.reason, 'lý do'), recipient: data.recipient, reference: data.reference, revision: data.revision,
+        });
+        const pdf = await render(plan.report);
+        json(response, 200, ops.commitReport(plan, pdf));
+      } else if (route?.startsWith('lifecycle/') && ['close','cancel','reject'].includes(route.slice(10))) {
+        json(response, 200, ops.endCase(id, route.slice(10), data.revision, actor, required(data.reason, 'lý do')));
+      } else if (route === 'order') {
+        const orderId = required(data.orderId, 'mã đơn', 100);
+        ops.createOrder({ id: orderId, requestId: id, expectedVnd: data.expectedVnd, actor });
+        json(response, 201, ops.order(orderId));
+      } else if (route === 'receipt') {
+        const orderId = required(data.orderId, 'mã đơn', 100);
+        if (ops.order(orderId).request_id !== id) throw new OpsError('Đơn không thuộc hồ sơ', 404);
+        ops.matchReceipt({ orderId, receiptRef: required(data.receiptRef, 'mã chứng từ'), amount: data.amount, actor });
+        json(response, 200, ops.order(orderId));
+      } else {
+        throw new OpsError('Không tìm thấy đường dẫn', 404);
+      }
+    } catch (error) {
+      request.resume();
+      if (error instanceof OpsError) json(response, error.status, { error: error.message });
+      else json(response, 503, { error: 'Lỗi xử lý cục bộ hoặc kết xuất PDF' });
+    }
+  });
+  try {
+    await new Promise((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(port, '127.0.0.1', () => {
+        server.off('error', reject);
+        host = '127.0.0.1:' + server.address().port;
+        resolve();
+      });
+    });
+  } catch (error) {
+    ops.close();
+    throw error;
+  }
+  return {
+    url: 'http://' + host,
+    async close() {
+      await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+      ops.close();
+    },
+  };
+}

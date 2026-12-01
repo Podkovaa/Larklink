@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vận hành · Larklink</title>
+  <link rel="stylesheet" href="/operations.css">
+  <script type="module" src="/operations.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span aria-hidden="true">L</span><strong>Larklink</strong></div>
+    <div class="top-actions"><span id="role"></span><button id="logout" type="button" hidden>Thoát</button></div>
+  </header>
+  <main>
+    <h1>Vận hành kiểm feed</h1>
+    <form id="login" class="panel login">
+      <label for="key">Khóa truy cập</label>
+      <input id="key" type="password" required autocomplete="off">
+      <button class="primary">Mở màn hình</button>
+    </form>
+    <p id="notice" role="status" aria-live="polite" hidden></p>
+    <div id="workspace" class="workspace" hidden>
+      <aside class="panel">
+        <div class="card-head"><h2>Hồ sơ</h2><button id="reload" type="button">Tải lại</button></div>
+        <label for="search" class="sr-only">Tìm mã hồ sơ</label>
+        <input id="search" type="search" placeholder="Tìm mã hồ sơ">
+        <ul id="requests"></ul>
+      </aside>
+      <section id="case" aria-labelledby="case-title">
+        <div class="case-head">
+          <div><p id="case-state" class="state"></p><h2 id="case-title">Chọn hồ sơ</h2><p id="scope"></p></div>
+        </div>
+        <div id="details" hidden>
+          <section class="panel">
+            <div class="card-head"><h3>Lần chạy</h3><span id="exceptions"></span></div>
+            <div class="table"><table><thead><tr><th>Mã lần chạy</th><th>Kết luận</th><th>Lý do</th><th>Chốt (UTC)</th></tr></thead><tbody id="runs"></tbody></table></div>
+          </section>
+          <section class="panel">
+            <div class="card-head"><h3>Báo cáo</h3></div>
+            <div class="table"><table><thead><tr><th>Phiên bản</th><th>Trạng thái</th><th>Bản xuất</th></tr></thead><tbody id="reports"></tbody></table></div>
+            <form id="workflow" hidden>
+              <div class="fields">
+                <label>Thao tác<select id="action"></select></label>
+                <label>Người thao tác<input id="actor" required maxlength="80"></label>
+                <label>Lý do<input id="reason" required maxlength="240"></label>
+                <label class="delivery" hidden>Người nhận<input id="recipient" maxlength="240"></label>
+                <label class="delivery" hidden>Tham chiếu bàn giao<input id="reference" maxlength="240"></label>
+              </div>
+              <button class="primary">Ghi thay đổi</button>
+            </form>
+          </section>
+          <section id="finance" class="panel" hidden>
+            <div class="card-head"><h3>Đối soát phí mẫu</h3><span id="order-state"></span></div>
+            <form id="order-form">
+              <div class="fields">
+                <label>Mã đơn<input id="order-id" required maxlength="100"></label>
+                <label>Số VND theo đơn<input id="expected" type="number" min="1" step="1" required></label>
+                <label>Người lập sổ<input id="order-actor" required maxlength="80"></label>
+              </div>
+              <button class="primary">Ghi nghĩa vụ phí</button>
+            </form>
+            <form id="receipt-form">
+              <div class="fields">
+                <label>Mã chứng từ<input id="receipt-ref" required maxlength="240"></label>
+                <label>Số VND trên chứng từ<input id="amount" type="number" min="1" step="1" required></label>
+                <label>Người đối soát<input id="receipt-actor" required maxlength="80"></label>
+              </div>
+              <button class="primary">Đối soát</button>
+            </form>
+            <p id="receipt-summary"></p>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
