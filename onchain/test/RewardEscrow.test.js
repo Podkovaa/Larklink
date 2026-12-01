@@ -39,21 +39,41 @@ describe('RewardEscrow', function () {
     await token.connect(payer).approve(escrow.target, amount);
     await escrow.connect(payer).createOrder(orderId, operator.address, token.target, amount, deadline, proofHash);
 
-    // Build EIP‑712 digest (domain omitted for simplicity – we sign the structHash directly)
-    const SETTLE_TYPEHASH = ethers.keccak256(
-      ethers.toUtf8Bytes('SettleOrder(bytes32 orderId,uint256 amount,address token,address operator,address payer,bytes32 proofHash,uint256 deadline,uint256 nonce)')
-    );
-    const structHash = ethers.keccak256(
-      ethers.AbiCoder.defaultAbiCoder().encode(
-        ['bytes32','uint256','address','address','address','bytes32','uint256','uint256'],
-        [orderId, amount, token.target, operator.address, payer.address, proofHash, deadline, 1]
-      )
-    );
-    const digest = ethers.keccak256(ethers.concat([ethers.toUtf8Bytes('\x19\x01'), structHash]));
-    const payerSig = await payer.signMessage(ethers.getBytes(digest));
-    const operatorSig = await operator.signMessage(ethers.getBytes(digest));
 
-    await escrow.connect(operator).settleOrder(orderId, 1, payerSig, operatorSig);
+            // Build EIP‑712 typed data for settlement
+        const network = await ethers.provider.getNetwork();
+        const domain = {
+          name: "RewardEscrow",
+          version: "1",
+          chainId: network.chainId,
+          verifyingContract: escrow.target
+        };
+        const types = {
+          SettleOrder: [
+            { name: "orderId", type: "bytes32" },
+            { name: "amount", type: "uint256" },
+            { name: "token", type: "address" },
+            { name: "operator", type: "address" },
+            { name: "payer", type: "address" },
+            { name: "proofHash", type: "bytes32" },
+            { name: "deadline", type: "uint256" },
+            { name: "nonce", type: "uint256" }
+          ]
+        };
+        const value = {
+          orderId,
+          amount,
+          token: token.target,
+          operator: operator.address,
+          payer: payer.address,
+          proofHash,
+          deadline,
+          nonce: 1
+        };
+        const payerSig = await payer.signTypedData(domain, types, value);
+        const operatorSig = await operator.signTypedData(domain, types, value);
+        await escrow.connect(operator).settleOrder(orderId, 1, payerSig, operatorSig);
+
     const order = await escrow.orders(orderId);
     expect(order.status).to.equal(1); // Settled
     // operator should receive tokens

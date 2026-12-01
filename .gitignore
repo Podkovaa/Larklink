@@ -12,6 +12,8 @@ Thumbs.db
 
 # Node (if any in future)
 node_modules/
+/onchain/artifacts/
+/onchain/cache/
 
 # Temp files
 *.tmp
