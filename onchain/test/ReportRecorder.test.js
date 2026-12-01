@@ -3,20 +3,22 @@ const { ethers } = require('hardhat');
 
 /**
  * Helper to encode the 64‑byte metadata expected by ReportRecorder.
- * Layout (packed via abi.encode):
- *   address workflowId (20 bytes)
- *   bytes22 workflowName (placeholder, ignored)
- *   address workflowOwner (20 bytes)
- *   uint16 reportId (2 bytes)
+ * Layout (packed):
+ *   - bytes32 workflowId (32 bytes)
+ *   - bytes10 workflowName (10 bytes, placeholder)
+ *   - address workflowOwner (20 bytes)
+ *   - uint16 reportId (2 bytes)
  */
 function encodeMetadata(workflowId, workflowOwner, reportId) {
-  // Use a dummy name of 22 zero bytes
-  const dummyName = ethers.AbiCoder.defaultAbiCoder().encode(['bytes22'], [ethers.hexlify('0x'.padEnd(44, '0'))]);
-  // abi.encode(address, bytes22, address, uint16)
-  return ethers.AbiCoder.defaultAbiCoder().encode(
-    ['address', 'bytes22', 'address', 'uint16'],
-    [workflowId, '0x' + '00'.repeat(22), workflowOwner, reportId]
-  );
+  // placeholder name (10 zero bytes)
+  const workflowName = '0x' + '00'.repeat(10);
+  const reportIdBytes = ethers.hexZeroPad(ethers.hexlify(reportId), 2);
+  return ethers.concat([
+    workflowId,
+    workflowName,
+    ethers.hexZeroPad(workflowOwner, 20),
+    reportIdBytes
+  ]);
 }
 
 describe('ReportRecorder', function () {
@@ -24,23 +26,24 @@ describe('ReportRecorder', function () {
   let owner;
   let forwarder;
   let workflow;
-  let workflowOwner;
+  let workflowId;
   const reportId = 42; // example uint16
   const manifestHash = ethers.hexlify(ethers.randomBytes(32)); // fake SHA‑256 hash
 
-  beforeEach(async function () {
-    [owner, forwarder, workflow, workflowOwner] = await ethers.getSigners();
-    const Recorder = await ethers.getContractFactory('ReportRecorder');
-    recorder = await Recorder.deploy();
-    await recorder.waitForDeployment();
+    beforeEach(async function () {
+        [owner, forwarder, workflow] = await ethers.getSigners();
+        const Recorder = await ethers.getContractFactory('ReportRecorder');
+        recorder = await Recorder.deploy();
+        await recorder.waitForDeployment();
 
-    // Whitelist forwarder and workflow
-    await recorder.setForwarder(forwarder.address, true);
-    await recorder.setWorkflow(workflow.address, true);
-  });
+        // Compute workflowId and whitelist forwarder and workflow
+        workflowId = ethers.hexZeroPad(workflow.address, 32);
+        await recorder.setForwarder(forwarder.address, true);
+        await recorder.connect(owner).setWorkflow(workflowId, true);
+    });
 
   it('accepts valid metadata and hash', async function () {
-    const metadata = encodeMetadata(workflow.address, forwarder.address, reportId);
+    const metadata = encodeMetadata(workflowId, owner.address, reportId);
     await recorder.connect(forwarder).onReport(metadata, manifestHash);
     const [storedHash, sender, ts] = await recorder.getReport(ethers.hexZeroPad(ethers.hexlify(reportId), 32));
     expect(storedHash).to.equal(manifestHash);
@@ -54,23 +57,23 @@ describe('ReportRecorder', function () {
   });
 
   it('rejects unwhitelisted forwarder', async function () {
-    const metadata = encodeMetadata(workflow.address, forwarder.address, reportId);
+    const metadata = encodeMetadata(workflowId, owner.address, reportId);
     const other = ethers.Wallet.createRandom().connect(ethers.provider);
     await expect(recorder.connect(other).onReport(metadata, manifestHash)).to.be.revertedWith('Forwarder not allowed');
   });
 
   it('rejects unwhitelisted workflow', async function () {
-    const metadata = encodeMetadata(owner.address, forwarder.address, reportId);
+    const metadata = encodeMetadata(ethers.hexZeroPad(forwarder.address, 32), owner.address, reportId);
     await expect(recorder.connect(forwarder).onReport(metadata, manifestHash)).to.be.revertedWith('Workflow not whitelisted');
   });
 
   it('rejects workflow owner mismatch', async function () {
-    const metadata = encodeMetadata(workflow.address, owner.address, reportId);
+    const metadata = encodeMetadata(workflowId, forwarder.address, reportId);
     await expect(recorder.connect(forwarder).onReport(metadata, manifestHash)).to.be.revertedWith('Workflow owner mismatch');
   });
 
   it('is idempotent for same ID and hash', async function () {
-    const metadata = encodeMetadata(workflow.address, forwarder.address, reportId);
+    const metadata = encodeMetadata(workflowId, owner.address, reportId);
     await recorder.connect(forwarder).onReport(metadata, manifestHash);
     // second call should succeed without reverting
     await recorder.connect(forwarder).onReport(metadata, manifestHash);
@@ -79,7 +82,7 @@ describe('ReportRecorder', function () {
   });
 
   it('reverts when same ID but different hash', async function () {
-    const metadata = encodeMetadata(workflow.address, forwarder.address, reportId);
+    const metadata = encodeMetadata(workflowId, owner.address, reportId);
     await recorder.connect(forwarder).onReport(metadata, manifestHash);
     const differentHash = ethers.hexlify(ethers.randomBytes(32));
     await expect(recorder.connect(forwarder).onReport(metadata, differentHash)).to.be.revertedWith('Hash mismatch for existing report');

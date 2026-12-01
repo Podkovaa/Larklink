@@ -19,8 +19,10 @@ contract ReportRecorder is ERC165, IReportReceiver {
     // Owner of the contract (typically the Founder)
     address public owner;
 
-    // Mapping of allowed workflow IDs (addresses) → bool
-    mapping(address => bool) public allowedWorkflows;
+    // Mapping of allowed workflow IDs (bytes32) → bool
+    mapping(bytes32 => bool) public allowedWorkflows;
+    // Mapping of workflow owners (workflowId => owner address)
+    mapping(bytes32 => address) public workflowOwners;
     // Mapping of allowed forwarder addresses (e.g., Chainlink External Adapter) → bool
     mapping(address => bool) public allowedForwarders;
     // Nonce per forwarder to generate unique pseudo IDs for storeHash
@@ -73,11 +75,13 @@ contract ReportRecorder is ERC165, IReportReceiver {
     }
 
     /**
-     * @dev Owner can whitelist a workflow address.
+     * @dev Owner can whitelist a workflow address and record its owner.
+     *      The caller becomes the recorded owner of the workflow.
      */
-    function setWorkflow(address workflow, bool allowed) external onlyOwner {
-        allowedWorkflows[workflow] = allowed;
-        emit WorkflowUpdated(workflow, allowed);
+    function setWorkflow(bytes32 workflowId, bool allowed) external onlyOwner {
+        allowedWorkflows[workflowId] = allowed;
+        workflowOwners[workflowId] = msg.sender;
+        emit WorkflowUpdated(workflowId, allowed);
     }
 
     // -----------------------------------------------------------------
@@ -93,10 +97,7 @@ contract ReportRecorder is ERC165, IReportReceiver {
         Report storage existing = reports[reportId];
         if (existing.manifestHash != bytes32(0)) {
             require(existing.manifestHash == manifestHash, "Hash mismatch for existing report");
-            // Idempotent update – refresh timestamp only
-            existing.timestamp = block.timestamp;
-            emit ReportStored(reportId, manifestHash, msg.sender);
-            emit LatestHashUpdated(manifestHash, msg.sender);
+            // Idempotent case – hash matches, do nothing
             return;
         }
         reports[reportId] = Report({manifestHash: manifestHash, sender: msg.sender, timestamp: block.timestamp});
@@ -125,8 +126,8 @@ contract ReportRecorder is ERC165, IReportReceiver {
     // -----------------------------------------------------------------
     /**
      * @dev Expected metadata layout (64 bytes):
-     *      - address workflowId (20 bytes)
-     *      - bytes22 workflowName (ignored for auth)
+     *      - bytes32 workflowId (32 bytes)
+     *      - bytes10 workflowName (10 bytes, ignored for auth)
      *      - address workflowOwner (20 bytes)
      *      - uint16 reportId (2 bytes)
      *
@@ -137,12 +138,28 @@ contract ReportRecorder is ERC165, IReportReceiver {
         require(metadata.length == 64, "Invalid metadata length");
         require(report.length == 32, "Invalid manifest hash length");
 
-        // Decode metadata
-        (address workflowId, bytes22 /*workflowName*/, address workflowOwner, uint16 reportIdFromMeta) =
-            abi.decode(metadata, (address, bytes22, address, uint16));
+        // Decode metadata (packed 64‑byte layout)
+        bytes32 workflowId;
+        // bytes10 workflowName is ignored; we will skip the 10 bytes after workflowId
+        address workflowOwner;
+        uint16 reportIdFromMeta;
+        assembly {
+            // `metadata` is a calldata bytes array. Its data starts after a 32‑byte length slot.
+            let ptr := add(metadata.offset, 32) // start of data
+            // workflowId occupies the first 32 bytes
+            workflowId := calldataload(ptr)
+            // workflowOwner starts after 32 + 10 = 42 bytes
+            let ownerPtr := add(ptr, 42)
+            // Load 32 bytes, then shift right to get the lower 20 bytes (address)
+            workflowOwner := shr(96, calldataload(ownerPtr))
+            // reportId (uint16) starts after 32 + 10 + 20 = 62 bytes
+            let reportPtr := add(ptr, 62)
+            reportIdFromMeta := and(calldataload(reportPtr), 0xffff)
+        }
+
 
         require(allowedWorkflows[workflowId], "Workflow not whitelisted");
-        require(workflowOwner == tx.origin, "Workflow owner mismatch");
+        require(workflowOwners[workflowId] == workflowOwner, "Workflow owner mismatch");
 
         // Derive a 32‑byte reportId (zero‑padded)
         bytes32 reportId = bytes32(uint256(reportIdFromMeta));
@@ -151,10 +168,7 @@ contract ReportRecorder is ERC165, IReportReceiver {
         Report storage existing = reports[reportId];
         if (existing.manifestHash != bytes32(0)) {
             require(existing.manifestHash == manifestHash, "Hash mismatch for existing report");
-            // Idempotent update – refresh timestamp only
-            existing.timestamp = block.timestamp;
-            emit ReportStored(reportId, manifestHash, msg.sender);
-            emit LatestHashUpdated(manifestHash, msg.sender);
+            // Idempotent case – hash matches, do nothing
             return;
         }
         // New report
