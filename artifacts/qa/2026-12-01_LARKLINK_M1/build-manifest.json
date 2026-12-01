@@ -1,0 +1,12 @@
+{
+  "buildId": "LARKLINK-M1-e313ae911d53",
+  "repository": "Larklink",
+  "commit": "e313ae911d53219222d686004d10fcc1937f2017",
+  "sourcePath": "products/larklink/m1/main.mjs",
+  "archiveCommand": "git archive --format=zip --output=larklink-m1.zip e313ae911d53219222d686004d10fcc1937f2017 -- products/larklink/m0 products/larklink/m1",
+  "packageSha256": "000b082821618871432cefea5b5c0d6d2853b06af52ecb1a0492872c6dae1345",
+  "node": "v24.15.0",
+  "platform": "win32",
+  "environment": "Windows local (PowerShell, Node.js, SQLite)",
+  "command": "node products/larklink/m1/main.mjs ../runs.sqlite serve ../build-manifest.json 4311"
+}

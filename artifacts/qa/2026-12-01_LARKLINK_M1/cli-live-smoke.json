@@ -1,0 +1,64 @@
+{
+  "build": {
+    "buildId": "LARKLINK-M1-e313ae911d53",
+    "repository": "Larklink",
+    "commit": "e313ae911d53219222d686004d10fcc1937f2017",
+    "sourcePath": "products/larklink/m1/main.mjs",
+    "archiveCommand": "git archive --format=zip --output=larklink-m1.zip e313ae911d53219222d686004d10fcc1937f2017 -- products/larklink/m0 products/larklink/m1",
+    "packageSha256": "000b082821618871432cefea5b5c0d6d2853b06af52ecb1a0492872c6dae1345",
+    "node": "v24.15.0",
+    "platform": "win32",
+    "environment": "Windows local (PowerShell, Node.js, SQLite)",
+    "command": "node products/larklink/m1/main.mjs ../runs.sqlite serve ../build-manifest.json 4311"
+  },
+  "method": "Normal local CLI and API, live public ETH/USD feed",
+  "accepted": {
+    "status": 202,
+    "location": "/v1/feed-checks/LC-e29116b3-cc4c-460a-a86d-881f307f3a40",
+    "body": {
+      "requestId": "HS-M1-CLI-DEMO",
+      "policyId": "ETH-USD-M0-INTERNAL",
+      "policyVersion": "1",
+      "runId": "LC-e29116b3-cc4c-460a-a86d-881f307f3a40",
+      "retryOfRunId": null,
+      "runStatus": "running",
+      "observationResult": null,
+      "reasonCode": null,
+      "observation": null,
+      "evidenceId": null
+    }
+  },
+  "result": {
+    "status": 200,
+    "body": {
+      "requestId": "HS-M1-CLI-DEMO",
+      "policyId": "ETH-USD-M0-INTERNAL",
+      "policyVersion": "1",
+      "runId": "LC-e29116b3-cc4c-460a-a86d-881f307f3a40",
+      "retryOfRunId": null,
+      "runStatus": "completed",
+      "observationResult": "meets_policy",
+      "reasonCode": null,
+      "observation": {
+        "chainId": 1,
+        "proxy": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+        "unit": "USD/ETH",
+        "answer": "165834313338",
+        "decimals": 8,
+        "price": "1658.34313338",
+        "updatedAt": "2026-12-01T01:07:11.000Z",
+        "observedAt": "2026-12-01T01:46:07.000Z",
+        "ageSec": 2336,
+        "maxAgeSec": 7200
+      },
+      "evidenceId": "EV-e29116b3-cc4c-460a-a86d-881f307f3a40"
+    }
+  },
+  "sourceBlock": {
+    "number": "0x194d8e4",
+    "hash": "0x0363f122568be4724b8efc4236aa2d3e7fdb1d37cd90d1b273f853513346b1c2",
+    "pinning": "hash"
+  },
+  "rpcHost": "ethereum-rpc.publicnode.com",
+  "evidenceSha256": "db1bef03a716212f3f0075897f52b4b4680186fe626cef35be320911741b25aa"
+}
