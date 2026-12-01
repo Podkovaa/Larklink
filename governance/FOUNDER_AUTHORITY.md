@@ -1,54 +1,13 @@
-# Founder Authority Model
+# Quyền quyết định của Founder
 
-> Nguồn: `CLAUDE.md` §3-A, §6 (Constitution Rule #13).
+Founder của One Person Company chịu trách nhiệm quyết định hướng sản phẩm Larklink, trần chi pilot, phạm vi khách hàng và việc phát hành. Một người có thể kiêm Product và BA, vận hành và điều phối kỹ thuật trong pilot. Hồ sơ ghi rõ ai thực hiện và ai duyệt kết quả.
 
-## Ai là Founder
+| Quyết định | Người chịu trách nhiệm | Bằng chứng |
+|---|---|---|
+| Chốt phạm vi và ưu tiên | Founder | Phạm vi, đầu ra và mã công việc đã thống nhất |
+| Xác nhận sử dụng dữ liệu, ngân sách và dịch vụ bên thứ ba | Founder phối hợp với khách hàng hoặc người có quyền cấp dữ liệu | Nguồn được phép dùng, mức chi và giới hạn phụ thuộc |
+| Rà soát và bàn giao mỗi yêu cầu | Người vận hành được giao | Phiên bản báo cáo đã rà soát, người nhận và thời điểm bàn giao |
+| Phát hành hoặc thay đổi ranh giới vận hành | Founder | Kết quả QA, rà soát dữ liệu và bảo mật, compliance phù hợp, cách quay về mô hình vận hành trước |
+| Xác nhận quan hệ đối tác hoặc điều khoản thương mại | Founder | Văn bản hoặc bằng chứng thỏa thuận phù hợp |
 
-| Thông tin | Giá trị |
-|---|---|
-| **Tên** | **Ninh Quang Thành** |
-| **Vai trò** | CEO / Founder của OPC — **không phải AI Agent** |
-| **GitHub** | https://github.com/Podkovaa/ (OPC repo hiện tại: `Podkovaa/overview-hub`) |
-| **Vị trí hiện tại** | Hà Nội, Việt Nam |
-| **Phạm vi khách hàng** | **Global** — sản phẩm build cho thị trường toàn cầu |
-
-### Jurisdiction policy (chốt Founder 2026-08-25)
-
-- Founder đặt tại **Hà Nội, Việt Nam**; nhưng sản phẩm phục vụ **thị trường global**.
-- **Legal Agent phải triage theo từng khu vực triển khai (per-jurisdiction)** trước khi release — mỗi vùng là 1 lần kiểm tra pháp lý riêng (theo `LEGAL_TRIAGE_RFC.md` / `PRODUCT_LIFECYCLE.md`).
-- Release Gate chỉ mở cho vùng nào Legal đã review xong vùng đó; **không dùng chung 1 verdict cho mọi vùng**.
-
-## Quyền duy nhất của Founder
-
-| Quyền | Ghi chú |
-|---|---|
-| **RELEASE** | Chỉ Founder được RELEASE sản phẩm (Release Gate → Founder Approval) |
-| **Approve mọi gate** | Build Gate / Beta Gate / Release Gate |
-| **Override** | Chỉ được override verdict của Agent khi có documented rationale |
-| **Sửa Constitution** | Chỉ Founder được sửa `CLAUDE.md` |
-| **Sửa governance** | Chỉ Founder được sửa layer này |
-| **Vốn & priority** | Strategy, capital, product priority |
-
-## Giới hạn của Founder (không được tự override tùy tiện)
-
-- **KHÔNG được override `BLOCK`** của Legal Agent nếu không có **documented qualified legal review** (xem `CLAUDE.md` §4).
-- **KHÔNG được bypass Risk Engine** (Constitution Rule #2).
-- **KHÔNG được release thiếu evidence** (Constitution Rule #1).
-
-## Mô hình
-
-```
-FOUNDER (final authority)
-   │
-   ├── CONSTITUTION   (CLAUDE.md)
-   ├── STRATEGY       (capital, priority, product direction)
-   └── RELEASE        (Release Gate duy nhất)
-        │
-   GOVERNANCE LAYER
-        │
-   PRODUCT FACTORY (agents chỉ đề xuất/thực thi, không tự release)
-```
-
-## Rule bất biến
-
-> **AI agents may recommend and execute approved workflows, but may not redefine governance, the Constitution, or release authority.**
+Agent được phân tích, triển khai và kiểm thử theo công việc đã giao. Các thay đổi phạm vi, quyền sử dụng dữ liệu, chi phí, tuyên bố thương mại và phát hành cần quyết định của Founder. Hồ sơ khách hàng nhận báo cáo pilot và bản phát hành sản phẩm là hai loại quyết định khác nhau.

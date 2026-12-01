@@ -1,36 +1,12 @@
-# Artifacts — Knowledge & Evidence System
+# Bằng chứng và hồ sơ Larklink
 
-> **Artifact First** (CLAUDE.md §8): mọi quyết định quan trọng phải thành file bền vững, không nằm trong context hội thoại.
+| Thư mục | Bằng chứng cho Larklink |
+|---|---|
+| [product](product/) | Quyết định phạm vi, mẫu báo cáo và xác nhận đầu vào đã ẩn danh |
+| [qa](qa/) | Ma trận ca kiểm thử, kết quả mẫu và lỗi đã ghi nhận |
+| [security](security/) | Rà soát quyền truy cập, dữ liệu gửi qua tích hợp và quy trình lọc log |
+| [legal](legal/) | Rà soát compliance theo dịch vụ, đối tượng sử dụng và thị trường khi cần phát hành |
+| [beta](beta/) và [monitoring](monitoring/) | Kết quả thử nghiệm, phản hồi và sự cố đã lọc dữ liệu nhạy cảm |
+| [release](release/) | Quyết định phát hành, phiên bản và bằng chứng nghiệm thu |
 
-## Phân biệt hai loại
-
-| Loại | Thư mục | Ý nghĩa |
-|---|---|---|
-| **Artifact** (evidence) | `artifacts/` | Báo cáo, memo, review, decision — bằng chứng ra quyết định |
-| **Product source** (implementation) | `products/` | Code, PRD, SKU, changelog của từng sản phẩm |
-
-**Không trộn hai thứ này.** Evidence nằm ở `artifacts/`, implementation nằm ở `products/`.
-
-## Các thư mục con
-
-| Thư mục | Chứa gì | Agent tạo |
-|---|---|---|
-| `research/` | Research Memo, market/competitor report | R&D |
-| `product/` | PRD snapshot, pricing decisions | Product |
-| `quant/` | Quant Report, backtest, validation | Quant |
-| `risk/` | Risk Report, limits, kill switch | Risk |
-| `security/` | Security Report, credential boundary | Security |
-| `qa/` | QA Report, regression | QA |
-| `legal/` | Compliance Report (PASS/FLAG/BLOCK) | Legal |
-| `beta/` | Beta plan & evaluation | Founder + Product |
-| `release/` | Release records (transaction) | Founder |
-| `monitoring/` | Incident & monitoring reports | Ops |
-
-## Naming convention
-
-```
-<YYYYMMDD>-<product-slug>-<artifact-type>.md
-Ví dụ: 20260825-h4-spot-system-research-memo.md
-```
-
-Release record dùng dạng: `releases/<product>-<version>.md` (vd `h4-btc-spot-v1.3.0.md`).
+Đặt tên bằng chứng theo ngày, mã sản phẩm và loại hồ sơ. Liên kết mã yêu cầu, lần chạy và phiên bản theo [quy tắc truy vết](../governance/ARTIFACT_LINEAGE.md). Dùng dữ liệu mẫu hoặc đã ẩn danh trong Git.

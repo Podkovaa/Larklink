@@ -1,65 +1,21 @@
-# Security Boundary & Credential Architecture
+# Ranh giới bảo mật Larklink
 
-> Nguồn: `CLAUDE.md` §2, §6 (Rule #7, #10, #11). Làm NGAY ở Phase 0, không để tới Phase 1.
+## Nguồn dữ liệu và giới hạn truy cập
 
-## 1. Credential Boundary (bất biến)
+- Pilot đọc feed Ethereum theo yêu cầu bằng các phép tra cứu đã định nghĩa. Chỉ gửi tham số cần thiết để đọc feed đến RPC công cộng. Giữ tên khách, hồ sơ, số dư nhập để định giá, địa chỉ hệ thống riêng và thông tin xác thực ở trong ranh giới đã được duyệt.
+- API phục vụ khách (INT-01): cấp khóa API theo từng khách; payload yêu cầu (mã yêu cầu, mã chính sách, tham số feed) là dữ liệu khách — chỉ lưu trong kho hồ sơ, không commit vào Git. Log API loại thông tin khách trước khi xuất bằng chứng.
+- Ví thu (QĐ-08): chỉ địa chỉ ví được ghi trong tài liệu chào bán; khóa và seed phrase không đưa vào Git hay kênh trao đổi của dự án.
+- Mã nguồn và hồ sơ phân tích trong repo dùng dữ liệu mẫu hoặc đã ẩn danh. Tài liệu gốc của khách lưu ở nơi được phép truy cập. Cấp quyền tối thiểu theo hồ sơ và kiểm tra quyền xem trước khi phục vụ nhiều khách trên portal.
+- Kỹ sư CRE nhận nguồn API và cách cấp quyền theo phạm vi khách đã chấp thuận. Đưa thông tin xác thực qua kênh quản lý secret phù hợp. Loại bỏ token, header nhạy cảm và dữ liệu khách trước khi xuất bằng chứng hoặc log.
+- Phạm vi pilot gồm đọc feed, API tiếp nhận yêu cầu của khách (INT-01, chỉ đọc) và mô phỏng CRE. Bất kỳ thao tác ghi on-chain, mở rộng truy cập, thu phí tự động hoặc triển khai môi trường thật được quyết định riêng.
 
-```
-AI Agent
-   │  (KHÔNG BAO GIỜ thấy raw credential)
-   ▼
-Trading Service (deterministic)
-   ▼
-Execution Service
-   ▼
-Secret Manager   ← nơi DUY NHẤT chứa API secret
-   ▼
-Exchange
-```
+## Khi dữ liệu hoặc hạ tầng lỗi
 
-- Agent chỉ được gọi **approved tool/interface**. Không được đọc raw credentials.
-- **Secret Manager** là ranh giới: API key/secret chỉ nằm ở đây, cấp theo least privilege, có key rotation.
-
-## 2. Secrets & Permissions
-
-| Quy tắc | Chi tiết |
+| Tình huống | Xử lý |
 |---|---|
-| Không cấp withdrawal/transfer | Constitution Rule #7 |
-| Isolation per customer/account | credentials tách theo từng account, không lộ cho LLM |
-| Least privilege | chỉ cấp quyền tối thiểu cần thiết |
-| IP whitelist | chỉ cho phép IP xác định |
-| Key rotation | xoay vòng key định kỳ |
-| Testnet trước mainnet | bắt buộc |
+| Không đọc được RPC hoặc feed | Ghi nhận lỗi nguồn, giữ bản ghi lần chạy và chuyển sang rà soát hoặc chạy lại với cấu hình đã cho phép |
+| Feed quá hạn hoặc dữ liệu sai đơn vị | Gắn trạng thái phù hợp. Để trống giá trị định giá hoặc ghi kết luận so ngưỡng chưa xác định |
+| Thiếu bằng chứng hoặc không rõ phạm vi nguồn cung | Ghi câu hỏi cần xác minh và chuyển cho người vận hành trước khi tuyên bố đã đối chiếu đủ bảo chứng |
+| Kết quả đã gửi cần sửa | Tạo phiên bản mới, ghi lý do và liên kết bản đã gửi |
 
-## 3. Kill Switch (Constitution Rule #10)
-
-Mọi automated trading product **phải có kill switch chạy độc lập**, không phụ thuộc AI:
-- Tắt được execution ngay lập tức bằng một hành động riêng.
-- Không đi qua LLM/AI layer.
-
-## 4. Fail-Closed (Constitution Rule #11)
-
-Khi dữ liệu/control/state thiếu hoặc mâu thuẫn → **NO TRADE**:
-
-| Tình huống | Hành động |
-|---|---|
-| Market data unavailable | NO TRADE |
-| Position state unknown | NO TRADE |
-| Risk engine unavailable | NO TRADE |
-| Exchange account state inconsistent | NO TRADE |
-| Duplicate execution detected | STOP |
-
-## 5. Exchange Abstraction (CLAUDE.md §2.7)
-
-```
-Product → Strategy/Signal Interface → Trading Core → Risk Engine → Execution Interface → Exchange Adapter → Binance
-```
-
-- Chỉ implement Binance Spot ở Phase 1, nhưng kiến trúc sẵn sàng Bybit/OKX.
-- Product chỉ ra intent/signal; Trading Core quyết execution.
-
-## 6. MCP = optional integration, không phải core
-
-- MCP chỉ là **interoperability layer** (xem `integrations/mcp/`).
-- Không xây business logic phụ thuộc MCP.
-- Không build MCP TradingView ở Phase 0 — chỉ định nghĩa boundary.
+Trước khi mở quyền cho khách hoặc phát hành, kiểm tra tách dữ liệu, ranh giới kết nối, các ca lỗi và khả năng truy lại bằng chứng bàn giao. [Quyền Founder](FOUNDER_AUTHORITY.md) · [Truy vết hồ sơ](ARTIFACT_LINEAGE.md)

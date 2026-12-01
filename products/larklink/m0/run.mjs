@@ -1,12 +1,17 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { link, mkdir, open, readFile, unlink } from 'node:fs/promises';
+import { link, rename, mkdir, open, readFile, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { evaluate, preparePolicy, systemError, utc, validTimestamp } from './policy.mjs';
 import { readFeed } from './rpc.mjs';
 
-export const requestId = 'HS-M0-20261201-001';
+// requestId generated per run in runFeedCheck (see below)
 const now = () => Math.floor(Date.now() / 1000);
 const entryId = /^LC-M0-[a-f0-9-]{36}$/;
+/** Generate a unique requestId for each run (HS-M0-YYYYMMDD-<8‑char‑uuid>). */
+function generateRequestId() {
+  const date = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  return `HS-M0-${date}-${randomUUID().slice(0, 8)}`;
+}
 
 async function publish(directory, file, data) {
   const temporary = join(directory, randomUUID() + '.tmp');
@@ -21,7 +26,23 @@ async function publish(directory, file, data) {
       await handle.close();
     }
     // Publish only complete files and refuse to replace an already finalized run.
-    await link(temporary, target);
+    let linked = false;
+    try {
+      await link(temporary, target);
+      linked = true;
+    } catch (err) {
+      if (err.code === 'EXDEV') {
+        // Cross‑device link not supported; fall back to rename (atomic on same volume).
+        await rename(temporary, target);
+        linked = true;
+      } else {
+        throw err;
+      }
+    }
+    if (!linked) {
+      // As a safety net, ensure the file is moved.
+      await rename(temporary, target);
+    }
   } finally {
     await unlink(temporary);
   }
@@ -53,14 +74,32 @@ async function finalize(directory, pending, checkpoint, result, recovery = null)
   return { evidence, sha256 };
 }
 
+/**
+ * Execute a feed‑policy check run.
+ *
+ * @param {string} root - Directory where run artefacts are stored.
+ * @param {Object} input - Policy definition (validated by {@link preparePolicy}).
+ * @param {Object} build - Build‑manifest object required by the framework.
+ * @param {Object} [options] - Optional overrides.
+ * @param {Function} [options.read=readFeed] - Function to fetch feed data.
+ * @param {Function} [options.clock=now] - Function returning current epoch seconds (useful for testing).
+ * @returns {Promise<{evidence:Object,sha256:string}>} Evidence record and its SHA‑256 hash.
+ */
 export async function runFeedCheck(root, input, build, { read = readFeed, clock = now } = {}) {
   const policy = preparePolicy(input);
   const token = randomUUID();
   const runId = 'LC-M0-' + token;
   const directory = join(root, runId);
+  const requestId = generateRequestId();
   const pending = {
-    schemaVersion: 1, requestId, runId, evidenceId: 'EV-M0-' + token,
-    startedAt: utc(now()), pid: process.pid, policy, build,
+    schemaVersion: 1,
+    requestId,
+    runId,
+    evidenceId: 'EV-M0-' + token,
+    startedAt: utc(now()),
+    pid: process.pid,
+    policy,
+    build,
   };
   await mkdir(root, { recursive: true });
   await mkdir(directory);
@@ -89,6 +128,13 @@ function processIsRunning(pid) {
   }
 }
 
+/**
+ * Recover a previously interrupted run.
+ *
+ * @param {string} root - Base directory containing run folders.
+ * @param {string} runId - Identifier of the interrupted run.
+ * @returns {Promise<{evidence:Object,sha256:string}>} Recovered evidence and its SHA‑256 hash.
+ */
 export async function recoverFeedCheck(root, runId) {
   if (!entryId.test(runId)) throw new Error('Invalid M0 run ID');
   const directory = join(root, runId);
@@ -97,6 +143,8 @@ export async function recoverFeedCheck(root, runId) {
   if (processIsRunning(pending.pid)) throw new Error('Run process is still active');
   const checkpoint = await loadOptional(directory, 'observation.json');
   return finalize(directory, pending, checkpoint, systemError('run_interrupted'), {
-    recoveredAt: utc(now()), interruptedPid: pending.pid, observationSaved: Boolean(checkpoint),
+    recoveredAt: utc(now()),
+    interruptedPid: pending.pid,
+    observationSaved: Boolean(checkpoint),
   });
 }
