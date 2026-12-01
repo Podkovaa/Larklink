@@ -1,0 +1,12 @@
+{
+  "buildId": "LARKLINK-M0-fc834527b243",
+  "repository": "Larklink",
+  "commit": "fc834527b2438727fdf70642d8daba7b8e1a112d",
+  "sourcePath": "products/larklink/m0/main.mjs",
+  "archiveCommand": "git archive --format=zip --output=larklink-m0.zip fc834527b2438727fdf70642d8daba7b8e1a112d -- products/larklink/m0 products/larklink/baseline",
+  "packageSha256": "038eb901e445f864c064fe624805aa33bd25fbfdf675711657a82a33397a960c",
+  "node": "v24.15.0",
+  "platform": "win32",
+  "environment": "Windows local (PowerShell, Node.js)",
+  "command": "node products/larklink/m0/main.mjs run ../evidence ../build-manifest.json"
+}
