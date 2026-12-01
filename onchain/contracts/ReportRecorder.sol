@@ -3,16 +3,23 @@ pragma solidity ^0.8.24;
 
 /**
  * @title ReportRecorder
- * @dev Very simple contract that stores a single SHA‑256 hash (the manifest
- *      generated after the pilot). The contract can be called by a Chainlink
- *      External Adapter (CRE) that has been whitelisted. The stored hash is
- *      immutable – a new hash must be stored in a new transaction (or a new
- *      contract instance) to keep a full audit trail.
+ * @dev Stores SHA‑256 manifest hashes indexed by a deterministic report ID.
+ *      The contract can be called by a Chainlink External Adapter (CRE) that
+ *      forwards a 64‑byte metadata payload and a 32‑byte SHA‑256 hash.
+ *      It implements ERC‑165 and exposes the IReportReceiver interface.
  */
-contract ReportRecorder {
+
+import "@openzeppelin/contracts/utils/introspection/ERC165.sol";
+
+interface IReportReceiver {
+    function onReport(bytes calldata metadata, bytes calldata report) external;
+}
+
+contract ReportRecorder is ERC165, IReportReceiver {
     // Owner of the contract (typically the Founder)
     address public owner;
-    // Mapping of allowed workflow origins (EOAs) → bool
+
+    // Mapping of allowed workflow IDs (addresses) → bool
     mapping(address => bool) public allowedWorkflows;
     // Mapping of allowed forwarder addresses (e.g., Chainlink External Adapter) → bool
     mapping(address => bool) public allowedForwarders;
@@ -47,11 +54,15 @@ contract ReportRecorder {
     constructor() {
         owner = msg.sender;
     }
+
     modifier onlyOwner() {
         require(msg.sender == owner, "Only owner");
         _;
     }
 
+    // -----------------------------------------------------------------
+    // 4️⃣ Owner functions
+    // -----------------------------------------------------------------
     /**
      * @dev Owner can whitelist a forwarder (e.g., the CRE address) that is
      *      allowed to store reports.
@@ -62,32 +73,44 @@ contract ReportRecorder {
     }
 
     /**
-     * @dev Store a manifest hash **with a unique report identifier**.
-     *      Only addresses that have been whitelisted as forwarders may call.
-     *      The function also updates `latestManifestHash` for legacy reads.
+     * @dev Owner can whitelist a workflow address.
+     */
+    function setWorkflow(address workflow, bool allowed) external onlyOwner {
+        allowedWorkflows[workflow] = allowed;
+        emit WorkflowUpdated(workflow, allowed);
+    }
+
+    // -----------------------------------------------------------------
+    // 5️⃣ Store functions (idempotent)
+    // -----------------------------------------------------------------
+    /**
+     * @dev Store a manifest hash with a unique report identifier.
+     *      If the ID already exists, the hash must match; otherwise the call reverts.
+     *      The function is idempotent for identical ID+hash pairs.
      */
     function storeReport(bytes32 reportId, bytes32 manifestHash) external {
-        require(reports[reportId].manifestHash == bytes32(0), "Report ID already used");
         require(allowedForwarders[msg.sender], "Forwarder not allowed");
-        reports[reportId] = Report({
-            manifestHash: manifestHash,
-            sender: msg.sender,
-            timestamp: block.timestamp
-        });
+        Report storage existing = reports[reportId];
+        if (existing.manifestHash != bytes32(0)) {
+            require(existing.manifestHash == manifestHash, "Hash mismatch for existing report");
+            // Idempotent update – refresh timestamp only
+            existing.timestamp = block.timestamp;
+            emit ReportStored(reportId, manifestHash, msg.sender);
+            emit LatestHashUpdated(manifestHash, msg.sender);
+            return;
+        }
+        reports[reportId] = Report({manifestHash: manifestHash, sender: msg.sender, timestamp: block.timestamp});
         latestManifestHash = manifestHash;
         emit ReportStored(reportId, manifestHash, msg.sender);
         emit LatestHashUpdated(manifestHash, msg.sender);
     }
 
     /**
-     * @dev Backward‑compatible function that stores a hash without an explicit
-     *      ID. The hash is saved as `latestManifestHash` and also recorded under
-     *      a pseudo‑ID derived from the block number and sender, so it remains
-     *      queryable via the `reports` mapping.
+     * @dev Backward‑compatible function that stores a hash without an explicit ID.
+     *      Generates a pseudo‑ID using a per‑forwarder nonce to guarantee uniqueness.
      */
     function storeHash(bytes32 _hash) external {
         require(allowedForwarders[msg.sender], "Forwarder not allowed");
-        // Generate a unique pseudo‑ID using a per‑forwarder nonce
         uint256 nonce = senderNonce[msg.sender];
         bytes32 pseudoId = keccak256(abi.encodePacked(block.number, msg.sender, nonce));
         senderNonce[msg.sender] = nonce + 1;
@@ -95,6 +118,50 @@ contract ReportRecorder {
         latestManifestHash = _hash;
         emit ReportStored(pseudoId, _hash, msg.sender);
         emit LatestHashUpdated(_hash, msg.sender);
+    }
+
+    // -----------------------------------------------------------------
+    // 6️⃣ Receiver for CRE Forwarder calls – validates forwarder and workflow
+    // -----------------------------------------------------------------
+    /**
+     * @dev Expected metadata layout (64 bytes):
+     *      - address workflowId (20 bytes)
+     *      - bytes22 workflowName (ignored for auth)
+     *      - address workflowOwner (20 bytes)
+     *      - uint16 reportId (2 bytes)
+     *
+     *      The `report` payload must be exactly 32 bytes: the SHA‑256 hash of the manifest.
+     */
+    function onReport(bytes calldata metadata, bytes calldata report) external override {
+        require(allowedForwarders[msg.sender], "Forwarder not allowed");
+        require(metadata.length == 64, "Invalid metadata length");
+        require(report.length == 32, "Invalid manifest hash length");
+
+        // Decode metadata
+        (address workflowId, bytes22 /*workflowName*/, address workflowOwner, uint16 reportIdFromMeta) =
+            abi.decode(metadata, (address, bytes22, address, uint16));
+
+        require(allowedWorkflows[workflowId], "Workflow not whitelisted");
+        require(workflowOwner == tx.origin, "Workflow owner mismatch");
+
+        // Derive a 32‑byte reportId (zero‑padded)
+        bytes32 reportId = bytes32(uint256(reportIdFromMeta));
+        bytes32 manifestHash = bytes32(report); // store the SHA‑256 hash directly
+
+        Report storage existing = reports[reportId];
+        if (existing.manifestHash != bytes32(0)) {
+            require(existing.manifestHash == manifestHash, "Hash mismatch for existing report");
+            // Idempotent update – refresh timestamp only
+            existing.timestamp = block.timestamp;
+            emit ReportStored(reportId, manifestHash, msg.sender);
+            emit LatestHashUpdated(manifestHash, msg.sender);
+            return;
+        }
+        // New report
+        reports[reportId] = Report({manifestHash: manifestHash, sender: msg.sender, timestamp: block.timestamp});
+        latestManifestHash = manifestHash;
+        emit ReportStored(reportId, manifestHash, msg.sender);
+        emit LatestHashUpdated(manifestHash, msg.sender);
     }
 
     /**
@@ -105,28 +172,10 @@ contract ReportRecorder {
         return (r.manifestHash, r.sender, r.timestamp);
     }
 
-    // Set workflow permissions (owner only)
-    function setWorkflow(address workflow, bool allowed) external onlyOwner {
-        allowedWorkflows[workflow] = allowed;
-        emit WorkflowUpdated(workflow, allowed);
-    }
-
-    // Receiver for CRE Forwarder calls – validates forwarder and workflow origin
-    function onReport(bytes calldata metadata, bytes calldata report) external {
-        require(allowedForwarders[msg.sender], "Forwarder not allowed");
-        require(allowedWorkflows[tx.origin], "Workflow not allowed");
-        // Derive reportId: if metadata encodes a bytes32, use it; otherwise hash metadata+report
-        bytes32 reportId;
-        if (metadata.length == 32) {
-            reportId = bytes32(metadata);
-        } else {
-            reportId = keccak256(abi.encodePacked(metadata, report));
-        }
-        bytes32 manifestHash = keccak256(report);
-        require(reports[reportId].manifestHash == bytes32(0), "Report ID already used");
-        reports[reportId] = Report({manifestHash: manifestHash, sender: msg.sender, timestamp: block.timestamp});
-        latestManifestHash = manifestHash;
-        emit ReportStored(reportId, manifestHash, msg.sender);
-        emit LatestHashUpdated(manifestHash, msg.sender);
+    // -----------------------------------------------------------------
+    // 7️⃣ ERC‑165 support
+    // -----------------------------------------------------------------
+    function supportsInterface(bytes4 interfaceId) public view virtual override returns (bool) {
+        return interfaceId == type(IReportReceiver).interfaceId || super.supportsInterface(interfaceId);
     }
 }
