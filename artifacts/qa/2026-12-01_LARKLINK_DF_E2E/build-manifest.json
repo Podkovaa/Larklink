@@ -1,0 +1,12 @@
+{
+  "buildId": "LARKLINK-DF-E2E-c7b8f799f646",
+  "repository": "Larklink",
+  "commit": "c7b8f799f6461788e5dac65f0e43dcf7cdf708f8",
+  "sourcePath": "products/larklink/m1/main.mjs",
+  "archiveCommand": "git archive --format=zip --output=larklink-df-e2e.zip c7b8f799f6461788e5dac65f0e43dcf7cdf708f8 -- products/larklink/m0 products/larklink/m1 products/larklink/m2 products/larklink/m3 products/larklink/pilot",
+  "packageSha256": "75cebcecd0f2452e33427e5e1f187e231cd11f564521587afbe308c7fc8c8f6e",
+  "node": "v24.15.0",
+  "platform": "win32",
+  "environment": "Windows local (controlled RPC, SQLite, Chrome, ReportLab)",
+  "command": "node products/larklink/m1/main.mjs ../runs.sqlite serve ../build-manifest.json 4311"
+}

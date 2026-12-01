@@ -1,0 +1,160 @@
+{
+  "build": {
+    "buildId": "LARKLINK-DF-E2E-c7b8f799f646",
+    "repository": "Larklink",
+    "commit": "c7b8f799f6461788e5dac65f0e43dcf7cdf708f8",
+    "sourcePath": "products/larklink/m1/main.mjs",
+    "archiveCommand": "git archive --format=zip --output=larklink-df-e2e.zip c7b8f799f6461788e5dac65f0e43dcf7cdf708f8 -- products/larklink/m0 products/larklink/m1 products/larklink/m2 products/larklink/m3 products/larklink/pilot",
+    "packageSha256": "75cebcecd0f2452e33427e5e1f187e231cd11f564521587afbe308c7fc8c8f6e",
+    "node": "v24.15.0",
+    "platform": "win32",
+    "environment": "Windows local (controlled RPC, SQLite, Chrome, ReportLab)",
+    "command": "node products/larklink/m1/main.mjs ../runs.sqlite serve ../build-manifest.json 4311"
+  },
+  "mode": "sample",
+  "orderId": "DF-E2E-SAMPLE",
+  "requestId": "HS-DF-E2E-SAMPLE",
+  "observations": [
+    {
+      "code": "normal",
+      "usage": "proceed",
+      "runId": "LC-1f08b00e-d40f-4577-ac37-ed8fd9a6991b",
+      "evidenceId": "EV-1f08b00e-d40f-4577-ac37-ed8fd9a6991b"
+    },
+    {
+      "code": "stale",
+      "usage": "needs_review",
+      "runId": "LC-f77c56ec-bea3-4d0d-893f-e5ca180f8568",
+      "evidenceId": "EV-f77c56ec-bea3-4d0d-893f-e5ca180f8568"
+    },
+    {
+      "code": "rpc",
+      "usage": "needs_review",
+      "runId": "LC-695463ed-561c-40a6-b74d-56a34b8ba08e",
+      "evidenceId": "EV-695463ed-561c-40a6-b74d-56a34b8ba08e"
+    },
+    {
+      "code": "configuration",
+      "usage": "needs_review",
+      "runId": "LC-2b781945-a86e-44ce-aca2-c046dc009baa",
+      "evidenceId": "EV-2b781945-a86e-44ce-aca2-c046dc009baa"
+    }
+  ],
+  "appendix": {
+    "requestId": "HS-DF-E2E-SAMPLE",
+    "reportVersion": 2,
+    "reportStatus": "delivered",
+    "orderId": "DF-E2E-SAMPLE",
+    "mode": "sample",
+    "appVersion": "e2e-local-sample-v1",
+    "matrixRef": "MATRIX-SAMPLE-V1",
+    "rows": [
+      {
+        "code": "configuration",
+        "status": "passed",
+        "appVersion": "e2e-local-sample-v1",
+        "expected": "needs_review",
+        "confirmedBy": "Kỹ sư mẫu",
+        "recordedBy": "Vận hành mẫu",
+        "recordedAt": "2026-12-01T02:38:27.399Z",
+        "actual": "needs_review",
+        "artifactRef": "SAMPLE-HTTP-configuration",
+        "origin": "controlled",
+        "runId": "LC-2b781945-a86e-44ce-aca2-c046dc009baa",
+        "evidenceId": "EV-2b781945-a86e-44ce-aca2-c046dc009baa",
+        "evidenceSha256": "d3d87e8a456c2a68ffb527059ee93f3dab9ba5c39e342b78e7046952bcb16362",
+        "observedAt": "2026-12-01T02:38:17.000Z"
+      },
+      {
+        "code": "normal",
+        "status": "passed",
+        "appVersion": "e2e-local-sample-v1",
+        "expected": "proceed",
+        "confirmedBy": "Kỹ sư mẫu",
+        "recordedBy": "Vận hành mẫu",
+        "recordedAt": "2026-12-01T02:38:21.287Z",
+        "actual": "proceed",
+        "artifactRef": "SAMPLE-HTTP-normal",
+        "origin": "controlled",
+        "runId": "LC-1f08b00e-d40f-4577-ac37-ed8fd9a6991b",
+        "evidenceId": "EV-1f08b00e-d40f-4577-ac37-ed8fd9a6991b",
+        "evidenceSha256": "385465612f409d34e22af1961957c913c32df4083ec0404d69a1f7a5a42d6d5a",
+        "observedAt": "2026-12-01T02:38:17.000Z"
+      },
+      {
+        "code": "rpc",
+        "status": "passed",
+        "appVersion": "e2e-local-sample-v1",
+        "expected": "needs_review",
+        "confirmedBy": "Kỹ sư mẫu",
+        "recordedBy": "Vận hành mẫu",
+        "recordedAt": "2026-12-01T02:38:25.363Z",
+        "actual": "needs_review",
+        "artifactRef": "SAMPLE-HTTP-rpc",
+        "origin": "controlled",
+        "runId": "LC-695463ed-561c-40a6-b74d-56a34b8ba08e",
+        "evidenceId": "EV-695463ed-561c-40a6-b74d-56a34b8ba08e",
+        "evidenceSha256": "39385854df1ce84c188d634594dbe6ffdcd870b29bad61bc00620ed0ccd7cfe6",
+        "observedAt": "2026-12-01T02:38:17.000Z"
+      },
+      {
+        "code": "stale",
+        "status": "passed",
+        "appVersion": "e2e-local-sample-v1",
+        "expected": "needs_review",
+        "confirmedBy": "Kỹ sư mẫu",
+        "recordedBy": "Vận hành mẫu",
+        "recordedAt": "2026-12-01T02:38:23.321Z",
+        "actual": "needs_review",
+        "artifactRef": "SAMPLE-HTTP-stale",
+        "origin": "controlled",
+        "runId": "LC-f77c56ec-bea3-4d0d-893f-e5ca180f8568",
+        "evidenceId": "EV-f77c56ec-bea3-4d0d-893f-e5ca180f8568",
+        "evidenceSha256": "fedbc752aa83e479ed6554dffe858e8f19ac49018637d51e3e5fd2e48ea854e5",
+        "observedAt": "2026-12-01T02:38:17.000Z"
+      }
+    ],
+    "review": {
+      "actor": "Vận hành mẫu",
+      "at": "2026-12-01T02:38:28.084Z",
+      "reason": "Đã đối chiếu các dòng"
+    },
+    "delivery": {
+      "actor": "Vận hành mẫu",
+      "recipient": "Đầu mối nhận mẫu",
+      "reference": "SAMPLE-DELIVERY",
+      "at": "2026-12-01T02:38:28.762Z"
+    }
+  },
+  "pdfSha256": "090bd9e9a3bb6ccf75633fba835a833c975c6ab06b45ea06e1f8fd7c485084a9",
+  "ac22": {
+    "runStatus": "completed",
+    "observationResult": "meets_policy",
+    "reasonCode": null,
+    "observation": {
+      "chainId": 1,
+      "proxy": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+      "unit": "USD/ETH",
+      "answer": "234567890123",
+      "decimals": 8,
+      "price": "2345.67890123",
+      "roundId": "42",
+      "updatedAt": "2026-12-01T01:38:17.000Z",
+      "observedAt": "2026-12-01T02:38:17.000Z",
+      "ageSec": 3600,
+      "maxAgeSec": 7200
+    },
+    "reviewStatus": "pending_review"
+  },
+  "reconciliation": {
+    "status": "matched",
+    "receipts": 2,
+    "receivedVnd": 3000000
+  },
+  "closed": "closed",
+  "restore": {
+    "technicalDeletionReapplied": true,
+    "financialRecordRetained": true
+  },
+  "browserChecked": true
+}
