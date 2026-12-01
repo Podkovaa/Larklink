@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from 'child_process';
-import { existsSync, readFileSync, writeFileSync } from 'fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'fs';
 import path from 'path';
 import inquirer from 'inquirer';
 import { fileURLToPath } from 'url';
@@ -151,7 +151,7 @@ async function main() {
   // 6️⃣ Run CLI checks (M0) – four modes
   const evidenceRoot = path.join(REPO_ROOT, 'tmp', 'evidence');
   if (!existsSync(evidenceRoot)) {
-    execFileSync('mkdir', ['/p', evidenceRoot]);
+    mkdirSync(evidenceRoot, { recursive: true });
   }
   const policyPath = path.join(REPO_ROOT, 'products', 'larklink', 'm0', 'demo-policy.mjs');
 
