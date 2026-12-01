@@ -5,6 +5,7 @@ import { OpsError, openOps, required, sha256 } from './ops.mjs';
 import { renderReport } from './pdf.mjs';
 import { openStore } from '../m1/store.mjs';
 import { parseStagingRequest } from '../m3/request-profile.mjs';
+import { settlementFields, verifySettlement } from '../pilot/settlement.mjs';
 
 const assets = {
   '/': ['operations.html', 'text/html'],
@@ -45,13 +46,18 @@ async function body(request) {
   }
 }
 
-export async function startOperations({ database, operatorToken, viewerToken, port = 4322, render = renderReport }) {
+export async function startOperations({ database, operatorToken, viewerToken, founderToken, operatorActor, founderActor,
+  settlement, port = 4322, render = renderReport }) {
   const check = value => typeof value === 'string' && /^[A-Za-z0-9_-]{32,128}$/.test(value);
-  if (!check(operatorToken) || !check(viewerToken) || operatorToken === viewerToken) {
-    throw new Error('Provide two distinct URL-safe operation keys of at least 32 characters');
+  const identities = [['operator', operatorToken,
+    operatorActor === undefined ? undefined : required(operatorActor, 'danh tính vận hành', 80)], ['viewer', viewerToken]];
+  if (founderToken !== undefined) {
+    identities.push(['founder', founderToken, required(founderActor, 'danh tính Founder', 80)]);
   }
-  const access = Object.entries({ operator: operatorToken, viewer: viewerToken })
-    .map(([role, token]) => [role, Buffer.from(sha256(token), 'hex')]);
+  if (identities.some(([, key]) => !check(key)) || new Set(identities.map(([, key]) => key)).size !== identities.length) {
+    throw new Error('Provide distinct URL-safe operation keys of at least 32 characters');
+  }
+  const access = identities.map(([role, token, actor]) => ({ role, actor, digest: Buffer.from(sha256(token), 'hex') }));
   const ops = openOps(database);
   let store;
   try {
@@ -74,9 +80,14 @@ export async function startOperations({ database, operatorToken, viewerToken, po
       }
       const token = /^Bearer ([A-Za-z0-9_-]{32,128})$/i.exec(request.headers.authorization)?.[1];
       const digest = Buffer.from(sha256(token ?? ''), 'hex');
-      const role = access.find(([, key]) => timingSafeEqual(digest, key))?.[0];
-      if (!role) throw new OpsError('Cần khóa vận hành hợp lệ', 401);
-      const operator = role === 'operator';
+      const identity = access.find(entry => timingSafeEqual(digest, entry.digest));
+      if (!identity) throw new OpsError('Cần khóa vận hành hợp lệ', 401);
+      const { role } = identity;
+      const operator = role !== 'viewer';
+      const actorFor = (data, mode) => {
+        if (mode === 'service' && !identity.actor) throw new OpsError('Cần danh tính vận hành đã cấu hình', 403);
+        return required(identity.actor ?? data.actor, 'người thao tác', 80);
+      };
       if (request.method === 'GET' && path === '/ops/session') {
         json(response, 200, { role });
         return;
@@ -89,9 +100,10 @@ export async function startOperations({ database, operatorToken, viewerToken, po
         if (!operator) throw new OpsError('Cần quyền vận hành', 403);
         const data = await body(request);
         if (!['sample','service'].includes(data.mode)) throw new OpsError('Chọn dữ liệu mẫu hoặc đơn dịch vụ', 400);
+        const actor = actorFor(data, data.mode);
         let parsed;
         try {
-          parsed = parseStagingRequest(data.profile, required(data.actor, 'người tiếp nhận', 80));
+          parsed = parseStagingRequest(data.profile, actor);
         } catch (error) {
           throw new OpsError(error.message, 400);
         }
@@ -138,11 +150,16 @@ export async function startOperations({ database, operatorToken, viewerToken, po
       }
       if (request.method !== 'POST') throw new OpsError('Không tìm thấy đường dẫn', 404);
       const data = await body(request);
-      const actor = required(data.actor, 'người thao tác', 80);
+      const current = ops.details(id, true);
+      const service = current.pilot?.mode === 'service';
+      const actor = actorFor(data, current.pilot?.mode);
+      const settledClose = Boolean(current.pilot && route === 'lifecycle/close' && (service || settlement));
+      if ((settledClose || (service && route === 'pilot/sign')) && role !== 'founder') {
+        throw new OpsError('Cần quyền Founder', 403);
+      }
       if (route === 'pilot/sign') {
         json(response, 200, ops.signPilot(id, data.revision, { ...data, actor }));
       } else if (route === 'pilot/ready') {
-        const current = ops.details(id, true);
         if (!current.pilot) throw new OpsError('Cần hồ sơ DF pilot');
         try {
           store.ready(id, data.revision, actor, required(data.reason, 'lý do'), data.retryOfRunId || null);
@@ -160,6 +177,12 @@ export async function startOperations({ database, operatorToken, viewerToken, po
         const pdf = await render(plan.report);
         json(response, 200, ops.commitReport(plan, pdf));
       } else if (route?.startsWith('lifecycle/') && ['close','cancel','reject'].includes(route.slice(10))) {
+        if (settledClose) {
+          const report = current.reports[0];
+          if (report?.state !== 'delivered' || !verifySettlement(settlement, settlementFields(current, report), data.settlement)) {
+            throw new OpsError('Cần xác nhận thực thu VND cho phiên bản đã bàn giao', 409);
+          }
+        }
         json(response, 200, ops.endCase(id, route.slice(10), data.revision, actor, required(data.reason, 'lý do')));
       } else if (route === 'order') {
         const orderId = required(data.orderId, 'mã đơn', 100);

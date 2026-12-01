@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { link, rename, mkdir, open, readFile, unlink } from 'node:fs/promises';
+import { link, mkdir, open, readFile, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { evaluate, preparePolicy, systemError, utc, validTimestamp } from './policy.mjs';
 import { readFeed } from './rpc.mjs';
@@ -26,23 +26,7 @@ async function publish(directory, file, data) {
       await handle.close();
     }
     // Publish only complete files and refuse to replace an already finalized run.
-    let linked = false;
-    try {
-      await link(temporary, target);
-      linked = true;
-    } catch (err) {
-      if (err.code === 'EXDEV') {
-        // Cross‑device link not supported; fall back to rename (atomic on same volume).
-        await rename(temporary, target);
-        linked = true;
-      } else {
-        throw err;
-      }
-    }
-    if (!linked) {
-      // As a safety net, ensure the file is moved.
-      await rename(temporary, target);
-    }
+    await link(temporary, target);
   } finally {
     await unlink(temporary);
   }

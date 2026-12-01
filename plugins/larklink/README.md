@@ -31,7 +31,7 @@ The script will:
 4. **Sign** the pilot and mark it **ready**.
 5. Run the **four CLI checks** (normal, stale, RPC error, config mismatch) and store their `runId`s.
 6. Execute the **API client** (`client‑demo.mjs`) – it automatically posts AC‑23, drafts the report, approves and delivers.
-7. (Optional) **Claim reward** – ask you if you want to claim immediately.
+7. (Optional) **Claim reward** – you can confirm now, or run the separate script `node claim-reward.js` later to claim the reward and generate a receipt.
 8. All intermediate data (orderId, runIds, API key, reward Tx) are persisted in `plugins/larklink/state.json`.
 
 You can open the state file at any time to see what has been completed:

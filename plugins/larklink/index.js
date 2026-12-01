@@ -1,236 +1,290 @@
-import { execFileSync, spawn } from 'child_process';
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'fs';
-import path from 'path';
-import inquirer from 'inquirer';
-import { fileURLToPath } from 'url';
+import { createHash, randomUUID } from 'node:crypto';
+import { link, lstat, readFile, unlink, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import { parseStagingRequest } from '../../products/larklink/m3/request-profile.mjs';
+import { createFeedCheckClient } from '../../products/larklink/m3/client.mjs';
+import { openLedger } from '../../products/larklink/pilot/ledger.mjs';
+import { settlementFields, settlementKey, signSettlement } from '../../products/larklink/pilot/settlement.mjs';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const usage = [
+  'larklink ops <database> serve [port]',
+  'larklink api <database> serve <build-manifest> [port]',
+  'larklink api <database> key-add-staging <customer> <request-id> <expires-at-utc>',
+  'larklink api <database> key-revoke <key-id>',
+  'larklink pilot apply <plan.json>',
+  'larklink pilot status <request-id>',
+  'larklink pilot action <request-id> <report/refresh|report/reopen|lifecycle/cancel|lifecycle/reject> <input.json>',
+  'larklink pilot export <request-id> <report-version> <restricted-directory>',
+  'larklink finance <restricted-ledger.sqlite> <open|receive|link-report|show> ...',
+  'larklink pilot close <request-id> <restricted-ledger.sqlite> <input.json>',
+].join('\n');
+const tools = { ops: 'm2/main.mjs', api: 'm1/main.mjs', finance: 'pilot/main.mjs', m0: 'm0/main.mjs' };
+const sha256 = value => createHash('sha256').update(value).digest('hex');
+const print = value => console.log(JSON.stringify(value, null, 2));
+const has = (object, key) => Object.hasOwn(object, key);
+const caseCodes = ['normal', 'stale', 'rpc', 'configuration'];
 
-// ---- CONFIG ----
-const REPO_ROOT = path.resolve(__dirname, '../../'); // repo root (two levels up from plugins folder)
-const BASE_URL = 'http://localhost:3000';
-const STATE_FILE = path.join(__dirname, 'state.json');
+async function input(file) {
+  const object = JSON.parse((await readFile(file, 'utf8')).replace(/^\uFEFF/, ''));
+  if (!object || typeof object !== 'object' || Array.isArray(object)) throw new Error('Cần dữ liệu JSON dạng đối tượng');
+  return object;
+}
 
-/** Load or init persistent state */
-function loadState() {
-  if (existsSync(STATE_FILE)) {
-    return JSON.parse(readFileSync(STATE_FILE, 'utf8'));
+class OperationsError extends Error {
+  constructor(status, message) {
+    super('Ops HTTP ' + status + ': ' + message);
+    this.status = status;
   }
-  return { clientId: null, orderId: null, steps: {} };
 }
 
-function saveState(state) {
-  writeFileSync(STATE_FILE, JSON.stringify(state, null, 2), 'utf8');
-}
-
-/** Helper to run a command synchronously and capture output */
-function runCmd(cmd, args, opts = {}) {
+function operations() {
+  let origin;
   try {
-    const out = execFileSync(cmd, args, { cwd: REPO_ROOT, stdio: ['pipe', 'pipe', 'pipe'], encoding: 'utf8', ...opts });
-    return { success: true, stdout: out.trim() };
-  } catch (e) {
-    return { success: false, stdout: e.stdout?.toString() ?? '', stderr: e.stderr?.toString() ?? e.message };
+    origin = new URL(process.env.LARKLINK_OPS_URL);
+  } catch {
+    throw new Error('Đặt LARKLINK_OPS_URL theo URL do larklink ops in ra');
   }
-}
-
-/** Simple health check for the API server */
-async function checkServer() {
-  try {
-    const res = await fetch(BASE_URL + '/health');
-    return res.ok;
-  } catch (e) {
-    return false;
+  if (origin.protocol !== 'http:' || origin.hostname !== '127.0.0.1' || origin.href !== origin.origin + '/') {
+    throw new Error('Ops chỉ nhận origin HTTP loopback 127.0.0.1');
   }
-}
+  const token = process.env.LARKLINK_OPS_KEY;
+  if (!/^[A-Za-z0-9_-]{32,128}$/.test(token ?? '')) throw new Error('Cần LARKLINK_OPS_KEY hợp lệ');
 
-/** Start API server in background (detached) */
-function startServer() {
-  const server = spawn('node', ['products/larklink/m1/server.mjs'], {
-    cwd: REPO_ROOT,
-    detached: true,
-    stdio: 'ignore'
-  });
-  server.unref();
-  console.log('🚀 API server started (detached). PID:', server.pid);
-}
-
-/** Prompt helper */
-async function ask(message, defaultValue = '') {
-  const ans = await inquirer.prompt([{ name: 'value', type: 'input', message, default: defaultValue }]);
-  return ans.value.trim();
-}
-
-/** Main workflow */
-async function main() {
-  console.log('\n=== Larklink Pilot Plugin ===');
-  const state = loadState();
-
-  // 1️⃣ Ensure server is running
-  if (!(await checkServer())) {
-    console.log('⚠️ API server not reachable.');
-    const start = await inquirer.prompt([{ name: 'go', type: 'confirm', message: 'Start API server now?', default: true }]);
-    if (start.go) {
-      startServer();
-      // Wait a few seconds for it to bind
-      await new Promise(r => setTimeout(r, 3000));
-      if (!(await checkServer())) {
-        console.error('❌ Server still not reachable. Abort.');
-        process.exit(1);
-      }
-    } else {
-      console.error('🛑 Abort – server required.');
-      process.exit(1);
-    }
-  } else {
-    console.log('✅ API server is up.');
-  }
-
-  // 2️⃣ Client / profile creation
-  if (!state.clientId) {
-    const clientId = await ask('🔹 Nhập tên/ID khách (KH) mới', 'client‑demo');
-    state.clientId = clientId;
-    // copy demo profile & replace placeholder id
-    const demoPath = path.join(REPO_ROOT, 'demo', 'profile.json');
-    const profile = JSON.parse(readFileSync(demoPath, 'utf8'));
-    const timestamp = new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 14);
-    profile.id = `HS-DF-${timestamp}`;
-    profile.customer = clientId;
-    const outProfilePath = path.join(REPO_ROOT, 'demo', `${clientId}-profile.json`);
-    writeFileSync(outProfilePath, JSON.stringify(profile, null, 2), 'utf8');
-    console.log(`🗂️  Profile saved to ${outProfilePath}`);
-    state.profilePath = outProfilePath;
-    saveState(state);
-  }
-
-  // Helper to make POST requests (wrapped for brevity)
-  async function post(url, body) {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${state.clientId}` },
-      body: JSON.stringify(body)
+  async function call(path, data) {
+    const response = await fetch(origin.origin + path, {
+      method: data === undefined ? 'GET' : 'POST',
+      headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+      body: data === undefined ? undefined : JSON.stringify(data),
+      redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(25_000),
     });
-    return res.json();
-  }
-
-  // 3️⃣ Intake – create order
-  if (!state.orderId) {
-    console.log('\n--- Step 3️⃣  Intake (tạo đơn DF) ---');
-    const profileRaw = readFileSync(state.profilePath, 'utf8');
-    const intakeResp = await post(`${BASE_URL}/ops/requests`, JSON.parse(profileRaw));
-    state.orderId = intakeResp.requestId;
-    console.log('📦 OrderId (requestId):', state.orderId);
-    saveState(state);
-  }
-
-  // 4️⃣ Sign pilot
-  if (!state.signed) {
-    console.log('\n--- Step 4️⃣  Sign pilot ---');
-    const signBody = {
-      orderId: state.orderId,
-      signedRef: `SIGNED-${Math.random().toString(36).substring(2, 8)}`,
-      connectionRef: `STAGING-${Math.random().toString(36).substring(2, 8)}`,
-      opensAt: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
-      expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString()
-    };
-    await post(`${BASE_URL}/ops/requests/${state.orderId}/pilot/sign`, signBody);
-    console.log('✅ Pilot signed.');
-    state.signed = true;
-    saveState(state);
-  }
-
-  // 5️⃣ Ready
-  if (!state.ready) {
-    console.log('\n--- Step 5️⃣  Ready pilot ---');
-    await post(`${BASE_URL}/ops/requests/${state.orderId}/pilot/ready`, { actor: 'Founder', reason: 'Đã lên lịch pilot' });
-    console.log('✅ Pilot ready.');
-    state.ready = true;
-    saveState(state);
-  }
-
-  // 6️⃣ Run CLI checks (M0) – four modes
-  const evidenceRoot = path.join(REPO_ROOT, 'tmp', 'evidence');
-  if (!existsSync(evidenceRoot)) {
-    mkdirSync(evidenceRoot, { recursive: true });
-  }
-  const policyPath = path.join(REPO_ROOT, 'products', 'larklink', 'm0', 'demo-policy.mjs');
-
-  const modes = [
-    { name: 'Normal (meets_policy)', env: {}, suffix: '' },
-    { name: 'Stale (stale)', env: { FAKE_NOW: new Date(Date.now() + 8000 * 1000).toISOString() }, suffix: '' },
-    { name: 'RPC error (system_error)', env: { FAULTY_RPC: '1' }, suffix: '' },
-    { name: 'Config mismatch (config_mismatch)', env: {}, suffix: '-bad' }
-  ];
-
-  for (const mode of modes) {
-    const stepKey = `cli-${mode.name.replace(/\s+/g, '-').toLowerCase()}`;
-    if (state.steps[stepKey]) {
-      console.log(`✅ CLI ${mode.name} already done (runId ${state.steps[stepKey].runId})`);
-      continue;
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new OperationsError(response.status, error.error ?? 'Phản hồi API không hợp lệ');
     }
-    console.log(`\n--- CLI check: ${mode.name} ---`);
-    // Prepare command args
-    const args = ['products/larklink/m0/main.mjs', 'run', evidenceRoot, policyPath];
-    // For config mismatch we need a temporary bad policy file
-    let actualPolicy = policyPath;
-    if (mode.name.includes('Config')) {
-      const badPath = path.join(REPO_ROOT, 'tmp', `policy-bad${mode.suffix}.mjs`);
-      const badContent = readFileSync(policyPath, 'utf8').replace('decimals: 8', 'decimals: 6');
-      writeFileSync(badPath, badContent, 'utf8');
-      actualPolicy = badPath;
-      args[args.length - 1] = badPath;
-    }
-    // Set env vars for the child process
-    const env = { ...process.env, ...mode.env };
-    const result = runCmd('node', args, { env });
-    if (result.success) {
-      // Extract runId from the evidence JSON (simplify: read the newest folder)
-      const runs = require('fs').readdirSync(evidenceRoot).filter(f => f.startsWith('run-')).sort();
-      const newest = runs[runs.length - 1];
-      const evidence = JSON.parse(readFileSync(path.join(evidenceRoot, newest, 'evidence.json'), 'utf8'));
-      console.log(`✅ Completed ${mode.name} – runId: ${evidence.runId}, result: ${evidence.observationResult}`);
-      state.steps[stepKey] = { runId: evidence.runId, result: evidence.observationResult };
-      saveState(state);
-    } else {
-      console.error('❌ CLI failed:', result.stderr || result.stdout);
-      process.exit(1);
-    }
+    return response;
   }
 
-  // 7️⃣ API client (M3) – run same 4 modes automatically
-  console.log('\n--- Step 7️⃣  API client checks (M3) ---');
-  // Ensure we have an API key first
-  if (!state.apiKey) {
-    console.log('🔐 Generating staging API key...');
-    const keyResp = await post(`${BASE_URL}/key-add-staging`, { profile: JSON.parse(readFileSync(state.profilePath, 'utf8')), orderId: state.orderId, opensAt: new Date(Date.now() + 5 * 60 * 1000).toISOString() });
-    state.apiKey = keyResp.token;
-    saveState(state);
-    console.log('🔑 API key stored in state.');
-  }
-
-  // Run the client script (provided in repo as client-demo.mjs). It will perform AC‑23, draft, approve, deliver.
-  const clientResult = runCmd('node', ['client-demo.mjs'], { env: { ...process.env, LARKLINK_API_KEY: state.apiKey, LARKLINK_BASE_URL: BASE_URL } });
-  if (!clientResult.success) {
-    console.error('❌ Client script failed:', clientResult.stderr);
-    process.exit(1);
-  }
-  console.log('✅ Client script completed.');
-
-  // 8️⃣ Claim reward (optional – ask user)
-  const claim = await inquirer.prompt([{ name: 'doClaim', type: 'confirm', message: 'Bạn có muốn claim reward ngay bây giờ?', default: true }]);
-  if (claim.doClaim) {
-    const rewardResp = await fetch(`${BASE_URL}/v1/reward/claim`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.apiKey}` },
-      body: JSON.stringify({ orderId: state.orderId, reportId: 'report-2', amountUsd: 25, currency: 'USDT' })
-    }).then(r => r.json());
-    console.log('🏆 Reward claimed! TX:', rewardResp.txId, `Amount: ${rewardResp.amountUsd} ${rewardResp.currency}`);
-    state.reward = rewardResp;
-    saveState(state);
-  }
-
-  console.log('\n=== 🎉 Pilot hoàn tất! ===');
-  console.log('State file:', STATE_FILE);
+  return { bytes: async path => Buffer.from(await (await call(path)).arrayBuffer()),
+    json: async (path, data) => (await call(path, data)).json() };
 }
 
-await main();
+function record(api, id) {
+  if (typeof id !== 'string' || !id || id.length > 128 || ['.', '..'].includes(id)) throw new Error('Mã phiếu lệnh không hợp lệ');
+  const path = '/ops/requests/' + encodeURIComponent(id);
+  return {
+    async details() {
+      const data = await api.json(path);
+      if (data.id !== id || !Number.isSafeInteger(data.revision) || !Array.isArray(data.reports) || !Array.isArray(data.runs)) {
+        throw new Error('Phản hồi hồ sơ không hợp lệ');
+      }
+      return data;
+    },
+    change: (route, current, actor, data) => api.json(path + '/' + route, { ...data, actor, revision: current.revision }),
+    report: (version, format) => api.bytes(path + '/reports/' + version + '.' + format),
+  };
+}
+
+function status(details) {
+  const { id, state, revision, pilot, reports, runs } = details;
+  return { requestId: id, orderId: pilot?.order_id ?? null, state, revision,
+    cases: pilot?.matrix.map(({ code, status, runId, evidenceId }) => ({ code, status, runId, evidenceId })) ?? [],
+    runs, reports };
+}
+
+async function loadCase(api, request, plan) {
+  const actor = plan.actor ?? 'CLI';
+  const staged = plan.intake && parseStagingRequest(plan.intake.profile, actor);
+  let state;
+  try {
+    state = await request.details();
+  } catch (error) {
+    if (error.status !== 404 || !staged) throw error;
+    try {
+      await api.json('/ops/requests', { ...plan.intake, actor });
+    } catch (createError) {
+      if (createError.status !== 409) throw createError;
+    }
+    state = await request.details();
+  }
+  if (!state.pilot || !state.pilotInput) throw new Error('Cần phiếu DF pilot và quyền vận hành');
+  if (staged && (state.pilot.mode !== plan.intake.mode ||
+      !isDeepStrictEqual(state.intake, staged.intake) ||
+      !isDeepStrictEqual(state.pilotInput, { customer: staged.customer, policy: staged.policy }))) {
+    throw new Error('Đầu vào khác với phiếu lệnh đã lưu');
+  }
+  return state;
+}
+
+async function sign(request, current, actor, agreement) {
+  if (!current.pilot.signed_ref) {
+    await request.change('pilot/sign', current, actor, agreement);
+    return;
+  }
+  const stored = current.pilot;
+  if (!isDeepStrictEqual(agreement, { orderId: stored.order_id, signedRef: stored.signed_ref,
+    connectionRef: stored.connection_ref, opensAt: stored.opens_at, expiresAt: stored.expires_at })) {
+    throw new Error('Tham chiếu ký hoặc cửa sổ staging khác với phiếu lệnh');
+  }
+}
+
+function sameRow(saved, proposed) {
+  const fields = ['status', 'expected', 'confirmedBy', 'runId', 'actual', 'artifactRef', 'origin', 'note'];
+  return saved && fields.every(field => saved[field] === proposed[field]);
+}
+
+async function recordCase(request, current, actor, row, config) {
+  if (!caseCodes.includes(row.code)) throw new Error('Mã ca AC-23 không hợp lệ');
+  const existing = current.pilot.matrix.find(item => item.code === row.code);
+  const { check, ...entry } = row;
+  if (sameRow(existing, entry)) return;
+  if (check) {
+    if (entry.runId || entry.status === 'not_checked') throw new Error('Ca gọi API phải có bằng chứng cần ghi và chưa chỉ định runId');
+    if (!config || (current.pilot.mode === 'service' && config.environment !== 'staging')) {
+      throw new Error('Cần cấu hình HTTPS staging cho hồ sơ dịch vụ');
+    }
+    const { policy } = current.pilotInput;
+    const client = createFeedCheckClient({ ...config, requestId: current.id,
+      policyId: policy.policyId, policyVersion: policy.policyVersion }, { apiKey: process.env.LARKLINK_FEED_KEY });
+    const run = await client.check(check.idempotencyKey, check).catch(async error => {
+      if (error.code !== 'request_not_ready' || !check.readyReason) throw error;
+      await request.change('pilot/ready', await request.details(), actor, {
+        reason: check.readyReason, retryOfRunId: check.retryOfRunId,
+      });
+      return client.check(check.idempotencyKey, check);
+    });
+    entry.runId = run.runId;
+  }
+  const refreshed = await request.details();
+  const latest = refreshed.pilot.matrix.find(item => item.code === entry.code);
+  if (sameRow(latest, entry)) return;
+  if (!isDeepStrictEqual(existing, latest)) throw new Error('Dòng AC-23 đã thay đổi trong lúc chạy. Tải lại phiếu lệnh');
+  await request.change('pilot/ac23', refreshed, actor, entry);
+}
+
+async function report(request, actor, stages) {
+  let current = await request.details();
+  if (stages.draft && !current.reports.length) {
+    await request.change('report/draft', current, actor, stages.draft);
+    current = await request.details();
+  }
+  if (stages.approve && current.reports[0]?.state !== 'approved' && current.reports[0]?.state !== 'delivered') {
+    await request.change('report/approve', current, actor, stages.approve);
+    current = await request.details();
+  }
+  if (!stages.deliver) return;
+  const latest = current.reports[0];
+  if (latest?.state !== 'delivered') {
+    await request.change('report/deliver', current, actor, stages.deliver);
+  } else {
+    const { delivery } = JSON.parse(await request.report(latest.version, 'json'));
+    if (delivery.recipient !== stages.deliver.recipient || delivery.reference !== stages.deliver.reference) {
+      throw new Error('Tham chiếu hoặc người nhận khác với bản đã bàn giao');
+    }
+  }
+}
+
+async function apply(api, plan) {
+  const request = record(api, plan.requestId);
+  if (plan.intake && plan.intake.profile?.id !== plan.requestId) throw new Error('Mã phiếu và profile phải khớp');
+  const actor = plan.actor ?? 'CLI';
+  let current = await loadCase(api, request, plan);
+  if (plan.sign) await sign(request, current, actor, plan.sign);
+  for (const row of plan.cases ?? []) {
+    current = await request.details();
+    await recordCase(request, current, actor, row, plan.feed);
+  }
+  if (plan.report) await report(request, actor, plan.report);
+  print(status(await request.details()));
+}
+
+async function exportReport(request, version, directory) {
+  if (!/^[1-9]\d{0,8}$/.test(version)) throw new Error('Phiên bản báo cáo không hợp lệ');
+  const current = await request.details();
+  const report = current.reports.find(item => item.version === Number(version));
+  if (report?.state !== 'delivered') throw new Error('Cần phiên bản đã bàn giao');
+  if (!(await lstat(directory)).isDirectory()) throw new Error('Cần thư mục đầu ra riêng đã tạo');
+  const prefix = 'larklink-' + sha256(current.id).slice(0, 16) + '-v' + version;
+  const formats = ['json', 'pdf', ...(current.pilot ? ['ac23.json'] : [])];
+  const artifacts = [];
+  let snapshot;
+  for (const format of formats) {
+    const bytes = await request.report(version, format);
+    const hash = sha256(bytes);
+    if (format !== 'ac23.json' && hash !== report[format + '_sha256']) throw new Error('Báo cáo xuất có SHA-256 sai');
+    if (format === 'json') snapshot = JSON.parse(bytes);
+    if (format === 'ac23.json' && !isDeepStrictEqual(JSON.parse(bytes), {
+      requestId: current.id, reportVersion: report.version, reportStatus: snapshot.status,
+      ...snapshot.ac23, review: snapshot.review, delivery: snapshot.delivery,
+    })) throw new Error('Phụ lục AC-23 khác với bản báo cáo đã bàn giao');
+    const file = join(directory, prefix + '.' + format);
+    const temporary = join(directory, '.larklink-' + randomUUID() + '.tmp');
+    try {
+      await writeFile(temporary, bytes, { flag: 'wx', mode: 0o600 });
+      try {
+        await link(temporary, file);
+      } catch (error) {
+        if (error.code !== 'EEXIST' || !(await lstat(file)).isFile() || sha256(await readFile(file)) !== hash) throw error;
+      }
+    } finally {
+      await unlink(temporary).catch(error => { if (error.code !== 'ENOENT') throw error; });
+    }
+    artifacts.push({ format, file, sha256: hash });
+  }
+  return artifacts;
+}
+
+async function close(request, ledgerPath, data) {
+  const current = await request.details();
+  const latest = current.reports[0];
+  if (current.state === 'closed') return status(current);
+  if (current.state !== 'delivered' || !current.pilot?.order_id || latest?.state !== 'delivered') {
+    throw new Error('Cần phiếu pilot và báo cáo đã bàn giao');
+  }
+  if (!(await lstat(ledgerPath)).isFile()) throw new Error('Cần đường dẫn sổ thực thu riêng');
+  const ledger = openLedger(ledgerPath);
+  try {
+    const entry = ledger.read(current.pilot.order_id);
+    if (entry.status !== 'matched' || entry.order.request_id !== current.id ||
+        !entry.reports.some(item => item.version === latest.version && item.sha256 === latest.json_sha256)) {
+      throw new Error('Cần thực thu VND khớp và liên kết bản báo cáo đã bàn giao mới nhất');
+    }
+  } finally {
+    ledger.close();
+  }
+  const key = settlementKey();
+  if (current.pilot.mode === 'service' && !key) throw new Error('Cần LARKLINK_SETTLEMENT_KEY từ kho khóa vận hành');
+  const settlement = key ? signSettlement(key, settlementFields(current, latest)) : undefined;
+  await request.change('lifecycle/close', current, data.actor ?? 'CLI', { reason: data.reason, settlement });
+  return status(await request.details());
+}
+
+async function localTool(name, args) {
+  const entry = new URL('../../products/larklink/' + tools[name], import.meta.url);
+  const original = process.argv;
+  process.argv = [...original.slice(0, 2), ...args];
+  try {
+    await import(entry);
+  } finally {
+    process.argv = original;
+  }
+}
+
+export async function main(args) {
+  const [group, action, id, value, file] = args;
+  if (!group || group === '--help' || group === 'help') return console.log(usage);
+  if (has(tools, group)) return localTool(group, args.slice(1));
+  if (group !== 'pilot') throw new Error(usage);
+  const api = operations();
+  if (action === 'apply' && args.length === 3) return apply(api, await input(id));
+  const request = record(api, id);
+  if (action === 'status' && args.length === 3) return print(status(await request.details()));
+  if (action === 'export' && args.length === 5) return print(await exportReport(request, value, file));
+  if (action === 'close' && args.length === 5) return print(await close(request, value, await input(file)));
+  if (action === 'action' && args.length === 5 &&
+      ['report/refresh', 'report/reopen', 'lifecycle/cancel', 'lifecycle/reject'].includes(value)) {
+    const data = await input(file);
+    return print(await request.change(value, await request.details(), data.actor ?? 'CLI', data));
+  }
+  throw new Error(usage);
+}

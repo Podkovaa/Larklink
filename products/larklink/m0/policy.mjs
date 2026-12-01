@@ -18,8 +18,7 @@ export const ETH_USD = Object.freeze({
  */
 export function preparePolicy(input) {
   const ensure = (cond, field, msg) => {
-    if (!cond) throw new Error(`Policy validation error: ${field} ${msg}`);
-    return true;
+    if (!cond) throw new Error(`Policy incomplete or unapproved: request needs input (${field} ${msg})`);
   };
   // Basic object check
   ensure(input && typeof input === 'object', 'input', 'must be a non‑null object');

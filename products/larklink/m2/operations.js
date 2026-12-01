@@ -20,6 +20,7 @@ const actions = {
 };
 let token;
 let role;
+const canOperate = () => role === 'operator' || role === 'founder';
 let records = [];
 let selected;
 let detail;
@@ -100,11 +101,14 @@ function configureWorkflow(data) {
     if (latest?.state === 'draft') available.push('approve', 'refresh');
     if (latest?.state === 'approved') available.push('deliver', 'refresh');
   }
-  if (state === 'delivered') available.push('reopen', 'close');
+  if (state === 'delivered') {
+    available.push('reopen');
+    if (data.pilot?.mode !== 'service') available.push('close');
+  }
   if (['new', 'ready', 'processing', 'review'].includes(state)) available.push('cancel');
   if (['new', 'ready'].includes(state)) available.push('reject');
   get('action').replaceChildren(...available.map(key => new Option(actions[key], key)));
-  show('workflow', role === 'operator' && available.length > 0);
+  show('workflow', canOperate() && available.length > 0);
   deliveryFields();
 }
 function deliveryFields() {
@@ -133,7 +137,7 @@ function renderPilot(data) {
   text('pilot-state', pilot.mode === 'sample' ? 'Dữ liệu mẫu' : 'Đơn dịch vụ');
   text('pilot-summary', pilot.signed_ref ?
     [pilot.order_id, pilot.signed_ref, pilot.opens_at + ' → ' + pilot.expires_at].join(' · ') : 'Chờ ghi đơn đã ký và cửa sổ staging');
-  show('pilot-sign', !pilot.signed_ref && data.state === 'new');
+  show('pilot-sign', !pilot.signed_ref && data.state === 'new' && (pilot.mode !== 'service' || role === 'founder'));
   show('pilot-ready', Boolean(pilot.signed_ref) && ['new','review'].includes(data.state));
   show('matrix-form', Boolean(pilot.signed_ref) && data.state === 'review');
   text('matrix-progress', pilot.matrix.length + ' / 4 ca đã ghi');
@@ -164,7 +168,7 @@ function renderDetails(data) {
     cell(row, labels[report.state]);
     const exports = document.createElement('div');
     exports.className = 'exports';
-    if (role === 'operator') {
+    if (canOperate()) {
       for (const type of ['json', 'pdf']) exports.append(button(type.toUpperCase(), () => exportReport(data.id, report.version, type)));
       if (data.pilot) exports.append(button('AC-23', () => exportReport(data.id, report.version, 'ac23.json')));
     }
@@ -172,7 +176,7 @@ function renderDetails(data) {
   }
   if (!data.reports.length) emptyTable('reports', 3, 'Chưa có báo cáo');
   configureWorkflow(data);
-  const operator = role === 'operator';
+  const operator = canOperate();
   const order = data.order;
   renderPilot(data);
   show('finance', operator && !data.pilot);
@@ -238,9 +242,9 @@ onSubmit('login', async () => {
     ({ role } = await (await api('/ops/session')).json());
     show('login', false);
     show('workspace', true);
-    show('pilot-intake', role === 'operator');
+    show('pilot-intake', canOperate());
     show('logout', true);
-    text('role', role === 'operator' ? 'Vận hành' : 'Chỉ xem');
+    text('role', role === 'founder' ? 'Founder' : canOperate() ? 'Vận hành' : 'Chỉ xem');
     notice('');
     await refresh();
   } catch (error) {

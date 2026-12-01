@@ -325,7 +325,10 @@ export function openOps(path, clock = Date.now) {
           result.intake = JSON.parse(record.intake);
           result.order = get('SELECT * FROM df_orders WHERE request_id=?', id) ?? null;
           const agreement = pilot(id);
-          if (agreement) result.pilot = { ...agreement, matrix: matrix(id) };
+          if (agreement) {
+            result.pilot = { ...agreement, matrix: matrix(id) };
+            result.pilotInput = { customer: record.customer, policy: JSON.parse(record.policy) };
+          }
         }
         return result;
       }, 'DEFERRED');

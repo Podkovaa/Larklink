@@ -2,6 +2,7 @@ import { startOperations } from './server.mjs';
 import { openOps, required } from './ops.mjs';
 import { replayEvidence } from './replay.mjs';
 import { openRetention } from './retention.mjs';
+import { settlementKey } from '../pilot/settlement.mjs';
 
 const usage = `Usage: node main.mjs <database> serve [port]
        node main.mjs <database> replay <request-id> <run-id> <build-zip>
@@ -37,6 +38,8 @@ try {
     if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Invalid port');
     const server = await startOperations({
       database, port, operatorToken: process.env.LARKLINK_M2_OPERATOR_KEY, viewerToken: process.env.LARKLINK_M2_VIEWER_KEY,
+      operatorActor: process.env.LARKLINK_M2_OPERATOR_ACTOR, founderToken: process.env.LARKLINK_M2_FOUNDER_KEY,
+      founderActor: process.env.LARKLINK_M2_FOUNDER_ACTOR, settlement: settlementKey(),
     });
     console.log(JSON.stringify({ url: server.url }));
     const stop = () => server.close().catch(() => { process.exitCode = 1; });

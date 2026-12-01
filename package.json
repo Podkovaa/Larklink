@@ -1,0 +1,23 @@
+{
+  "name": "larklink-plugin",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "bin": { "larklink": "./plugins/larklink/cli.js" },
+  "files": [
+    "plugins/larklink/cli.js",
+    "plugins/larklink/index.js",
+    "products/larklink/m[0-4]/*.mjs",
+    "products/larklink/m2/operations.*",
+    "products/larklink/m2/report.py",
+    "products/larklink/pilot/main.mjs",
+    "products/larklink/pilot/ledger.mjs",
+    "products/larklink/pilot/settlement.mjs",
+    "!products/larklink/**/*.test.mjs"
+  ],
+  "scripts": {
+    "test": "node --test products/larklink/m0/acceptance.test.mjs products/larklink/m1/acceptance.test.mjs products/larklink/m2/acceptance.test.mjs products/larklink/m3/acceptance.test.mjs products/larklink/m4/acceptance.test.mjs products/larklink/pilot/e2e.test.mjs",
+    "test:cli": "node --test products/larklink/pilot/cli.test.mjs"
+  }
+}

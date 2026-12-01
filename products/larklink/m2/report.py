@@ -13,10 +13,24 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 
+def report_font(variable, candidates):
+    configured = os.environ.get(variable)
+    if configured:
+        return configured
+    for candidate in candidates:
+        if candidate.is_file():
+            return str(candidate)
+    raise ValueError(f"Set {variable} to a TrueType font with Vietnamese glyphs")
+
+
 def render(report, target):
-    fonts = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
-    pdfmetrics.registerFont(TTFont("Text", os.environ.get("LARKLINK_M2_FONT", str(fonts / "arial.ttf"))))
-    pdfmetrics.registerFont(TTFont("Bold", os.environ.get("LARKLINK_M2_FONT_BOLD", str(fonts / "arialbd.ttf"))))
+    windows = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
+    mac = Path("/System/Library/Fonts/Supplemental")
+    linux = Path("/usr/share/fonts/truetype/dejavu")
+    pdfmetrics.registerFont(TTFont("Text", report_font("LARKLINK_M2_FONT", (
+        windows / "arial.ttf", mac / "Arial.ttf", linux / "DejaVuSans.ttf"))))
+    pdfmetrics.registerFont(TTFont("Bold", report_font("LARKLINK_M2_FONT_BOLD", (
+        windows / "arialbd.ttf", mac / "Arial Bold.ttf", linux / "DejaVuSans-Bold.ttf"))))
     ink, muted, accent, rule = map(colors.HexColor, ("#152F35", "#496269", "#095B58", "#D7E5E2"))
     body = ParagraphStyle("body", fontName="Text", fontSize=9, leading=13, textColor=ink, wordWrap="LTR")
     label = ParagraphStyle("label", parent=body, fontName="Bold", textColor=muted)
