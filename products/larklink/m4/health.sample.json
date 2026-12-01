@@ -1,0 +1,8 @@
+{
+  "feeds": [
+    { "feedId": "ETH-USD-ETHEREUM", "maxAgeSec": 7200 },
+    { "feedId": "BTC-USD-ETHEREUM", "maxAgeSec": 7200 },
+    { "feedId": "LINK-USD-ETHEREUM", "maxAgeSec": 7200 },
+    { "feedId": "ETH-USD-ARBITRUM", "maxAgeSec": 3600 }
+  ]
+}

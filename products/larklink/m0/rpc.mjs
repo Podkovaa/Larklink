@@ -11,17 +11,19 @@ class ReadError extends Error {
   }
 }
 
-function cleanResult(method, value) {
+function cleanResult(method, value, blockClock) {
   if (method === 'eth_getBlockByNumber' && value && typeof value === 'object') {
     return {
       number: typeof value.number === 'string' && quantity.test(value.number) ? value.number : null,
       hash: typeof value.hash === 'string' && blockHash.test(value.hash) ? value.hash : null,
+      ...(blockClock ? { timestamp: typeof value.timestamp === 'string' && quantity.test(value.timestamp)
+        ? value.timestamp : null } : {}),
     };
   }
   return typeof value === 'string' && /^0x[0-9a-f]{0,320}$/i.test(value) ? value : null;
 }
 
-function rpcCaller(url, attempts, fetchRpc, timeoutMs) {
+function rpcCaller(url, attempts, fetchRpc, timeoutMs, blockClock) {
   return async (method, params) => {
     const id = attempts.length + 1;
     const attempt = { id, method, params, rpcHost: new URL(url).hostname };
@@ -47,7 +49,7 @@ function rpcCaller(url, attempts, fetchRpc, timeoutMs) {
         throw new ReadError('rpc_error', unsupported);
       }
       if (!Object.hasOwn(payload, 'result')) throw new ReadError('rpc_error');
-      attempt.result = cleanResult(method, payload.result);
+      attempt.result = cleanResult(method, payload.result, blockClock);
       return attempt.result;
     } catch (error) {
       attempt.error = error instanceof ReadError
@@ -82,15 +84,20 @@ function decodeRound(value) {
 }
 
 export async function readFeed(policy, { fetchRpc = fetch, timeoutMs = 6_000 } = {}) {
-  const source = { proxy: policy.proxy, chainId: null, block: null, decimals: null, attempts: [] };
   if (policy.rpcHost !== new URL(RPC_URL).hostname) throw new Error('RPC host is outside the M0 registry');
-  const call = rpcCaller(RPC_URL, source.attempts, fetchRpc, timeoutMs);
+  return readEvmFeed(policy, { rpcUrl: RPC_URL, fetchRpc, timeoutMs });
+}
+
+export async function readEvmFeed(policy, { rpcUrl, fetchRpc = fetch, timeoutMs = 6_000, sequencerProxy } = {}) {
+  const source = { proxy: policy.proxy, chainId: null, block: null, decimals: null, attempts: [] };
+  const call = rpcCaller(rpcUrl, source.attempts, fetchRpc, timeoutMs, Boolean(sequencerProxy));
   const getBlock = tag => call('eth_getBlockByNumber', [tag, false]);
-  const read = (name, tag) => call('eth_call', [{ to: policy.proxy, data: selectors[name] }, tag]);
+  const read = (name, tag, to = policy.proxy) => call('eth_call', [{ to, data: selectors[name] }, tag]);
   async function readAt(tag) {
     source.decimals = decodeDecimals(await read('decimals', tag));
     if (source.decimals == null || source.decimals === policy.decimals) {
       Object.assign(source, decodeRound(await read('round', tag)));
+      if (sequencerProxy) source.sequencer = decodeRound(await read('round', tag, sequencerProxy));
     }
   }
   try {
@@ -116,6 +123,8 @@ export async function readFeed(policy, { fetchRpc = fetch, timeoutMs = 6_000 } =
           throw new ReadError('block_changed');
         }
       };
+      for (const field of ['roundId','answer','startedAtRaw','updatedAt','answeredInRound','sequencer']) delete source[field];
+      source.decimals = null;
       await verifyHash();
       await readAt(block.number);
       await verifyHash();

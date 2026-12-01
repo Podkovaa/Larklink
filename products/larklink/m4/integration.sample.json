@@ -1,0 +1,29 @@
+{
+  "checks": [
+    {
+      "feedId": "ETH-USD-ETHEREUM",
+      "expected": {
+        "chainId": 1,
+        "proxy": "0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419",
+        "decimals": 8,
+        "unit": "USD/ETH",
+        "maxAgeSec": 7200,
+        "minPrice": "1",
+        "maxPrice": "100000"
+      }
+    },
+    {
+      "feedId": "ETH-USD-ARBITRUM",
+      "expected": {
+        "chainId": 42161,
+        "proxy": "0x639Fe6ab55C921f74e7fac1ee960C0B6293ba612",
+        "decimals": 8,
+        "unit": "USD/ETH",
+        "maxAgeSec": 3600,
+        "minPrice": "1",
+        "maxPrice": "100000"
+      },
+      "sequencer": { "gracePeriodSec": 3600, "maxBlockAgeSec": 120 }
+    }
+  ]
+}
