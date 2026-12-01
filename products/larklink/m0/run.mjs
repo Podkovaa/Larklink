@@ -1,0 +1,102 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { link, mkdir, open, readFile, unlink } from 'node:fs/promises';
+import { join } from 'node:path';
+import { evaluate, preparePolicy, systemError, utc, validTimestamp } from './policy.mjs';
+import { readFeed } from './rpc.mjs';
+
+export const requestId = 'HS-M0-20261201-001';
+const now = () => Math.floor(Date.now() / 1000);
+const entryId = /^LC-M0-[a-f0-9-]{36}$/;
+
+async function publish(directory, file, data) {
+  const temporary = join(directory, randomUUID() + '.tmp');
+  const target = join(directory, file);
+  const bytes = JSON.stringify(data, null, 2) + '\n';
+  const handle = await open(temporary, 'wx');
+  try {
+    try {
+      await handle.writeFile(bytes);
+      await handle.sync();
+    } finally {
+      await handle.close();
+    }
+    // Publish only complete files and refuse to replace an already finalized run.
+    await link(temporary, target);
+  } finally {
+    await unlink(temporary);
+  }
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+const load = async (directory, file) => JSON.parse(await readFile(join(directory, file), 'utf8'));
+
+async function loadOptional(directory, file) {
+  try {
+    return await load(directory, file);
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    return null;
+  }
+}
+
+async function finalize(directory, pending, checkpoint, result, recovery = null) {
+  const evidence = {
+    ...pending,
+    finishedAt: utc(now()),
+    observedAt: checkpoint?.observedAt ?? null,
+    source: checkpoint?.source ?? null,
+    missingSourceReason: checkpoint ? null : result.reasonCode,
+    recovery,
+    ...result,
+  };
+  const sha256 = await publish(directory, 'evidence.json', evidence);
+  return { evidence, sha256 };
+}
+
+export async function runFeedCheck(root, input, build, { read = readFeed, clock = now } = {}) {
+  const policy = preparePolicy(input);
+  const token = randomUUID();
+  const runId = 'LC-M0-' + token;
+  const directory = join(root, runId);
+  const pending = {
+    schemaVersion: 1, requestId, runId, evidenceId: 'EV-M0-' + token,
+    startedAt: utc(now()), pid: process.pid, policy, build,
+  };
+  await mkdir(root, { recursive: true });
+  await mkdir(directory);
+  await publish(directory, 'pending.json', pending);
+  const source = await read(policy);
+  const seconds = clock();
+  const checkpoint = {
+    observedAt: validTimestamp(seconds) ? utc(seconds) : null,
+    source,
+  };
+  try {
+    await publish(directory, 'observation.json', checkpoint);
+  } catch {
+    return finalize(directory, pending, checkpoint, systemError('evidence_write_failed'));
+  }
+  return finalize(directory, pending, checkpoint, evaluate(policy, source, seconds));
+}
+
+function processIsRunning(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    if (error.code !== 'ESRCH') throw error;
+    return false;
+  }
+}
+
+export async function recoverFeedCheck(root, runId) {
+  if (!entryId.test(runId)) throw new Error('Invalid M0 run ID');
+  const directory = join(root, runId);
+  if (await loadOptional(directory, 'evidence.json')) throw new Error('Run is already finalized');
+  const pending = await load(directory, 'pending.json');
+  if (processIsRunning(pending.pid)) throw new Error('Run process is still active');
+  const checkpoint = await loadOptional(directory, 'observation.json');
+  return finalize(directory, pending, checkpoint, systemError('run_interrupted'), {
+    recoveredAt: utc(now()), interruptedPid: pending.pid, observationSaved: Boolean(checkpoint),
+  });
+}
