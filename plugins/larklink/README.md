@@ -1,4 +1,4 @@
-# Larklink Pilot Plugin
+# Larklink Plugin
 
 A tiny **Node.js CLI plugin** that guides you through the *full* Larklink Feed Policy Check pilot for a **new client (KH)**.
 
@@ -12,16 +12,16 @@ A tiny **Node.js CLI plugin** that guides you through the *full* Larklink Feed P
 ```bash
 # From the repository root
 cd C:\Workspace\Larklink
-npm install ./plugins/larklink-pilot   # installs the plugin locally
+npm install ./plugins/larklink   # installs the plugin locally
 ```
 
-This creates a global‑like binary `larklink-pilot` (thanks to the `bin` field in `package.json`).
+This creates a global‑like binary `larklink` (thanks to the `bin` field in `package.json`).
 
 ## 🚀 How to use
 
 ```bash
 # Start the pilot for a new client
-larklink-pilot
+larklink
 ```
 
 The script will:
@@ -32,18 +32,18 @@ The script will:
 5. Run the **four CLI checks** (normal, stale, RPC error, config mismatch) and store their `runId`s.
 6. Execute the **API client** (`client‑demo.mjs`) – it automatically posts AC‑23, drafts the report, approves and delivers.
 7. (Optional) **Claim reward** – ask you if you want to claim immediately.
-8. All intermediate data (orderId, runIds, API key, reward Tx) are persisted in `plugins/larklink-pilot/state.json`.
+8. All intermediate data (orderId, runIds, API key, reward Tx) are persisted in `plugins/larklink/state.json`.
 
 You can open the state file at any time to see what has been completed:
 ```bash
-cat plugins/larklink-pilot/state.json
+cat plugins/larklink/state.json
 ```
 
 ## 🗂️ File structure
 
 ```
 plugins/
-└─ larklink-pilot/
+└─ larklink/
    ├─ package.json          # npm metadata (inquirer dependency)
    ├─ index.js             # main CLI logic (the plugin)
    └─ state.json           # generated at runtime – stores clientId, orderId, step results, API key, reward info
