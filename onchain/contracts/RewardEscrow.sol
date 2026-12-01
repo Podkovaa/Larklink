@@ -34,11 +34,17 @@ contract RewardEscrow {
 
     address public founder;
 
-    // EIP‑712 domain separator will be generated off‑chain in the client code
-    // but we keep the typehash for on‑chain verification
+    // EIP‑712 domain separator – computed in constructor and used for signature verification
+    bytes32 public immutable DOMAIN_SEPARATOR;
+    // EIP‑712 domain typehash
+    bytes32 public constant EIP712_DOMAIN_TYPEHASH = keccak256(
+        "EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"
+    );
+    // Typehash for the SettleOrder struct (unchanged)
     bytes32 public constant SETTLE_TYPEHASH = keccak256(
         "SettleOrder(bytes32 orderId,uint256 amount,address token,address operator,address payer,bytes32 proofHash,uint256 deadline,uint256 nonce)"
     );
+
 
     event OrderCreated(
         bytes32 indexed orderId,
@@ -61,6 +67,15 @@ contract RewardEscrow {
 
     constructor() {
         founder = msg.sender;
+        DOMAIN_SEPARATOR = keccak256(
+            abi.encode(
+                EIP712_DOMAIN_TYPEHASH,
+                keccak256(bytes("RewardEscrow")),
+                keccak256(bytes("1")),
+                block.chainid,
+                address(this)
+            )
+        );
     }
 
     // ------------------------------------------------------------
@@ -86,8 +101,11 @@ contract RewardEscrow {
         require(whitelisted[operator], "Operator not whitelisted");
         require(deadline > block.timestamp, "Deadline in past");
         require(amount > 0, "Zero amount");
-        // transfer tokens from the client into this contract
+        uint256 beforeBal = IERC20(token).balanceOf(address(this));
+        // Transfer tokens from the client into this contract
         IERC20(token).safeTransferFrom(msg.sender, address(this), amount);
+        uint256 afterBal = IERC20(token).balanceOf(address(this));
+        require(afterBal - beforeBal == amount, "Transferred amount mismatch");
 
         orders[orderId] = Order({
             payer: msg.sender,
@@ -130,12 +148,10 @@ contract RewardEscrow {
                 nonce
             )
         );
-        // Domain separator (computed off‑chain, injected by the client)
-        // For simplicity we assume the client prefixes the structHash with the EIP‑191 prefix
-        // that is: keccak256("\x19\x01" ‖ domainSeparator ‖ structHash)
-        // Here we recover directly from the provided sigs assuming they already signed the full digest.
-        address recoveredPayer = structHash.recover(payerSig);
-        address recoveredOperator = structHash.recover(operatorSig);
+        // Build the EIP‑712 digest (\x19\x01 || DOMAIN_SEPARATOR || structHash)
+        bytes32 digest = keccak256(abi.encodePacked("\x19\x01", DOMAIN_SEPARATOR, structHash));
+        address recoveredPayer = digest.recover(payerSig);
+        address recoveredOperator = digest.recover(operatorSig);
         require(recoveredPayer == o.payer, "Invalid payer signature");
         require(recoveredOperator == o.operator, "Invalid operator signature");
 
