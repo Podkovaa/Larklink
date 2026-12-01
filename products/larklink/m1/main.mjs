@@ -3,28 +3,37 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { demoPolicy } from '../m0/demo-policy.mjs';
 import { startLocalApi } from './server.mjs';
 import { openStore } from './store.mjs';
+import { parseStagingRequest } from '../m3/request-profile.mjs';
 
 const usage = `Usage: node main.mjs <database> <command> [arguments]
   serve <build-manifest> [port]
   key-add <customer>
+  key-add-staging <customer> <request-id> <expires-at-utc>
+  key-list <customer>
   key-revoke <key-id>
   request-demo <request-id> <customer> <operator>
+  request-add-staging <profile-json> <operator>
   status <request-id>
   ready <request-id> <revision> <operator> <reason> [retry-of-run-id]
   access-revoke <request-id> <operator> <reason>
   evidence <run-id>`;
 
 const limits = {
-  serve: [1, 2], 'key-add': [1, 1], 'key-revoke': [1, 1], 'request-demo': [3, 3],
+  serve: [1, 2], 'key-add': [1, 1], 'key-add-staging': [3, 3], 'key-list': [1, 1], 'key-revoke': [1, 1],
+  'request-demo': [3, 3], 'request-add-staging': [2, 2],
   status: [1, 1], ready: [4, 5], 'access-revoke': [3, 3], evidence: [1, 1],
 };
 const print = value => console.log(JSON.stringify(value));
 
-function execute(store, command, args) {
+async function execute(store, command, args) {
   const [first, second, third, fourth, fifth] = args;
   switch (command) {
     case 'key-add':
       return store.issueKey(first);
+    case 'key-add-staging':
+      return store.issueStagingKey(first, second, third);
+    case 'key-list':
+      return store.listKeys(first);
     case 'key-revoke':
       if (!store.revokeKey(first)) throw new Error('Key is already revoked or does not exist');
       return { revoked: true };
@@ -39,6 +48,12 @@ function execute(store, command, args) {
         },
       });
       return store.requestStatus(first);
+    case 'request-add-staging': {
+      const input = JSON.parse((await readFile(first, 'utf8')).replace(/^\uFEFF/, ''));
+      const staging = parseStagingRequest(input, second);
+      store.createRequest(staging);
+      return store.requestStatus(staging.id);
+    }
     case 'status': {
       const request = store.requestStatus(first);
       if (!request) throw new Error('Request does not exist');
@@ -63,7 +78,8 @@ try {
   const [file, command, ...args] = process.argv.slice(2);
   const range = Object.hasOwn(limits, command) && limits[command];
   if (!file || !range || args.length < range[0] || args.length > range[1] ||
-      args.some(value => !value.trim() || value.length > 128 && command !== 'serve')) {
+      args.some((value, index) => !value.trim() ||
+        (value.length > 128 && command !== 'serve' && !(command === 'request-add-staging' && index === 0)))) {
     throw new Error(usage);
   }
   const absolute = resolve(file);
@@ -91,7 +107,7 @@ try {
   } else {
     const store = openStore(database);
     try {
-      print(execute(store, command, args));
+      print(await execute(store, command, args));
     } finally {
       store.close();
     }

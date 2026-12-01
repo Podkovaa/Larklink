@@ -23,7 +23,8 @@ export function connectStore(path) {
       PRAGMA journal_mode = WAL;
       PRAGMA synchronous = FULL;
       CREATE TABLE IF NOT EXISTS api_keys (
-        key_id TEXT PRIMARY KEY, customer TEXT NOT NULL, digest TEXT NOT NULL UNIQUE, revoked_at TEXT
+        key_id TEXT PRIMARY KEY, customer TEXT NOT NULL, digest TEXT NOT NULL UNIQUE, revoked_at TEXT,
+        request_scope TEXT, expires_at TEXT
       ) STRICT;
       CREATE TABLE IF NOT EXISTS requests (
         id TEXT PRIMARY KEY, customer TEXT NOT NULL, state TEXT NOT NULL
@@ -59,6 +60,21 @@ export function connectStore(path) {
     if (!db.prepare('SELECT id FROM store_identity WHERE singleton=1').get()) {
       db.prepare('INSERT OR IGNORE INTO store_identity VALUES (1,?)').run(randomUUID());
     }
+    const keyColumns = () => db.prepare('PRAGMA table_info(api_keys)').all().map(column => column.name);
+    const stagingColumns = ['request_scope', 'expires_at'];
+    if (!stagingColumns.every(column => keyColumns().includes(column))) {
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        const names = keyColumns();
+        for (const column of stagingColumns) {
+          if (!names.includes(column)) db.exec('ALTER TABLE api_keys ADD COLUMN ' + column + ' TEXT');
+        }
+        db.exec('COMMIT');
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+    }
   } catch (error) {
     db.close();
     throw error;
@@ -91,15 +107,25 @@ export function openStore(path) {
   }
 
   function authenticate(token) {
-    const key = get('SELECT customer FROM api_keys WHERE digest = ? AND revoked_at IS NULL', digest(token));
+    const key = get(`SELECT customer,request_scope FROM api_keys WHERE digest=? AND revoked_at IS NULL
+      AND (expires_at IS NULL OR expires_at>?)`, digest(token), now());
     if (!key) throw new ApiError(401, 'invalid_credentials');
-    return key.customer;
+    return key;
   }
 
-  function authorizedRequest(customer, id) {
+  function authorizedRequest(key, id) {
     const record = request(id);
-    if (!record || record.customer !== customer || record.revoked_at) throw new ApiError(404, 'not_found');
+    if (!record || record.customer !== key.customer || record.revoked_at ||
+        (key.request_scope !== null && key.request_scope !== id)) throw new ApiError(404, 'not_found');
     return record;
+  }
+
+  function issueKey(customer, requestId = null, expiresAt = null) {
+    const keyId = 'KEY-' + randomUUID();
+    const token = randomBytes(32).toString('base64url');
+    write('INSERT INTO api_keys(key_id,customer,digest,request_scope,expires_at) VALUES (?,?,?,?,?)',
+      keyId, customer, digest(token), requestId, expiresAt);
+    return { keyId, token };
   }
 
   function setState(id, state, actor, reason, runId = null, retry = null) {
@@ -136,11 +162,26 @@ export function openStore(path) {
 
   return {
     close: () => db.close(),
-    issueKey(customer) {
-      const keyId = 'KEY-' + randomUUID();
-      const token = randomBytes(32).toString('base64url');
-      write('INSERT INTO api_keys(key_id,customer,digest) VALUES (?,?,?)', keyId, customer, digest(token));
-      return { keyId, token };
+    issueKey: customer => issueKey(customer),
+    issueStagingKey(customer, requestId, expiresAt) {
+      const parsed = Date.parse(expiresAt);
+      if (typeof expiresAt !== 'string' || !Number.isFinite(parsed) || parsed <= Date.now() ||
+          ![new Date(parsed).toISOString(), new Date(parsed).toISOString().replace('.000Z', 'Z')].includes(expiresAt)) {
+        throw new Error('Staging key expiry must be a future UTC ISO timestamp');
+      }
+      const canonical = new Date(parsed).toISOString();
+      return transaction(() => {
+        const record = request(requestId);
+        if (!record || record.customer !== customer || record.revoked_at ||
+            get("SELECT 1 FROM request_lifecycle WHERE request_id=? AND state<>'delivered'", requestId)) {
+          throw new Error('Staging request is unavailable for this customer');
+        }
+        return { ...issueKey(customer, requestId, canonical), requestId, expiresAt: canonical };
+      });
+    },
+    listKeys(customer) {
+      return all(`SELECT key_id AS keyId, request_scope AS requestId, expires_at AS expiresAt, revoked_at AS revokedAt
+        FROM api_keys WHERE customer=? ORDER BY rowid`, customer);
     },
     revokeKey(keyId) {
       return write('UPDATE api_keys SET revoked_at=? WHERE key_id=? AND revoked_at IS NULL', now(), keyId).changes > 0;
@@ -183,13 +224,13 @@ export function openStore(path) {
     },
     accept(token, key, input) {
       return transaction(() => {
-        const customer = authenticate(token);
-        const record = authorizedRequest(customer, input.requestId);
+        const identity = authenticate(token);
+        const record = authorizedRequest(identity, input.requestId);
         // The HTTP decoder constructs the same property order for every request.
         const canonical = JSON.stringify(input);
-        const replay = get('SELECT * FROM runs WHERE customer=? AND idem_key=?', customer, key);
+        const replay = get('SELECT * FROM runs WHERE customer=? AND idem_key=?', identity.customer, key);
         if (replay) {
-          authorizedRequest(customer, replay.request_id);
+          authorizedRequest(identity, replay.request_id);
           if (replay.canonical !== canonical) throw new ApiError(409, 'idempotency_conflict');
           return replay;
         }
@@ -207,17 +248,17 @@ export function openStore(path) {
         }
         const id = 'LC-' + randomUUID();
         write(`INSERT INTO runs(id,request_id,customer,idem_key,canonical,policy,retry_of,state,accepted_at)
-          VALUES (?,?,?,?,?,?,?,'queued',?)`, id, record.id, customer, key, canonical, record.policy, retry, now());
+          VALUES (?,?,?,?,?,?,?,'queued',?)`, id, record.id, identity.customer, key, canonical, record.policy, retry, now());
         setState(record.id, 'processing', 'api', 'run_accepted', id);
         return run(id);
       });
     },
     getRun(token, id) {
       return transaction(() => {
-        const customer = authenticate(token);
+        const identity = authenticate(token);
         const record = run(id);
         if (!record) throw new ApiError(404, 'not_found');
-        authorizedRequest(customer, record.request_id);
+        authorizedRequest(identity, record.request_id);
         return record;
       }, 'DEFERRED');
     },

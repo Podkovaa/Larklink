@@ -98,9 +98,11 @@ export function openRetention(database, directory, clock = Date.now) {
         copyFileSync(file(id), temporary, constants.COPYFILE_EXCL);
         const ops = openOps(temporary, clock);
         const ids = deleted();
+        let revokedStagingKeys;
         try {
           if (ops.identity() !== identity) throw new OpsError('Bản sao thuộc kho kỹ thuật khác');
           ops.applyDeleted(ids);
+          revokedStagingKeys = ops.revokeRestoredStagingKeys();
           ops.scrub();
         } finally {
           ops.close();
@@ -109,7 +111,7 @@ export function openRetention(database, directory, clock = Date.now) {
         copyFileSync(temporary, sanitized, constants.COPYFILE_EXCL);
         linkSync(sanitized, target);
         ledger.exec('COMMIT');
-        return { backupId: id, appliedDeletionCount: ids.length };
+        return { backupId: id, appliedDeletionCount: ids.length, revokedStagingKeys };
       } catch (error) {
         ledger.exec('ROLLBACK');
         throw error;

@@ -262,6 +262,7 @@ test('CORE-05: 90-day purge of runs and exports, restore with deletion log, 30-d
   ops.createOrder({ id: orderId, requestId, expectedVnd: amount, actor });
   ops.matchReceipt({ orderId, receiptRef, amount, actor });
   const { token: client } = store.issueKey(customer);
+  const scoped = store.issueStagingKey(customer, requestId, new Date(Date.now() + DAY).toISOString());
   store.ready(requestId, store.requestStatus(requestId).revision, actor, 'Fixture start');
   const api = await startLocalApi({
     database, build: { buildId: 'fixture' }, read: readScenario('normal'), clock: () => fixedTime,
@@ -289,6 +290,7 @@ test('CORE-05: 90-day purge of runs and exports, restore with deletion log, 30-d
   assert.throws(() => ops.details(requestId), error => error.status === 404);
   assert.equal(ops.report(requestId, 1), null);
   assert.equal(store.evidence(result.runId), null);
+  assert.ok(store.listKeys(customer).every(key => key.keyId !== scoped.keyId));
   assert.throws(() => createRequest(store), /deleted/);
   assert.equal(ops.order(orderId).receipt_ref, receiptRef);
   const target = join(root, 'restored.sqlite');

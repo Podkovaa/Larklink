@@ -1,0 +1,39 @@
+{
+  "id": "HS-STAGING-EXAMPLE",
+  "customer": "CUSTOMER-EXAMPLE",
+  "intake": {
+    "contactRole": null,
+    "contactChannel": null,
+    "purpose": null,
+    "scope": null,
+    "deliverable": null,
+    "recipient": null,
+    "assignee": null,
+    "approvalRef": null,
+    "stagingFlow": null,
+    "appVersion": null,
+    "environmentRef": null,
+    "clientEngineer": null,
+    "caseMatrixRef": null,
+    "retentionRef": null
+  },
+  "policy": {
+    "feedId": "ETH-USD-ETHEREUM",
+    "feedVersion": "0.2",
+    "chainId": 1,
+    "proxy": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+    "decimals": 8,
+    "unit": "USD/ETH",
+    "policyId": "ETH-USD-STAGING-EXAMPLE",
+    "policyVersion": "1",
+    "rpcHost": "ethereum-rpc.publicnode.com",
+    "metadataSource": null,
+    "metadataCheckedAt": null,
+    "heartbeatSec": null,
+    "deviationPercent": null,
+    "graceSec": null,
+    "businessMaxSec": null,
+    "approvedBy": null,
+    "approvalRef": null
+  }
+}

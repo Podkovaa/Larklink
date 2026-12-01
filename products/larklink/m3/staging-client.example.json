@@ -1,0 +1,11 @@
+{
+  "environment": "staging",
+  "apiBaseUrl": "https://feed-check.staging.example.invalid",
+  "requestId": "HS-STAGING-EXAMPLE",
+  "policyId": "ETH-USD-STAGING-EXAMPLE",
+  "policyVersion": "1",
+  "pollIntervalMs": 2000,
+  "requestTimeoutMs": 8000,
+  "operationTimeoutMs": 45000,
+  "maxPostAttempts": 3
+}

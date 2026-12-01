@@ -226,6 +226,7 @@ export function openOps(path, clock = Date.now) {
       };
       recordTombstone({ id, actor, at, approval, counts });
       write('INSERT OR IGNORE INTO deleted_requests(request_id) VALUES (?)', id);
+      write('DELETE FROM api_keys WHERE request_scope=?', id);
       write('DELETE FROM requests WHERE id=?', id);
       return counts;
     });
@@ -294,9 +295,13 @@ export function openOps(path, clock = Date.now) {
       return tx(() => {
         for (const id of ids) {
           write('INSERT OR IGNORE INTO deleted_requests(request_id) VALUES (?)', id);
+          write('DELETE FROM api_keys WHERE request_scope=?', id);
           write('DELETE FROM requests WHERE id=?', id);
         }
       });
+    },
+    revokeRestoredStagingKeys() {
+      return write('UPDATE api_keys SET revoked_at=? WHERE request_scope IS NOT NULL AND revoked_at IS NULL', time()).changes;
     },
     scrub() {
       const checkpoint = () => {
