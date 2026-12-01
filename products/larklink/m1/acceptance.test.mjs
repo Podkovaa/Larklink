@@ -98,11 +98,20 @@ async function setup(t, read, observedClock = clock) {
 }
 
 test('T7: concurrent and sequential idempotency, conflict and scoped key rotation', async t => {
-  const { database, store, api: { url }, token, other } = await setup(t, async () => source);
+  const gate = Promise.withResolvers();
+  const { database, store, api: { url }, token, other } = await setup(t, async () => {
+    await gate.promise;
+    return source;
+  });
   const id = 'HS-M1-T7';
   addRequest(store, id);
   addRequest(store, 'HS-M1-T7-B', 'SAMPLE-B');
-  const calls = await Promise.all(Array.from({ length: 12 }, () => post(url, token, 'repeat', input(id))));
+  let calls;
+  try {
+    calls = await Promise.all(Array.from({ length: 12 }, () => post(url, token, 'repeat', input(id))));
+  } finally {
+    gate.resolve();
+  }
   const first = calls[0];
   for (const response of calls) {
     assert.equal(response.status, 202);
