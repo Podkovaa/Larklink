@@ -99,11 +99,11 @@ async function packaged(root) {
   return { archive, build: { buildId: 'fixture', commit: 'fixture', packageSha256: sha256(await readFile(archive)) } };
 }
 
-async function runHttp(api, secret, key, expected, retryOfRunId) {
+async function runHttp(api, secret, key, expected, retryOfRunId, recordId = requestId) {
   const authorization = 'Bearer ' + secret;
   const response = await fetch(api.url + '/v1/feed-checks', {
     method: 'POST', headers: { authorization, 'content-type': 'application/json', 'idempotency-key': key },
-    body: JSON.stringify({ requestId, policyId: demoPolicy.policyId, policyVersion: demoPolicy.policyVersion, retryOfRunId }),
+    body: JSON.stringify({ requestId: recordId, policyId: demoPolicy.policyId, policyVersion: demoPolicy.policyVersion, retryOfRunId }),
     signal: AbortSignal.timeout(5000),
   });
   assert.equal(response.status, 202);
@@ -206,31 +206,35 @@ test('PLT-03 / CORE-03 / AC-22, AC-14–16: delivered PDF/JSON, four cases and v
       ...replay, pdfSha256: sha256(pdfBytes), jsonSha256: sha256(jsonBytes),
       preservedVersion: 1, revisedDraft: reopened.version,
     }, null, 2) + '\n');
+    await writeFile(join(qa, 'report-run-evidence.json'), JSON.stringify({
+      requestId, runs: runs.map(run => ops.runEvidence(requestId, run.runId)),
+    }, null, 2) + '\n');
   }
 });
 
 test('INT-03: one sample DF obligation through replay, new run and approved retry', async t => {
   const { store, ops, operator, call, database } = await setup(t);
-  createRequest(store);
+  const recordId = 'HS-M2-INT03-SAMPLE';
+  createRequest(store, recordId);
   const { token: client } = store.issueKey(customer);
   let mode = 'normal';
   const api = await startLocalApi({
     database, build: { buildId: 'fixture' }, read: policy => readScenario(mode)(policy), clock: () => fixedTime,
   });
-  const path = '/ops/requests/' + requestId;
+  const path = '/ops/requests/' + recordId;
   const obligation = { actor, orderId, expectedVnd: amount };
   assert.equal((await call(operator, path + '/order', obligation)).status, 201);
   assert.equal((await call(operator, path + '/order', { ...obligation, orderId: 'OTHER' })).status, 409);
   try {
-    store.ready(requestId, store.requestStatus(requestId).revision, actor, 'Fixture start');
-    const first = await runHttp(api, client, 'first', 'meets_policy');
-    assert.equal((await runHttp(api, client, 'first', 'meets_policy')).runId, first.runId);
+    store.ready(recordId, store.requestStatus(recordId).revision, actor, 'Fixture start');
+    const first = await runHttp(api, client, 'first', 'meets_policy', undefined, recordId);
+    assert.equal((await runHttp(api, client, 'first', 'meets_policy', undefined, recordId)).runId, first.runId);
     mode = 'rpc';
-    store.ready(requestId, store.requestStatus(requestId).revision, actor, 'Fixture new check');
-    const failed = await runHttp(api, client, 'second', 'unreadable');
-    store.ready(requestId, store.requestStatus(requestId).revision, actor, 'Fixture retry approved', failed.runId);
+    store.ready(recordId, store.requestStatus(recordId).revision, actor, 'Fixture new check');
+    const failed = await runHttp(api, client, 'second', 'unreadable', undefined, recordId);
+    store.ready(recordId, store.requestStatus(recordId).revision, actor, 'Fixture retry approved', failed.runId);
     mode = 'normal';
-    const retry = await runHttp(api, client, 'retry', 'meets_policy', failed.runId);
+    const retry = await runHttp(api, client, 'retry', 'meets_policy', failed.runId, recordId);
     assert.equal(retry.retryOfRunId, failed.runId);
     assert.equal(ops.order(orderId).runs.length, 3);
   } finally {
