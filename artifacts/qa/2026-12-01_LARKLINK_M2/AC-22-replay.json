@@ -1,0 +1,49 @@
+{
+  "requestId": "HS-M2-20261201-001",
+  "runId": "LC-a8591048-a2f8-4f72-a23a-5cb0260bf3bc",
+  "evidenceSha256": "18141abee116862b9b8613a2d2da9d7cb86fa1805ad145b655111a5e90b55041",
+  "build": {
+    "buildId": "LARKLINK-M2-73d2c73d12d1",
+    "repository": "Larklink",
+    "commit": "73d2c73d12d11b1bbf43a3a1a6ff520454a6988e",
+    "sourcePath": "products/larklink/m2/main.mjs",
+    "archiveCommand": "git archive --format=zip --output=larklink-m2.zip 73d2c73d12d11b1bbf43a3a1a6ff520454a6988e -- products/larklink/m0 products/larklink/m1 products/larklink/m2",
+    "packageSha256": "925e6add7e431ac35d67a07e25e10540a5c20ef4164fdda727e2757812db43b1",
+    "node": "v24.15.0",
+    "platform": "win32",
+    "environment": "Windows local (PowerShell, Node.js, SQLite, Python ReportLab, Chrome)",
+    "command": "node products/larklink/m1/main.mjs ../runs.sqlite serve ../build-manifest.json 4311",
+    "operationsCommand": "node products/larklink/m2/main.mjs ../runs.sqlite serve 4322"
+  },
+  "policyId": "ETH-USD-M0-INTERNAL",
+  "policyVersion": "1",
+  "block": {
+    "number": "0x42",
+    "hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pinning": "hash"
+  },
+  "observedAt": "2026-11-27T03:30:00.000Z",
+  "result": {
+    "runStatus": "completed",
+    "observationResult": "meets_policy",
+    "reasonCode": null,
+    "observation": {
+      "chainId": 1,
+      "proxy": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+      "unit": "USD/ETH",
+      "answer": "234567890123",
+      "decimals": 8,
+      "price": "2345.67890123",
+      "roundId": "42",
+      "updatedAt": "2026-11-27T02:30:00.000Z",
+      "observedAt": "2026-11-27T03:30:00.000Z",
+      "ageSec": 3600,
+      "maxAgeSec": 7200
+    },
+    "reviewStatus": "pending_review"
+  },
+  "pdfSha256": "b9522ac6a54cc4257be6a19af0caedc183c5aa85f194c0b3e6d8a589f7033a1a",
+  "jsonSha256": "b0c0b7b5b496ecf054408560cc5caa4d6fff355c8bf5d9c02ba8389eceb0b896",
+  "preservedVersion": 1,
+  "revisedDraft": 2
+}

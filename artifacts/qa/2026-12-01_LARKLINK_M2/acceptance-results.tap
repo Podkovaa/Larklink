@@ -1,0 +1,112 @@
+TAP version 13
+# Subtest: T1 / AC-06, AC-07, AC-10, AC-21: exact price, boundary, case and policy snapshot
+ok 1 - T1 / AC-06, AC-07, AC-10, AC-21: exact price, boundary, case and policy snapshot
+  ---
+  duration_ms: 85.4264
+  type: 'test'
+  ...
+# Subtest: T2 / AC-08: 7201 seconds is stale with the observation preserved
+ok 2 - T2 / AC-08: 7201 seconds is stale with the observation preserved
+  ---
+  duration_ms: 0.4637
+  type: 'test'
+  ...
+# Subtest: T3 / AC-09, AC-10: chain, proxy and decimals produce distinct mismatch reasons
+ok 3 - T3 / AC-09, AC-10: chain, proxy and decimals produce distinct mismatch reasons
+  ---
+  duration_ms: 6.7935
+  type: 'test'
+  ...
+# Subtest: T4 / AC-12, AC-24: timeout and RPC errors are unreadable and redacted
+ok 4 - T4 / AC-12, AC-24: timeout and RPC errors are unreadable and redacted
+  ---
+  duration_ms: 12.7352
+  type: 'test'
+  ...
+# Subtest: T5 / AC-11: zero, negative, zero timestamp, future and partial ABI data are invalid
+ok 5 - T5 / AC-11: zero, negative, zero timestamp, future and partial ABI data are invalid
+  ---
+  duration_ms: 13.3716
+  type: 'test'
+  ...
+# Subtest: T6 / AC-24: missing proxy, missing clock and process kill before finalization
+ok 6 - T6 / AC-24: missing proxy, missing clock and process kill before finalization
+  ---
+  duration_ms: 366.257
+  type: 'test'
+  ...
+# Subtest: PLT-01: number fallback pins both calls and detects a changed block hash
+ok 7 - PLT-01: number fallback pins both calls and detects a changed block hash
+  ---
+  duration_ms: 6.6816
+  type: 'test'
+  ...
+# Subtest: T7: concurrent and sequential idempotency, conflict and scoped key rotation
+ok 8 - T7: concurrent and sequential idempotency, conflict and scoped key rotation
+  ---
+  duration_ms: 569.8373
+  type: 'test'
+  ...
+# Subtest: T8: new run, operator-approved retry, request access and key revocation
+ok 9 - T8: new run, operator-approved retry, request access and key revocation
+  ---
+  duration_ms: 310.0385
+  type: 'test'
+  ...
+# Subtest: PLT-02: transactional rollback on acceptance and retry after evidence-write failure
+ok 10 - PLT-02: transactional rollback on acceptance and retry after evidence-write failure
+  ---
+  duration_ms: 199.5496
+  type: 'test'
+  ...
+# Subtest: PLT-02: killed worker, queued job resumes, started job finalizes once on restart
+ok 11 - PLT-02: killed worker, queued job resumes, started job finalizes once on restart
+  ---
+  duration_ms: 440.9559
+  type: 'test'
+  ...
+# Subtest: INT-01: HTTP input validation and stable errors
+ok 12 - INT-01: HTTP input validation and stable errors
+  ---
+  duration_ms: 89.793
+  type: 'test'
+  ...
+# Subtest: INT-01 / T2, T4, T3: observed stale, RPC timeout and wrong decimals over local HTTP
+ok 13 - INT-01 / T2, T4, T3: observed stale, RPC timeout and wrong decimals over local HTTP
+  ---
+  duration_ms: 542.9484
+  type: 'test'
+  ...
+# Subtest: PLT-03 / CORE-03 / AC-22, AC-14–16: delivered PDF/JSON, four cases and version retention
+ok 14 - PLT-03 / CORE-03 / AC-22, AC-14–16: delivered PDF/JSON, four cases and version retention
+  ---
+  duration_ms: 3844.8954
+  type: 'test'
+  ...
+# Subtest: INT-03: one sample DF obligation through replay, new run and approved retry
+ok 15 - INT-03: one sample DF obligation through replay, new run and approved retry
+  ---
+  duration_ms: 314.7469
+  type: 'test'
+  ...
+# Subtest: CORE-05: 90-day purge of runs and exports, restore with deletion log, 30-day backup expiry
+ok 16 - CORE-05: 90-day purge of runs and exports, restore with deletion log, 30-day backup expiry
+  ---
+  duration_ms: 411.8958
+  type: 'test'
+  ...
+# Subtest: M2 browser: operator workspace and PDF download
+ok 17 - M2 browser: operator workspace and PDF download
+  ---
+  duration_ms: 3933.015
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8831.0628

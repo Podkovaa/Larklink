@@ -1,0 +1,44 @@
+{
+  "requestId": "HS-M0-20261201-001",
+  "runId": "LC-M0-174f3aee-a920-4d86-9cf0-45c80ce9f6c4",
+  "evidenceSha256": "53065495daa07ddff23f9fbfdb8274edc681ab319a01a6fbe7c8dca95a63bfd2",
+  "build": {
+    "buildId": "LARKLINK-M0-fc834527b243",
+    "repository": "Larklink",
+    "commit": "fc834527b2438727fdf70642d8daba7b8e1a112d",
+    "sourcePath": "products/larklink/m0/main.mjs",
+    "archiveCommand": "git archive --format=zip --output=larklink-m0.zip fc834527b2438727fdf70642d8daba7b8e1a112d -- products/larklink/m0 products/larklink/baseline",
+    "packageSha256": "038eb901e445f864c064fe624805aa33bd25fbfdf675711657a82a33397a960c",
+    "node": "v24.15.0",
+    "platform": "win32",
+    "environment": "Windows local (PowerShell, Node.js)",
+    "command": "node products/larklink/m0/main.mjs run ../evidence ../build-manifest.json"
+  },
+  "policyId": "ETH-USD-M0-INTERNAL",
+  "policyVersion": "1",
+  "block": {
+    "number": "0x194d8ac",
+    "hash": "0x9586ebefe62a98ec348e228f5afbd9ea80f628c10c10efa3424bb34dd1a32b39",
+    "pinning": "hash"
+  },
+  "observedAt": "2026-12-01T01:34:59.000Z",
+  "result": {
+    "runStatus": "completed",
+    "observationResult": "meets_policy",
+    "reasonCode": null,
+    "observation": {
+      "chainId": 1,
+      "proxy": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+      "unit": "USD/ETH",
+      "answer": "165834313338",
+      "decimals": 8,
+      "price": "1658.34313338",
+      "roundId": "129127208515966897910",
+      "updatedAt": "2026-12-01T01:07:11.000Z",
+      "observedAt": "2026-12-01T01:34:59.000Z",
+      "ageSec": 1668,
+      "maxAgeSec": 7200
+    },
+    "reviewStatus": "pending_review"
+  }
+}

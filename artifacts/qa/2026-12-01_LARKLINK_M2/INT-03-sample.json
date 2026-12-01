@@ -1,0 +1,44 @@
+{
+  "id": "DF-M2-SAMPLE-001",
+  "request_id": "HS-M2-INT03-SAMPLE",
+  "customer": "PILOT-M2-SAMPLE",
+  "scope": "Diễn tập nội bộ trên một feed ETH/USD; dữ liệu mẫu",
+  "reference_usdt": "115",
+  "expected_vnd": 3000000,
+  "sample": 1,
+  "opened_at": "2026-12-01T02:03:47.342Z",
+  "opened_by": "Người vận hành mẫu",
+  "receipt_ref": "VND-M2-SAMPLE-001",
+  "received_vnd": 3000000,
+  "received_at": "2026-12-01T02:03:47.547Z",
+  "reconciled_by": "Người vận hành mẫu",
+  "runs": [
+    {
+      "runId": "LC-da7e2b7d-c19d-4096-b930-de84c04b8537",
+      "state": "completed",
+      "acceptedAt": "2026-12-01T02:03:47.356Z",
+      "finishedAt": "2026-12-01T02:03:47.397Z",
+      "evidenceId": "EV-da7e2b7d-c19d-4096-b930-de84c04b8537",
+      "outcome": "meets_policy",
+      "reason": null
+    },
+    {
+      "runId": "LC-d2df144a-4d69-4e47-a6a1-ebf4f16c3e3f",
+      "state": "system_error",
+      "acceptedAt": "2026-12-01T02:03:47.405Z",
+      "finishedAt": "2026-12-01T02:03:47.452Z",
+      "evidenceId": "EV-d2df144a-4d69-4e47-a6a1-ebf4f16c3e3f",
+      "outcome": "unreadable",
+      "reason": "rpc_timeout"
+    },
+    {
+      "runId": "LC-4a430728-c790-4cf6-b7be-35b1905d2081",
+      "state": "completed",
+      "acceptedAt": "2026-12-01T02:03:47.491Z",
+      "finishedAt": "2026-12-01T02:03:47.518Z",
+      "evidenceId": "EV-4a430728-c790-4cf6-b7be-35b1905d2081",
+      "outcome": "meets_policy",
+      "reason": null
+    }
+  ]
+}
