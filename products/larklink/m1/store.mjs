@@ -17,6 +17,9 @@ export class ApiError extends Error {
 export function connectStore(path) {
   const db = new DatabaseSync(path);
   try {
+    if (db.prepare("SELECT 1 FROM sqlite_master WHERE name='pilot_ledger_orders'").get()) {
+      throw new Error('Use a technical database, separate from the receipt ledger');
+    }
     db.exec(`
       PRAGMA busy_timeout = 5000;
       PRAGMA foreign_keys = ON;
@@ -53,6 +56,12 @@ export function connectStore(path) {
         actor TEXT NOT NULL, reason TEXT NOT NULL, at TEXT NOT NULL
       ) STRICT;
       CREATE TABLE IF NOT EXISTS deleted_requests (request_id TEXT PRIMARY KEY) STRICT;
+      CREATE TABLE IF NOT EXISTS pilot_cases (
+        request_id TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE,
+        mode TEXT NOT NULL CHECK (mode IN ('sample','service')),
+        order_id TEXT UNIQUE, signed_ref TEXT, connection_ref TEXT,
+        opens_at TEXT, expires_at TEXT, confirmed_at TEXT
+      ) STRICT;
       CREATE TABLE IF NOT EXISTS store_identity (
         singleton INTEGER PRIMARY KEY CHECK (singleton=1), id TEXT NOT NULL
       ) STRICT;
@@ -88,6 +97,7 @@ export function openStore(path) {
   const all = (sql, ...args) => db.prepare(sql).all(...args);
   const write = (sql, ...args) => db.prepare(sql).run(...args);
   const request = id => get('SELECT * FROM requests WHERE id = ?', id);
+  const pilot = id => get('SELECT * FROM pilot_cases WHERE request_id=?', id);
   const run = id => get('SELECT * FROM runs WHERE id = ?', id);
   const history = (id, state, actor, reason, runId = null) => write(
     'INSERT INTO request_history(request_id,state,actor,reason,at,run_id) VALUES (?,?,?,?,?,?)',
@@ -117,6 +127,10 @@ export function openStore(path) {
     const record = request(id);
     if (!record || record.customer !== key.customer || record.revoked_at ||
         (key.request_scope !== null && key.request_scope !== id)) throw new ApiError(404, 'not_found');
+    const agreement = pilot(id);
+    const at = now();
+    if (agreement && (key.request_scope !== id || !agreement.signed_ref || at < agreement.opens_at ||
+        at >= agreement.expires_at)) throw new ApiError(404, 'not_found');
     return record;
   }
 
@@ -176,6 +190,10 @@ export function openStore(path) {
             get("SELECT 1 FROM request_lifecycle WHERE request_id=? AND state<>'delivered'", requestId)) {
           throw new Error('Staging request is unavailable for this customer');
         }
+        const agreement = pilot(requestId);
+        if (agreement && (!agreement.signed_ref || canonical > agreement.expires_at)) {
+          throw new Error('A signed pilot order and expiry within its staging window are required');
+        }
         return { ...issueKey(customer, requestId, canonical), requestId, expiresAt: canonical };
       });
     },
@@ -186,7 +204,7 @@ export function openStore(path) {
     revokeKey(keyId) {
       return write('UPDATE api_keys SET revoked_at=? WHERE key_id=? AND revoked_at IS NULL', now(), keyId).changes > 0;
     },
-    createRequest({ id, customer, intake, policy, operator }) {
+    createRequest({ id, customer, intake, policy, operator, pilotMode }) {
       const required = ['contactRole', 'contactChannel', 'purpose', 'scope', 'deliverable', 'recipient', 'assignee', 'approvalRef'];
       if (required.some(field => typeof intake?.[field] !== 'string' || !intake[field].trim())) {
         throw new Error('Intake is incomplete');
@@ -195,6 +213,7 @@ export function openStore(path) {
         if (get('SELECT 1 FROM deleted_requests WHERE request_id=?', id)) throw new Error('Request ID has been deleted');
         write('INSERT INTO requests(id,customer,state,intake,policy) VALUES (?,?,?,?,?)',
           id, customer, 'new', JSON.stringify(intake), JSON.stringify(preparePolicy(policy)));
+        if (pilotMode !== undefined) write('INSERT INTO pilot_cases(request_id,mode) VALUES (?,?)', id, pilotMode);
         history(id, 'new', operator, 'intake_created');
       });
     },
@@ -204,6 +223,10 @@ export function openStore(path) {
         if (!record || record.revision !== revision) throw new Error('Reload the current request revision');
         if (record.revoked_at || !['new', 'review'].includes(record.state) ||
             get('SELECT 1 FROM request_lifecycle WHERE request_id=?', id)) throw new Error('Request cannot be made ready');
+        const agreement = pilot(id);
+        if (agreement && (!agreement.signed_ref || now() >= agreement.expires_at)) {
+          throw new Error('A signed pilot order with a valid staging window is required');
+        }
         if (retryOfRunId && (record.state !== 'review' || !validRetry(retryOfRunId, id))) {
           throw new Error('Retry requires a failed run from the same request');
         }

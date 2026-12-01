@@ -26,15 +26,66 @@
         <label for="search" class="sr-only">Tìm mã hồ sơ</label>
         <input id="search" type="search" placeholder="Tìm mã hồ sơ">
         <ul id="requests"></ul>
+        <details id="pilot-intake" hidden>
+          <summary>Tiếp nhận hồ sơ DF</summary>
+          <form id="pilot-intake-form">
+            <label>Hồ sơ staging (JSON)<input type="file" id="pilot-profile" accept=".json,application/json" required></label>
+            <label>Dữ liệu<select id="pilot-mode"><option value="sample">Mẫu</option><option value="service">Đơn dịch vụ</option></select></label>
+            <label>Người tiếp nhận<input id="pilot-intake-actor" required maxlength="80"></label>
+            <button class="primary">Tạo hồ sơ DF</button>
+          </form>
+        </details>
       </aside>
       <section id="case" aria-labelledby="case-title">
         <div class="case-head">
           <div><p id="case-state" class="state"></p><h2 id="case-title">Chọn hồ sơ</h2><p id="scope"></p></div>
         </div>
         <div id="details" hidden>
+          <section id="pilot-panel" class="panel" hidden>
+            <div class="card-head"><h3>Đơn DF pilot</h3><span id="pilot-state"></span></div>
+            <p id="pilot-summary"></p>
+            <form id="pilot-sign" hidden>
+              <div class="fields">
+                <label>Mã đơn<input id="pilot-order-id" required maxlength="100"></label>
+                <label>Tham chiếu đơn ký<input id="pilot-signed-ref" required maxlength="240"></label>
+                <label>Phiếu kết nối<input id="pilot-connection" required maxlength="240"></label>
+                <label>Mở staging (UTC)<input id="pilot-opens" placeholder="2026-12-01T02:00:00.000Z" required></label>
+                <label>Đóng staging (UTC)<input id="pilot-expires" placeholder="2026-12-01T09:00:00.000Z" required></label>
+                <label>Người xác nhận<input id="pilot-sign-actor" required maxlength="80"></label>
+              </div>
+              <button class="primary">Ghi đơn đã ký</button>
+            </form>
+            <form id="pilot-ready" hidden>
+              <div class="fields">
+                <label>Người xác nhận<input id="pilot-ready-actor" required maxlength="80"></label>
+                <label>Lý do<input id="pilot-ready-reason" required maxlength="240"></label>
+                <label>Mã lần lỗi nếu thử lại<input id="pilot-retry" maxlength="128"></label>
+              </div>
+              <button class="primary">Chuyển Sẵn sàng</button>
+            </form>
+          </section>
           <section class="panel">
             <div class="card-head"><h3>Lần chạy</h3><span id="exceptions"></span></div>
             <div class="table"><table><thead><tr><th>Mã lần chạy</th><th>Kết luận</th><th>Lý do</th><th>Chốt (UTC)</th></tr></thead><tbody id="runs"></tbody></table></div>
+          </section>
+          <section id="matrix-panel" class="panel" hidden>
+            <div class="card-head"><h3>Ma trận AC-23</h3><span id="matrix-progress"></span></div>
+            <div class="table"><table><thead><tr><th>Ca</th><th>Kết quả ứng dụng</th><th>Lần chạy</th><th>Người xác nhận</th></tr></thead><tbody id="matrix-rows"></tbody></table></div>
+            <form id="matrix-form" hidden>
+              <div class="fields">
+                <label>Ca<select id="matrix-code"><option value="normal">Giá hợp lệ</option><option value="stale">Quá hạn</option><option value="rpc">Lỗi RPC</option><option value="configuration">Sai cấu hình</option></select></label>
+                <label>Kết quả ứng dụng<select id="matrix-status"><option value="passed">Đạt</option><option value="needs_action">Cần xử lý</option><option value="not_checked">Chưa kiểm</option></select></label>
+                <label>Người ghi<input id="matrix-actor" required maxlength="80"></label>
+                <label>Người xác nhận<input id="matrix-confirmed" required maxlength="240"></label>
+                <label>Hành vi kỳ vọng<input id="matrix-expected" required maxlength="500"></label>
+                <label class="matrix-checked">Lần chạy<select id="matrix-run"></select></label>
+                <label class="matrix-checked">Hành vi thực tế<input id="matrix-actual" maxlength="500"></label>
+                <label class="matrix-checked">Log hoặc ảnh đã lọc<input id="matrix-artifact" maxlength="240"></label>
+                <label class="matrix-checked">Nguồn<select id="matrix-origin"><option value="controlled">Có kiểm soát</option><option value="observed">Quan sát tự nhiên</option></select></label>
+                <label id="matrix-note-wrap" hidden>Lý do hoặc việc cần xử lý<input id="matrix-note" maxlength="500"></label>
+              </div>
+              <button class="primary">Lưu dòng AC-23</button>
+            </form>
           </section>
           <section class="panel">
             <div class="card-head"><h3>Báo cáo</h3></div>

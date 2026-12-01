@@ -1,0 +1,39 @@
+{
+  "id": "HS-DF-E2E-SAMPLE",
+  "customer": "CUSTOMER-E2E-SAMPLE",
+  "intake": {
+    "contactRole": "Kỹ sư staging mẫu",
+    "contactChannel": "pilot@example.invalid",
+    "purpose": "Kiểm cách dùng ETH/USD trước khi phát hành",
+    "scope": "Một luồng staging local với dữ liệu mẫu",
+    "deliverable": "Endpoint, báo cáo JSON/PDF và phụ lục AC-23",
+    "recipient": "Đầu mối nhận mẫu",
+    "assignee": "Vận hành mẫu",
+    "approvalRef": "SAMPLE-SCOPE-001",
+    "stagingFlow": "Ghi nhận một lần định giá mẫu",
+    "appVersion": "e2e-local-sample-v1",
+    "environmentRef": "LOCAL-LOOPBACK",
+    "clientEngineer": "Kỹ sư mẫu",
+    "caseMatrixRef": "MATRIX-SAMPLE-V1",
+    "retentionRef": "CORE05-SAMPLE"
+  },
+  "policy": {
+    "feedId": "ETH-USD-ETHEREUM",
+    "feedVersion": "0.2",
+    "chainId": 1,
+    "proxy": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+    "decimals": 8,
+    "unit": "USD/ETH",
+    "policyId": "ETH-USD-DF-E2E-SAMPLE",
+    "policyVersion": "1",
+    "rpcHost": "ethereum-rpc.publicnode.com",
+    "metadataSource": "https://reference-data-directory.vercel.app/feeds-mainnet.json",
+    "metadataCheckedAt": "2026-12-01T01:32:13Z",
+    "heartbeatSec": 3600,
+    "deviationPercent": 0.5,
+    "graceSec": 3600,
+    "businessMaxSec": 7200,
+    "approvedBy": "Vận hành mẫu",
+    "approvalRef": "SAMPLE-POLICY-001"
+  }
+}

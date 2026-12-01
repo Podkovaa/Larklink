@@ -27,6 +27,11 @@ input,select{width:100%;min-width:0;padding:.52rem .58rem;background:#fff;color:
 #requests button{text-align:left;width:100%;padding:.55rem;background:transparent}
 #requests button[aria-current=true]{border-color:#7db2a1;background:var(--soft)}
 #requests small{display:block;color:var(--muted);font-weight:400}
+#pilot-intake{margin-top:.9rem}
+#pilot-intake summary{cursor:pointer;font-weight:600;color:var(--action)}
+#pilot-intake form{display:grid;gap:.55rem}
+#pilot-intake label{font-size:.85rem;color:var(--muted)}
+#pilot-summary{color:var(--muted);overflow-wrap:anywhere}
 .case-head{padding:.75rem .2rem 1rem}
 .case-head h2{font-size:1.5rem;overflow-wrap:anywhere}
 .state{font-size:.82rem;font-weight:700}
