@@ -1,0 +1,151 @@
+{
+  "build": {
+    "buildId": "LARKLINK-M3-PREP-024cb0e80516",
+    "repository": "Larklink",
+    "commit": "024cb0e805165958ebe40079eb846b0feb3e326d",
+    "sourcePath": "products/larklink/m1/main.mjs",
+    "archiveCommand": "git archive --format=zip --output=larklink-m3-prep.zip 024cb0e805165958ebe40079eb846b0feb3e326d -- products/larklink/m0 products/larklink/m1 products/larklink/m2 products/larklink/m3",
+    "packageSha256": "c8f9cadb85f1cfb65a0dd9e5a9f4c2b5a7847abca71bc9fa1b4606cdc0a98dde",
+    "node": "v24.15.0",
+    "platform": "win32",
+    "environment": "Windows local (isolated rehearsal, SQLite, controlled RPC)",
+    "command": "node products/larklink/m1/main.mjs ../runs.sqlite serve ../build-manifest.json 4311",
+    "clientPath": "products/larklink/m3/client.mjs"
+  },
+  "environment": "isolated local rehearsal using controlled RPC input",
+  "sampleApp": "M3 Node reference client",
+  "observations": [
+    {
+      "case": "normal",
+      "expected": "meets_policy",
+      "fixtureCause": "Local fixture with fresh ETH/USD observation",
+      "runId": "LC-f7c08af6-6b0c-4199-9db5-9e21f3b06973",
+      "evidenceId": "EV-f7c08af6-6b0c-4199-9db5-9e21f3b06973",
+      "evidenceSha256": "ac8dd8b3e1c0042827fb701dfc8d464900ac55ccef02115856bcc267404e21fc",
+      "observedAt": "2026-11-27T03:30:00.000Z",
+      "result": {
+        "requestId": "HS-M3-REHEARSAL",
+        "policyId": "ETH-USD-STAGING-EXAMPLE",
+        "policyVersion": "1",
+        "runId": "LC-f7c08af6-6b0c-4199-9db5-9e21f3b06973",
+        "retryOfRunId": null,
+        "runStatus": "completed",
+        "observationResult": "meets_policy",
+        "reasonCode": null,
+        "observation": {
+          "chainId": 1,
+          "proxy": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+          "unit": "USD/ETH",
+          "answer": "234567890123",
+          "decimals": 8,
+          "price": "2345.67890123",
+          "updatedAt": "2026-11-27T02:30:00.000Z",
+          "observedAt": "2026-11-27T03:30:00.000Z",
+          "ageSec": 3600,
+          "maxAgeSec": 7200
+        },
+        "evidenceId": "EV-f7c08af6-6b0c-4199-9db5-9e21f3b06973"
+      },
+      "localSampleBackendAction": {
+        "action": "proceed",
+        "price": "2345.67890123",
+        "observedAt": "2026-11-27T03:30:00.000Z"
+      },
+      "customerApplicationStatus": "Chưa kiểm"
+    },
+    {
+      "case": "stale",
+      "expected": "stale",
+      "fixtureCause": "Local fixture at 7201 seconds against 7200",
+      "runId": "LC-57fb721d-d307-453e-83bb-39aa43887f54",
+      "evidenceId": "EV-57fb721d-d307-453e-83bb-39aa43887f54",
+      "evidenceSha256": "d947031c3f806f60bd72e2d254b7ce5fc5cd99d109604592d5118634a946ca82",
+      "observedAt": "2026-11-27T03:30:00.000Z",
+      "result": {
+        "requestId": "HS-M3-REHEARSAL",
+        "policyId": "ETH-USD-STAGING-EXAMPLE",
+        "policyVersion": "1",
+        "runId": "LC-57fb721d-d307-453e-83bb-39aa43887f54",
+        "retryOfRunId": null,
+        "runStatus": "completed",
+        "observationResult": "stale",
+        "reasonCode": "max_age_exceeded",
+        "observation": {
+          "chainId": 1,
+          "proxy": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+          "unit": "USD/ETH",
+          "answer": "234567890123",
+          "decimals": 8,
+          "price": "2345.67890123",
+          "updatedAt": "2026-11-27T01:29:59.000Z",
+          "observedAt": "2026-11-27T03:30:00.000Z",
+          "ageSec": 7201,
+          "maxAgeSec": 7200
+        },
+        "evidenceId": "EV-57fb721d-d307-453e-83bb-39aa43887f54"
+      },
+      "localSampleBackendAction": {
+        "action": "needs_review",
+        "code": "max_age_exceeded"
+      },
+      "customerApplicationStatus": "Chưa kiểm"
+    },
+    {
+      "case": "rpc",
+      "expected": "unreadable",
+      "fixtureCause": "Controlled RPC adapter timeout",
+      "runId": "LC-7601c7bb-b6ba-4658-923c-f145d40bbda4",
+      "evidenceId": "EV-7601c7bb-b6ba-4658-923c-f145d40bbda4",
+      "evidenceSha256": "75a52ea2ef4593d649c3e4488f58db2cd46e020448f6566dad66bebcf4cf85e0",
+      "observedAt": "2026-11-27T03:30:00.000Z",
+      "result": {
+        "requestId": "HS-M3-REHEARSAL",
+        "policyId": "ETH-USD-STAGING-EXAMPLE",
+        "policyVersion": "1",
+        "runId": "LC-7601c7bb-b6ba-4658-923c-f145d40bbda4",
+        "retryOfRunId": null,
+        "runStatus": "system_error",
+        "observationResult": "unreadable",
+        "reasonCode": "rpc_timeout",
+        "observation": null,
+        "evidenceId": "EV-7601c7bb-b6ba-4658-923c-f145d40bbda4"
+      },
+      "localSampleBackendAction": {
+        "action": "needs_review",
+        "code": "rpc_timeout"
+      },
+      "customerApplicationStatus": "Chưa kiểm"
+    },
+    {
+      "case": "configuration",
+      "expected": "config_mismatch",
+      "fixtureCause": "Controlled decimals 6 against configured 8",
+      "runId": "LC-5c6f2805-04d5-4c71-91ca-b626e75fd64a",
+      "evidenceId": "EV-5c6f2805-04d5-4c71-91ca-b626e75fd64a",
+      "evidenceSha256": "5fac202d4d5ace0dc7ed27c779365195f5be276d4ed9d7547b45853f7eb8536a",
+      "observedAt": "2026-11-27T03:30:00.000Z",
+      "result": {
+        "requestId": "HS-M3-REHEARSAL",
+        "policyId": "ETH-USD-STAGING-EXAMPLE",
+        "policyVersion": "1",
+        "runId": "LC-5c6f2805-04d5-4c71-91ca-b626e75fd64a",
+        "retryOfRunId": null,
+        "runStatus": "completed",
+        "observationResult": "config_mismatch",
+        "reasonCode": "decimals_mismatch",
+        "observation": null,
+        "evidenceId": "EV-5c6f2805-04d5-4c71-91ca-b626e75fd64a"
+      },
+      "localSampleBackendAction": {
+        "action": "needs_review",
+        "code": "decimals_mismatch"
+      },
+      "customerApplicationStatus": "Chưa kiểm"
+    }
+  ],
+  "replay": {
+    "runId": "LC-f7c08af6-6b0c-4199-9db5-9e21f3b06973",
+    "location": "/v1/feed-checks/LC-f7c08af6-6b0c-4199-9db5-9e21f3b06973",
+    "sameRun": true
+  }
+}

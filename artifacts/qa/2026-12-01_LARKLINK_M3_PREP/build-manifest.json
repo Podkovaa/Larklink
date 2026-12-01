@@ -1,0 +1,13 @@
+{
+  "buildId": "LARKLINK-M3-PREP-024cb0e80516",
+  "repository": "Larklink",
+  "commit": "024cb0e805165958ebe40079eb846b0feb3e326d",
+  "sourcePath": "products/larklink/m1/main.mjs",
+  "archiveCommand": "git archive --format=zip --output=larklink-m3-prep.zip 024cb0e805165958ebe40079eb846b0feb3e326d -- products/larklink/m0 products/larklink/m1 products/larklink/m2 products/larklink/m3",
+  "packageSha256": "c8f9cadb85f1cfb65a0dd9e5a9f4c2b5a7847abca71bc9fa1b4606cdc0a98dde",
+  "node": "v24.15.0",
+  "platform": "win32",
+  "environment": "Windows local (isolated rehearsal, SQLite, controlled RPC)",
+  "command": "node products/larklink/m1/main.mjs ../runs.sqlite serve ../build-manifest.json 4311",
+  "clientPath": "products/larklink/m3/client.mjs"
+}
