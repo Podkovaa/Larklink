@@ -1,0 +1,11 @@
+{
+  "buildId": "LARKLINK-M4-REGRESSION",
+  "repository": "Larklink",
+  "commit": "34274c74c51f7651f66956c430e635277c1afd5a",
+  "sourcePath": "products/larklink/m1/main.mjs",
+  "packageSha256": "26cd9342388fbab8b50359498667f59b65d2f496df55238b9d626595142bbf79",
+  "node": "v24.15.0",
+  "platform": "win32",
+  "command": "node --test",
+  "environment": "Windows local, RPC fixtures and Chrome"
+}

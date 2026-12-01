@@ -1,0 +1,159 @@
+{
+  "build": {
+    "buildId": "LARKLINK-M4-REGRESSION",
+    "repository": "Larklink",
+    "commit": "34274c74c51f7651f66956c430e635277c1afd5a",
+    "sourcePath": "products/larklink/m1/main.mjs",
+    "packageSha256": "26cd9342388fbab8b50359498667f59b65d2f496df55238b9d626595142bbf79",
+    "node": "v24.15.0",
+    "platform": "win32",
+    "command": "node --test",
+    "environment": "Windows local, RPC fixtures and Chrome"
+  },
+  "mode": "sample",
+  "orderId": "DF-E2E-SAMPLE",
+  "requestId": "HS-DF-E2E-SAMPLE",
+  "observations": [
+    {
+      "code": "normal",
+      "usage": "proceed",
+      "runId": "LC-b7ea6c8a-7cc3-4b8e-89d8-6849da436693",
+      "evidenceId": "EV-b7ea6c8a-7cc3-4b8e-89d8-6849da436693"
+    },
+    {
+      "code": "stale",
+      "usage": "needs_review",
+      "runId": "LC-9b3e402d-ad0c-4fdc-952a-6f377b13bbb2",
+      "evidenceId": "EV-9b3e402d-ad0c-4fdc-952a-6f377b13bbb2"
+    },
+    {
+      "code": "rpc",
+      "usage": "needs_review",
+      "runId": "LC-b2b6c620-66ff-4a96-960b-8c60976ef678",
+      "evidenceId": "EV-b2b6c620-66ff-4a96-960b-8c60976ef678"
+    },
+    {
+      "code": "configuration",
+      "usage": "needs_review",
+      "runId": "LC-9f9c6159-2f7e-4545-96fd-2262082a55e7",
+      "evidenceId": "EV-9f9c6159-2f7e-4545-96fd-2262082a55e7"
+    }
+  ],
+  "appendix": {
+    "requestId": "HS-DF-E2E-SAMPLE",
+    "reportVersion": 2,
+    "reportStatus": "delivered",
+    "orderId": "DF-E2E-SAMPLE",
+    "mode": "sample",
+    "appVersion": "e2e-local-sample-v1",
+    "matrixRef": "MATRIX-SAMPLE-V1",
+    "rows": [
+      {
+        "code": "configuration",
+        "status": "passed",
+        "appVersion": "e2e-local-sample-v1",
+        "expected": "needs_review",
+        "confirmedBy": "Kỹ sư mẫu",
+        "recordedBy": "Vận hành mẫu",
+        "recordedAt": "2026-12-01T02:48:49.761Z",
+        "actual": "needs_review",
+        "artifactRef": "SAMPLE-HTTP-configuration",
+        "origin": "controlled",
+        "runId": "LC-9f9c6159-2f7e-4545-96fd-2262082a55e7",
+        "evidenceId": "EV-9f9c6159-2f7e-4545-96fd-2262082a55e7",
+        "evidenceSha256": "2d106af68c027f869ab22b483c2f972c6041b27b5f052773483da6ba1a696595",
+        "observedAt": "2026-12-01T02:48:39.000Z"
+      },
+      {
+        "code": "normal",
+        "status": "passed",
+        "appVersion": "e2e-local-sample-v1",
+        "expected": "proceed",
+        "confirmedBy": "Kỹ sư mẫu",
+        "recordedBy": "Vận hành mẫu",
+        "recordedAt": "2026-12-01T02:48:43.655Z",
+        "actual": "proceed",
+        "artifactRef": "SAMPLE-HTTP-normal",
+        "origin": "controlled",
+        "runId": "LC-b7ea6c8a-7cc3-4b8e-89d8-6849da436693",
+        "evidenceId": "EV-b7ea6c8a-7cc3-4b8e-89d8-6849da436693",
+        "evidenceSha256": "42d169142eb15ac8bc4c4cfc01c7fe7e18d3ffcf25ab9a2cc543b23ffdbc4db9",
+        "observedAt": "2026-12-01T02:48:39.000Z"
+      },
+      {
+        "code": "rpc",
+        "status": "passed",
+        "appVersion": "e2e-local-sample-v1",
+        "expected": "needs_review",
+        "confirmedBy": "Kỹ sư mẫu",
+        "recordedBy": "Vận hành mẫu",
+        "recordedAt": "2026-12-01T02:48:47.717Z",
+        "actual": "needs_review",
+        "artifactRef": "SAMPLE-HTTP-rpc",
+        "origin": "controlled",
+        "runId": "LC-b2b6c620-66ff-4a96-960b-8c60976ef678",
+        "evidenceId": "EV-b2b6c620-66ff-4a96-960b-8c60976ef678",
+        "evidenceSha256": "b49fca44d3b25c5b4c578d35c41ba3ef9dcfd42ba2f4f1eb0913d9fe19aa7450",
+        "observedAt": "2026-12-01T02:48:39.000Z"
+      },
+      {
+        "code": "stale",
+        "status": "passed",
+        "appVersion": "e2e-local-sample-v1",
+        "expected": "needs_review",
+        "confirmedBy": "Kỹ sư mẫu",
+        "recordedBy": "Vận hành mẫu",
+        "recordedAt": "2026-12-01T02:48:45.687Z",
+        "actual": "needs_review",
+        "artifactRef": "SAMPLE-HTTP-stale",
+        "origin": "controlled",
+        "runId": "LC-9b3e402d-ad0c-4fdc-952a-6f377b13bbb2",
+        "evidenceId": "EV-9b3e402d-ad0c-4fdc-952a-6f377b13bbb2",
+        "evidenceSha256": "4f0dc241dfefb18b3d9f41bc68e058cfd86052f8925ca6ff0084928dbecdc1d3",
+        "observedAt": "2026-12-01T02:48:39.000Z"
+      }
+    ],
+    "review": {
+      "actor": "Vận hành mẫu",
+      "at": "2026-12-01T02:48:50.598Z",
+      "reason": "Đã đối chiếu các dòng"
+    },
+    "delivery": {
+      "actor": "Vận hành mẫu",
+      "recipient": "Đầu mối nhận mẫu",
+      "reference": "SAMPLE-DELIVERY",
+      "at": "2026-12-01T02:48:51.479Z"
+    }
+  },
+  "pdfSha256": "9100383a9ba54773cd26392ce79f647c9499300a22e392e4544b7f89cabe7741",
+  "ac22": {
+    "runStatus": "completed",
+    "observationResult": "meets_policy",
+    "reasonCode": null,
+    "observation": {
+      "chainId": 1,
+      "proxy": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+      "unit": "USD/ETH",
+      "answer": "234567890123",
+      "decimals": 8,
+      "price": "2345.67890123",
+      "roundId": "42",
+      "updatedAt": "2026-12-01T01:48:39.000Z",
+      "observedAt": "2026-12-01T02:48:39.000Z",
+      "ageSec": 3600,
+      "maxAgeSec": 7200
+    },
+    "reviewStatus": "pending_review"
+  },
+  "reconciliation": {
+    "status": "matched",
+    "receipts": 2,
+    "receivedVnd": 3000000
+  },
+  "closed": "closed",
+  "restore": {
+    "technicalDeletionReapplied": true,
+    "financialRecordRetained": true
+  },
+  "browserChecked": true
+}

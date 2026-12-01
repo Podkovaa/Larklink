@@ -1,0 +1,283 @@
+{
+  "buildId": "LARKLINK-M4-34274c74c51f",
+  "commit": "34274c74c51f7651f66956c430e635277c1afd5a",
+  "checkedAt": "2026-12-01T02:48:45.3154896Z",
+  "checks": [
+    {
+      "mode": "health",
+      "exitCode": 0,
+      "output": {
+        "schemaVersion": 1,
+        "mode": "health",
+        "summary": {
+          "total": 4,
+          "usable": 4,
+          "invalid": 0
+        },
+        "results": [
+          {
+            "index": 1,
+            "feedId": "ETH-USD-ETHEREUM",
+            "chainId": 1,
+            "proxy": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+            "expectedDecimals": 8,
+            "unit": "USD/ETH",
+            "maxAgeSec": 7200,
+            "observedChainId": 1,
+            "observedDecimals": 8,
+            "block": {
+              "number": "0x194da1a",
+              "hash": "0x71e42797f7491d143b6f128667b8a984e2309aefd4529c0b04427d25b2a67533",
+              "pinning": "hash"
+            },
+            "observedAt": "2026-12-01T02:48:38Z",
+            "observation": {
+              "chainId": 1,
+              "proxy": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+              "unit": "USD/ETH",
+              "answer": "168772110000",
+              "decimals": 8,
+              "price": "1687.7211",
+              "roundId": "129127208515966897913",
+              "updatedAt": "2026-12-01T02:20:47Z",
+              "observedAt": "2026-12-01T02:48:38Z",
+              "ageSec": 1671,
+              "maxAgeSec": 7200
+            },
+            "feedStatus": "meets_policy",
+            "sequencer": {
+              "status": "not_applicable"
+            },
+            "status": "meets_policy",
+            "reasonCode": null,
+            "usable": true
+          },
+          {
+            "index": 2,
+            "feedId": "BTC-USD-ETHEREUM",
+            "chainId": 1,
+            "proxy": "0xF4030086522a5bEEa4988F8cA5B36dbC97BeE88c",
+            "expectedDecimals": 8,
+            "unit": "USD/BTC",
+            "maxAgeSec": 7200,
+            "observedChainId": 1,
+            "observedDecimals": 8,
+            "block": {
+              "number": "0x194da1a",
+              "hash": "0x71e42797f7491d143b6f128667b8a984e2309aefd4529c0b04427d25b2a67533",
+              "pinning": "hash"
+            },
+            "observedAt": "2026-12-01T02:48:39Z",
+            "observation": {
+              "chainId": 1,
+              "proxy": "0xF4030086522a5bEEa4988F8cA5B36dbC97BeE88c",
+              "unit": "USD/BTC",
+              "answer": "6024369000000",
+              "decimals": 8,
+              "price": "60243.69",
+              "roundId": "129127208515966888071",
+              "updatedAt": "2026-12-01T02:21:35Z",
+              "observedAt": "2026-12-01T02:48:39Z",
+              "ageSec": 1624,
+              "maxAgeSec": 7200
+            },
+            "feedStatus": "meets_policy",
+            "sequencer": {
+              "status": "not_applicable"
+            },
+            "status": "meets_policy",
+            "reasonCode": null,
+            "usable": true
+          },
+          {
+            "index": 3,
+            "feedId": "LINK-USD-ETHEREUM",
+            "chainId": 1,
+            "proxy": "0x2c1d072e956AFFC0D435Cb7AC38EF18d24d9127c",
+            "expectedDecimals": 8,
+            "unit": "USD/LINK",
+            "maxAgeSec": 7200,
+            "observedChainId": 1,
+            "observedDecimals": 8,
+            "block": {
+              "number": "0x194da1a",
+              "hash": "0x71e42797f7491d143b6f128667b8a984e2309aefd4529c0b04427d25b2a67533",
+              "pinning": "hash"
+            },
+            "observedAt": "2026-12-01T02:48:40Z",
+            "observation": {
+              "chainId": 1,
+              "proxy": "0x2c1d072e956AFFC0D435Cb7AC38EF18d24d9127c",
+              "unit": "USD/LINK",
+              "answer": "932788659",
+              "decimals": 8,
+              "price": "9.32788659",
+              "roundId": "129127208515966897791",
+              "updatedAt": "2026-12-01T02:21:35Z",
+              "observedAt": "2026-12-01T02:48:40Z",
+              "ageSec": 1625,
+              "maxAgeSec": 7200
+            },
+            "feedStatus": "meets_policy",
+            "sequencer": {
+              "status": "not_applicable"
+            },
+            "status": "meets_policy",
+            "reasonCode": null,
+            "usable": true
+          },
+          {
+            "index": 4,
+            "feedId": "ETH-USD-ARBITRUM",
+            "chainId": 42161,
+            "proxy": "0x639Fe6ab55C921f74e7fac1ee960C0B6293ba612",
+            "expectedDecimals": 8,
+            "unit": "USD/ETH",
+            "maxAgeSec": 3600,
+            "observedChainId": 42161,
+            "observedDecimals": 8,
+            "block": {
+              "number": "0x1f884801",
+              "hash": "0x56f88ff61ba75c64e6a15802d2292383e95b640dfbd281db563009c5eea2b2f6",
+              "timestamp": "0x6b0e3588",
+              "pinning": "hash"
+            },
+            "observedAt": "2026-12-01T02:48:41Z",
+            "observation": {
+              "chainId": 42161,
+              "proxy": "0x639Fe6ab55C921f74e7fac1ee960C0B6293ba612",
+              "unit": "USD/ETH",
+              "answer": "168854404509",
+              "decimals": 8,
+              "price": "1688.54404509",
+              "roundId": "36893488147419278951",
+              "updatedAt": "2026-12-01T02:47:35Z",
+              "observedAt": "2026-12-01T02:48:41Z",
+              "ageSec": 66,
+              "maxAgeSec": 3600
+            },
+            "feedStatus": "meets_policy",
+            "sequencer": {
+              "answer": "0",
+              "startedAt": "2026-05-20T20:06:47Z",
+              "blockTime": "2026-12-01T02:48:40Z",
+              "secondsSinceChange": 16785713,
+              "gracePeriodSec": 3600,
+              "maxBlockAgeSec": 120,
+              "status": "passed",
+              "reasonCode": null
+            },
+            "status": "meets_policy",
+            "reasonCode": null,
+            "usable": true
+          }
+        ]
+      }
+    },
+    {
+      "mode": "integration",
+      "exitCode": 0,
+      "output": {
+        "schemaVersion": 1,
+        "mode": "integration",
+        "summary": {
+          "total": 2,
+          "usable": 2,
+          "invalid": 0
+        },
+        "results": [
+          {
+            "index": 1,
+            "feedId": "ETH-USD-ETHEREUM",
+            "chainId": 1,
+            "proxy": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+            "expectedDecimals": 8,
+            "unit": "USD/ETH",
+            "maxAgeSec": 7200,
+            "priceBounds": {
+              "min": "1",
+              "max": "100000"
+            },
+            "observedChainId": 1,
+            "observedDecimals": 8,
+            "block": {
+              "number": "0x194da1a",
+              "hash": "0x71e42797f7491d143b6f128667b8a984e2309aefd4529c0b04427d25b2a67533",
+              "pinning": "hash"
+            },
+            "observedAt": "2026-12-01T02:48:43Z",
+            "observation": {
+              "chainId": 1,
+              "proxy": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+              "unit": "USD/ETH",
+              "answer": "168772110000",
+              "decimals": 8,
+              "price": "1687.7211",
+              "roundId": "129127208515966897913",
+              "updatedAt": "2026-12-01T02:20:47Z",
+              "observedAt": "2026-12-01T02:48:43Z",
+              "ageSec": 1676,
+              "maxAgeSec": 7200
+            },
+            "feedStatus": "meets_policy",
+            "sequencer": {
+              "status": "not_applicable"
+            },
+            "status": "meets_policy",
+            "reasonCode": null,
+            "usable": true
+          },
+          {
+            "index": 2,
+            "feedId": "ETH-USD-ARBITRUM",
+            "chainId": 42161,
+            "proxy": "0x639Fe6ab55C921f74e7fac1ee960C0B6293ba612",
+            "expectedDecimals": 8,
+            "unit": "USD/ETH",
+            "maxAgeSec": 3600,
+            "priceBounds": {
+              "min": "1",
+              "max": "100000"
+            },
+            "observedChainId": 42161,
+            "observedDecimals": 8,
+            "block": {
+              "number": "0x1f88480b",
+              "hash": "0x0f032f9fe3616d0d218d2281deb4f256bce809e983e5ad2975574823909c011d",
+              "timestamp": "0x6b0e358b",
+              "pinning": "hash"
+            },
+            "observedAt": "2026-12-01T02:48:45Z",
+            "observation": {
+              "chainId": 42161,
+              "proxy": "0x639Fe6ab55C921f74e7fac1ee960C0B6293ba612",
+              "unit": "USD/ETH",
+              "answer": "168854404509",
+              "decimals": 8,
+              "price": "1688.54404509",
+              "roundId": "36893488147419278951",
+              "updatedAt": "2026-12-01T02:47:35Z",
+              "observedAt": "2026-12-01T02:48:45Z",
+              "ageSec": 70,
+              "maxAgeSec": 3600
+            },
+            "feedStatus": "meets_policy",
+            "sequencer": {
+              "answer": "0",
+              "startedAt": "2026-05-20T20:06:47Z",
+              "blockTime": "2026-12-01T02:48:43Z",
+              "secondsSinceChange": 16785716,
+              "gracePeriodSec": 3600,
+              "maxBlockAgeSec": 120,
+              "status": "passed",
+              "reasonCode": null
+            },
+            "status": "meets_policy",
+            "reasonCode": null,
+            "usable": true
+          }
+        ]
+      }
+    }
+  ]
+}

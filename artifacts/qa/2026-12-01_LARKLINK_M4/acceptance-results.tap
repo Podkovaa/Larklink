@@ -1,0 +1,166 @@
+TAP version 13
+# Subtest: T1 / AC-06, AC-07, AC-10, AC-21: exact price, boundary, case and policy snapshot
+ok 1 - T1 / AC-06, AC-07, AC-10, AC-21: exact price, boundary, case and policy snapshot
+  ---
+  duration_ms: 90.6503
+  type: 'test'
+  ...
+# Subtest: T2 / AC-08: 7201 seconds is stale with the observation preserved
+ok 2 - T2 / AC-08: 7201 seconds is stale with the observation preserved
+  ---
+  duration_ms: 0.4498
+  type: 'test'
+  ...
+# Subtest: T3 / AC-09, AC-10: chain, proxy and decimals produce distinct mismatch reasons
+ok 3 - T3 / AC-09, AC-10: chain, proxy and decimals produce distinct mismatch reasons
+  ---
+  duration_ms: 5.0793
+  type: 'test'
+  ...
+# Subtest: T4 / AC-12, AC-24: timeout and RPC errors are unreadable and redacted
+ok 4 - T4 / AC-12, AC-24: timeout and RPC errors are unreadable and redacted
+  ---
+  duration_ms: 6.5879
+  type: 'test'
+  ...
+# Subtest: T5 / AC-11: zero, negative, zero timestamp, future and partial ABI data are invalid
+ok 5 - T5 / AC-11: zero, negative, zero timestamp, future and partial ABI data are invalid
+  ---
+  duration_ms: 8.5884
+  type: 'test'
+  ...
+# Subtest: T6 / AC-24: missing proxy, missing clock and process kill before finalization
+ok 6 - T6 / AC-24: missing proxy, missing clock and process kill before finalization
+  ---
+  duration_ms: 322.8373
+  type: 'test'
+  ...
+# Subtest: PLT-01: number fallback pins both calls and detects a changed block hash
+ok 7 - PLT-01: number fallback pins both calls and detects a changed block hash
+  ---
+  duration_ms: 5.6132
+  type: 'test'
+  ...
+# Subtest: T7: concurrent and sequential idempotency, conflict and scoped key rotation
+ok 8 - T7: concurrent and sequential idempotency, conflict and scoped key rotation
+  ---
+  duration_ms: 456.9502
+  type: 'test'
+  ...
+# Subtest: T8: new run, operator-approved retry, request access and key revocation
+ok 9 - T8: new run, operator-approved retry, request access and key revocation
+  ---
+  duration_ms: 345.8138
+  type: 'test'
+  ...
+# Subtest: PLT-02: transactional rollback on acceptance and retry after evidence-write failure
+ok 10 - PLT-02: transactional rollback on acceptance and retry after evidence-write failure
+  ---
+  duration_ms: 202.734
+  type: 'test'
+  ...
+# Subtest: PLT-02: killed worker, queued job resumes, started job finalizes once on restart
+ok 11 - PLT-02: killed worker, queued job resumes, started job finalizes once on restart
+  ---
+  duration_ms: 723.5529
+  type: 'test'
+  ...
+# Subtest: INT-01: HTTP input validation and stable errors
+ok 12 - INT-01: HTTP input validation and stable errors
+  ---
+  duration_ms: 135.1831
+  type: 'test'
+  ...
+# Subtest: INT-01 / T2, T4, T3: observed stale, RPC timeout and wrong decimals over local HTTP
+ok 13 - INT-01 / T2, T4, T3: observed stale, RPC timeout and wrong decimals over local HTTP
+  ---
+  duration_ms: 652.2998
+  type: 'test'
+  ...
+# Subtest: PLT-03 / CORE-03 / AC-22, AC-14–16: delivered PDF/JSON, four cases and version retention
+ok 14 - PLT-03 / CORE-03 / AC-22, AC-14–16: delivered PDF/JSON, four cases and version retention
+  ---
+  duration_ms: 7857.0546
+  type: 'test'
+  ...
+# Subtest: INT-03: one sample DF obligation through replay, new run and approved retry
+ok 15 - INT-03: one sample DF obligation through replay, new run and approved retry
+  ---
+  duration_ms: 429.007
+  type: 'test'
+  ...
+# Subtest: CORE-05: 90-day purge of runs and exports, restore with deletion log, 30-day backup expiry
+ok 16 - CORE-05: 90-day purge of runs and exports, restore with deletion log, 30-day backup expiry
+  ---
+  duration_ms: 538.4313
+  type: 'test'
+  ...
+# Subtest: M2 browser: operator workspace and PDF download
+ok 17 - M2 browser: operator workspace and PDF download
+  ---
+  duration_ms: 5599.8787
+  type: 'test'
+  ...
+# Subtest: M3 local: four acceptance cases, lost acknowledgement, and a new run on the same connection
+ok 18 - M3 local: four acceptance cases, lost acknowledgement, and a new run on the same connection
+  ---
+  duration_ms: 15178.8045
+  type: 'test'
+  ...
+# Subtest: M3 local: scoped key issuance, rotation, expiry, revoke and restore
+ok 19 - M3 local: scoped key issuance, rotation, expiry, revoke and restore
+  ---
+  duration_ms: 2658.3635
+  type: 'test'
+  ...
+# Subtest: M3 profiles and reference client fail closed on unsafe or incomplete settings
+ok 20 - M3 profiles and reference client fail closed on unsafe or incomplete settings
+  ---
+  duration_ms: 2.6106
+  type: 'test'
+  ...
+# Subtest: PLT-02: existing M2 API keys and request behavior survive an in-place migration
+ok 21 - PLT-02: existing M2 API keys and request behavior survive an in-place migration
+  ---
+  duration_ms: 70.7587
+  type: 'test'
+  ...
+# Subtest: O01 / INT-02: catalog and per-feed health, with stale and RPC failures isolated
+ok 22 - O01 / INT-02: catalog and per-feed health, with stale and RPC failures isolated
+  ---
+  duration_ms: 124.8824
+  type: 'test'
+  ...
+# Subtest: O02: exact decimal bounds, supplied metadata and observed decimals have separate checks
+ok 23 - O02: exact decimal bounds, supplied metadata and observed decimals have separate checks
+  ---
+  duration_ms: 14.3242
+  type: 'test'
+  ...
+# Subtest: O02: sequencer down, grace boundary, uninitialized, stale block, RPC error and pinned fallback
+ok 24 - O02: sequencer down, grace boundary, uninitialized, stale block, RPC error and pinned fallback
+  ---
+  duration_ms: 29.9819
+  type: 'test'
+  ...
+# Subtest: CLI entry point: help, catalog, JSON output and exit codes
+ok 25 - CLI entry point: help, catalog, JSON output and exit codes
+  ---
+  duration_ms: 1572.0649
+  type: 'test'
+  ...
+# Subtest: DF pilot E2E: intake → signed order → scoped API → AC-23 → delivered → receipts → close and restore
+ok 26 - DF pilot E2E: intake → signed order → scoped API → AC-23 → delivered → receipts → close and restore
+  ---
+  duration_ms: 21188.0873
+  type: 'test'
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26305.7915

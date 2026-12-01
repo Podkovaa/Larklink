@@ -1,0 +1,10 @@
+{
+  "buildId": "LARKLINK-M4-34274c74c51f",
+  "repository": "Larklink",
+  "commit": "34274c74c51f7651f66956c430e635277c1afd5a",
+  "sourcePath": "products/larklink/m4/main.mjs",
+  "packageSha256": "e0af283b8edf2e27dc3f7ef1502a1e61be232262b841e9432a6387bfc7bccee5",
+  "node": "v24.15.0",
+  "platform": "win32",
+  "archiveCommand": "git archive --format=zip --output=larklink-m4-local.zip 34274c74c51f7651f66956c430e635277c1afd5a -- products/larklink/m0/policy.mjs products/larklink/m0/rpc.mjs products/larklink/m4"
+}
