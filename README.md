@@ -37,6 +37,12 @@ docker compose up ops          # Operator workspace on :4322
 - [Deployment plan](docs/products/DEPLOYMENT_PLAN.md)
 - [API guide](products/larklink/m3/API_GUIDE.md) and [AC-23 acceptance matrix](products/larklink/m3/AC-23_MATRIX.md)
 
+## Legal & Trademark
+
+**Larklink** is a service mark of Ninh Quang Thành. Use of the Larklink name or branding for a competing service or product requires prior written permission. Derivative works of this repository must retain the original copyright notice in `LICENSE` as required by the MIT License.
+
+Larklink is an independent service. It is not affiliated with, endorsed by, or certified by Chainlink Labs. "Chainlink" and related marks belong to their respective owners; references in this repository are nominative, to identify the technology the service integrates, and follow the published [Chainlink brand assets guidelines](https://chain.link/brand-assets).
+
 ## License
 
 [MIT](LICENSE)
