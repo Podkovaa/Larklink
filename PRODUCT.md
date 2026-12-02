@@ -14,7 +14,7 @@ Static HTML, CSS, and JavaScript without a build step (Founder decision, 27 Nove
 
 **Primary · Larklink operator.** The Founder or operator receives requests, validates feeds, reads run evidence, handles exceptions, exports reports, and reconciles fees. Long work sessions require quick status scanning and actions within the workspace.
 
-**Secondary · Client staging engineer.** Engineers at prospective clients such as prospective clients, prospective clients, and prospective clients receive the feed-policy endpoint and report. They need to explain to stakeholders why the price was accepted or withheld. The workspace and client deliverables use English.
+**Secondary · Client staging engineer.** Engineers at prospective clients receive the feed-policy endpoint and report. They need to explain to stakeholders why the price was accepted or withheld. The workspace and client deliverables use English.
 
 ## Product Purpose
 
@@ -37,7 +37,7 @@ Verify Chainlink feed behavior against a client-approved policy. Deliver a reusa
 
 - INT-01 accepts client requests with request and policy IDs and a client key. PLT-04 checks source, decimals, and freshness. PLT-02 stores runs and idempotency. PLT-03 captures chain, feed, round, block, times, and hash and generates reports and Ops views. INT-03 reconciles fees manually. On-chain writes, automatic billing, and production deployment require separate Founder decisions.
 - Verify stale data, RPC failure, and configuration mismatch through the API using the specified status mapping.
-- Keep client payloads, credentials, and wallet private keys and seed phrases outside Git. Only public collection addresses may be disclosed. [Security boundary](governance/SECURITY_BOUNDARY.md)
+- Keep client payloads, credentials, and wallet private keys and seed phrases outside Git. Only public collection addresses may be disclosed. [Security boundary](docs/governance/SECURITY_BOUNDARY.md)
 - Client commercial data, performance benchmarks, multi-RPC (INT-02 after pilot), and USDT/LINK terms (R-02 pending) remain open.
 
 ## Brand Commitments
@@ -49,7 +49,7 @@ Verify Chainlink feed behavior against a client-approved policy. Deliver a reusa
 ## Evidence on Hand
 
 - [Baseline runtime](products/larklink/baseline/larklink-local.mjs) with SHA-256 `b75269ed03154fed229fbd83203b63bc0b33aa26a8012664f9cfeae76dc0550d`.
-- The CORE-01/CORE-02/DF-01 specification, PLT-01–04 and INT-01–03 decomposition, and [30-day deployment plan](products/DEPLOYMENT_PLAN.md).
+- The CORE-01/CORE-02/DF-01 specification, PLT-01–04 and INT-01–03 decomposition, and [30-day deployment plan](docs/products/DEPLOYMENT_PLAN.md).
 - Demo and evidence feeds are ETH/USD proxy `0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419` and WBTC PoR `0xa81FE04086865e63E12dD3776978E49DEEa2ea4e`.
 - Actual clients, case studies, and revenue await evidence.
 
