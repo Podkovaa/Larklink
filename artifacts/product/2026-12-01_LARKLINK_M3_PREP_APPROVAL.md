@@ -1,7 +1,7 @@
-# Quyết định chuẩn bị bàn giao M3 · Larklink Feed Policy Check
+# Larklink Feed Policy Check M3 Handoff Approval
 
-Ngày 01/12/2026 (Asia/Bangkok). Founder duyệt kết quả M2 tại commit `b4369bb` và giao Agent thực hiện phần chuẩn bị bàn giao M3. Phạm vi gồm hướng dẫn gọi INT-01, cấu hình kết nối staging, cấp và thu hồi khóa, và ma trận bốn ca nghiệm thu. Báo Founder trước mọi khoản phát sinh.
+On 1 December 2026 (Asia/Bangkok), the Founder approved M2 at `b4369bb` and assigned M3 handoff preparation. Prepare the INT-01 API guide, staging connection configuration, key issuance and revocation, and four-scenario matrix. Ask the Founder before incurring costs.
 
-Người vận hành dùng gói chuẩn bị để chốt môi trường và điều kiện kết nối với kỹ sư khách. Lệnh mở nhận đơn, đơn dịch vụ, kết nối staging của khách và chạy AC-23 theo quyết định và lịch riêng trong kế hoạch pilot.
+The operator uses this package to agree on environment and connection with the client's engineer. Order opening, the service order, staging access, and AC-23 execution follow separate pilot decisions and scheduling.
 
-[Hồ sơ QA M2](../qa/2026-12-01_LARKLINK_M2/README.md) · [Kế hoạch M3](../../Functions/Larklink%20Feed%20Policy%20Check/BUILD_PLAN_FEED_POLICY_CHECK.md)
+[M2 evidence](../qa/2026-12-01_LARKLINK_M2/README.md) · [M3 build plan](../../Functions/Larklink%20Feed%20Policy%20Check/BUILD_PLAN_FEED_POLICY_CHECK.md)

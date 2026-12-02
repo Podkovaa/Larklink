@@ -29,13 +29,13 @@ const json = (response, status, data) => send(response, status, 'application/jso
 
 async function body(request) {
   if (request.headers['content-type']?.split(';')[0].trim() !== 'application/json') {
-    throw new OpsError('Yêu cầu dữ liệu JSON', 400);
+    throw new OpsError('A JSON request body is required', 400);
   }
   const parts = [];
   let size = 0;
   for await (const part of request.iterator({ destroyOnReturn: false })) {
     size += part.length;
-    if (size > 16384) throw new OpsError('Dữ liệu quá dài', 400);
+    if (size > 16384) throw new OpsError('The request body is too large', 400);
     parts.push(part);
   }
   try {
@@ -43,7 +43,7 @@ async function body(request) {
     if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error();
     return input;
   } catch {
-    throw new OpsError('Dữ liệu JSON không hợp lệ', 400);
+    throw new OpsError('Invalid JSON request body', 400);
   }
 }
 
@@ -51,9 +51,9 @@ export async function startOperations({ database, operatorToken, viewerToken, fo
   settlement, attestationPublisher, port = 4322, bind = '127.0.0.1', render = renderReport }) {
   const check = value => typeof value === 'string' && /^[A-Za-z0-9_-]{32,128}$/.test(value);
   const identities = [['operator', operatorToken,
-    operatorActor === undefined ? undefined : required(operatorActor, 'danh tính vận hành', 80)], ['viewer', viewerToken]];
+    operatorActor === undefined ? undefined : required(operatorActor, 'operator identity', 80)], ['viewer', viewerToken]];
   if (founderToken !== undefined) {
-    identities.push(['founder', founderToken, required(founderActor, 'danh tính Founder', 80)]);
+    identities.push(['founder', founderToken, required(founderActor, 'Founder identity', 80)]);
   }
   if (identities.some(([, key]) => !check(key)) || new Set(identities.map(([, key]) => key)).size !== identities.length) {
     throw new Error('Provide distinct URL-safe operation keys of at least 32 characters');
@@ -71,7 +71,7 @@ export async function startOperations({ database, operatorToken, viewerToken, fo
   const server = createServer(async (request, response) => {
     try {
       if (request.headers.host !== host || (request.headers.origin && request.headers.origin !== 'http://' + host)) {
-        throw new OpsError('Nguồn truy cập không hợp lệ', 403);
+        throw new OpsError('Invalid request origin', 403);
       }
       const path = request.url;
       if (request.method === 'GET' && Object.hasOwn(assets, path)) {
@@ -82,12 +82,12 @@ export async function startOperations({ database, operatorToken, viewerToken, fo
       const token = /^Bearer ([A-Za-z0-9_-]{32,128})$/i.exec(request.headers.authorization)?.[1];
       const digest = Buffer.from(sha256(token ?? ''), 'hex');
       const identity = access.find(entry => timingSafeEqual(digest, entry.digest));
-      if (!identity) throw new OpsError('Cần khóa vận hành hợp lệ', 401);
+      if (!identity) throw new OpsError('A valid Ops access key is required', 401);
       const { role } = identity;
       const operator = role !== 'viewer';
       const actorFor = (data, mode) => {
-        if (mode === 'service' && !identity.actor) throw new OpsError('Cần danh tính vận hành đã cấu hình', 403);
-        return required(identity.actor ?? data.actor, 'người thao tác', 80);
+        if (mode === 'service' && !identity.actor) throw new OpsError('Configure the operator identity before continuing', 403);
+        return required(identity.actor ?? data.actor, 'actor', 80);
       };
       if (request.method === 'GET' && path === '/ops/session') {
         json(response, 200, { role });
@@ -98,9 +98,9 @@ export async function startOperations({ database, operatorToken, viewerToken, fo
         return;
       }
       if (request.method === 'POST' && path === '/ops/requests') {
-        if (!operator) throw new OpsError('Cần quyền vận hành', 403);
+        if (!operator) throw new OpsError('Operator access is required', 403);
         const data = await body(request);
-        if (!['sample','service'].includes(data.mode)) throw new OpsError('Chọn dữ liệu mẫu hoặc đơn dịch vụ', 400);
+        if (!['sample','service'].includes(data.mode)) throw new OpsError('Select sample data or a service order', 400);
         const actor = actorFor(data, data.mode);
         let parsed;
         try {
@@ -112,7 +112,7 @@ export async function startOperations({ database, operatorToken, viewerToken, fo
           store.createRequest({ ...parsed, pilotMode: data.mode });
         } catch (error) {
           if (error.message.includes('requests.id') || error.message === 'Request ID has been deleted') {
-            throw new OpsError('Mã hồ sơ đã được dùng');
+            throw new OpsError('The request ID is already in use');
           }
           throw error;
         }
@@ -120,19 +120,19 @@ export async function startOperations({ database, operatorToken, viewerToken, fo
         return;
       }
       const match = /^\/ops\/requests\/([^/]+)(?:\/(.+))?$/.exec(path);
-      if (!match) throw new OpsError('Không tìm thấy đường dẫn', 404);
+      if (!match) throw new OpsError('Route not found', 404);
       let id;
       try {
         id = decodeURIComponent(match[1]);
       } catch {
-        throw new OpsError('Mã hồ sơ không hợp lệ', 400);
+        throw new OpsError('Invalid request ID', 400);
       }
       const route = match[2];
       if (request.method === 'GET' && !route) {
         json(response, 200, ops.details(id, operator));
         return;
       }
-      if (!operator) throw new OpsError('Cần quyền vận hành', 403);
+      if (!operator) throw new OpsError('Operator access is required', 403);
       const attestationRoute = /^reports\/([1-9]\d{0,8})\/(attestation|manifest\.json)$/.exec(route ?? '');
       if (attestationRoute) {
         const selected = Number(attestationRoute[1]);
@@ -147,8 +147,8 @@ export async function startOperations({ database, operatorToken, viewerToken, fo
         }
         if (request.method === 'POST' && attestationRoute[2] === 'attestation') {
           const { retry = false } = await body(request);
-          if (typeof retry !== 'boolean') throw new OpsError('Retry phải là giá trị boolean', 400);
-          if (!attestationPublisher) throw new OpsError('Chưa cấu hình kết nối CRE cho backend', 503);
+          if (typeof retry !== 'boolean') throw new OpsError('retry must be a boolean', 400);
+          if (!attestationPublisher) throw new OpsError('The backend CRE connection is not configured', 503);
           const result = await publishAttestation(ops, attestationPublisher, id, selected, retry);
           json(response, result.status === 'confirmed' ? 200 : 202, result);
           return;
@@ -157,7 +157,7 @@ export async function startOperations({ database, operatorToken, viewerToken, fo
       const exported = /^reports\/([1-9]\d{0,8})\.(ac23\.json|json|pdf)$/.exec(route ?? '');
       if (request.method === 'GET' && exported) {
         const record = ops.report(id, Number(exported[1]));
-        if (!record) throw new OpsError('Không tìm thấy phiên bản báo cáo', 404);
+        if (!record) throw new OpsError('Report version not found', 404);
         const format = exported[2];
         const name = 'larklink-' + id.replace(/[^a-z0-9_-]/gi, '-') + '-v' + record.version + '.' + format;
         let content = format === 'pdf' ? record.pdf : record.snapshot;
@@ -166,21 +166,21 @@ export async function startOperations({ database, operatorToken, viewerToken, fo
           content, { 'content-disposition': 'attachment; filename="' + name + '"' });
         return;
       }
-      if (request.method !== 'POST') throw new OpsError('Không tìm thấy đường dẫn', 404);
+      if (request.method !== 'POST') throw new OpsError('Route not found', 404);
       const data = await body(request);
       const current = ops.details(id, true);
       const service = current.pilot?.mode === 'service';
       const actor = actorFor(data, current.pilot?.mode);
       const settledClose = Boolean(current.pilot && route === 'lifecycle/close' && (service || settlement));
       if ((settledClose || (service && route === 'pilot/sign')) && role !== 'founder') {
-        throw new OpsError('Cần quyền Founder', 403);
+        throw new OpsError('Founder access is required', 403);
       }
       if (route === 'pilot/sign') {
         json(response, 200, ops.signPilot(id, data.revision, { ...data, actor }));
       } else if (route === 'pilot/ready') {
-        if (!current.pilot) throw new OpsError('Cần hồ sơ dịch vụ DF');
+        if (!current.pilot) throw new OpsError('A DF service request is required');
         try {
-          store.ready(id, data.revision, actor, required(data.reason, 'lý do'), data.retryOfRunId || null);
+          store.ready(id, data.revision, actor, required(data.reason, 'reason'), data.retryOfRunId || null);
         } catch (error) {
           throw new OpsError(error.message);
         }
@@ -188,9 +188,9 @@ export async function startOperations({ database, operatorToken, viewerToken, fo
       } else if (route === 'pilot/ac23') {
         json(response, 200, ops.recordMatrix(id, data.revision, { ...data, actor }));
       } else if (route?.startsWith('report/') && reportActions.includes(route.slice(7))) {
-        if (!Number.isSafeInteger(data.revision) || data.revision < 0) throw new OpsError('Thiếu phiên bản hồ sơ hiện tại', 400);
+        if (!Number.isSafeInteger(data.revision) || data.revision < 0) throw new OpsError('The current request revision is required', 400);
         const plan = ops.planReport(id, route.slice(7), {
-          actor, reason: required(data.reason, 'lý do'), recipient: data.recipient, reference: data.reference, revision: data.revision,
+          actor, reason: required(data.reason, 'reason'), recipient: data.recipient, reference: data.reference, revision: data.revision,
         });
         const pdf = await render(plan.report);
         json(response, 200, ops.commitReport(plan, pdf));
@@ -198,26 +198,26 @@ export async function startOperations({ database, operatorToken, viewerToken, fo
         if (settledClose) {
           const report = current.reports[0];
           if (report?.state !== 'delivered' || !verifySettlement(settlement, settlementFields(current, report), data.settlement)) {
-            throw new OpsError('Cần xác nhận thực thu VND cho phiên bản đã bàn giao', 409);
+            throw new OpsError('Confirm the VND receipts for the delivered version', 409);
           }
         }
-        json(response, 200, ops.endCase(id, route.slice(10), data.revision, actor, required(data.reason, 'lý do')));
+        json(response, 200, ops.endCase(id, route.slice(10), data.revision, actor, required(data.reason, 'reason')));
       } else if (route === 'order') {
-        const orderId = required(data.orderId, 'mã đơn', 100);
+        const orderId = required(data.orderId, 'order ID', 100);
         ops.createOrder({ id: orderId, requestId: id, expectedVnd: data.expectedVnd, actor });
         json(response, 201, ops.order(orderId));
       } else if (route === 'receipt') {
-        const orderId = required(data.orderId, 'mã đơn', 100);
-        if (ops.order(orderId).request_id !== id) throw new OpsError('Đơn không thuộc hồ sơ', 404);
-        ops.matchReceipt({ orderId, receiptRef: required(data.receiptRef, 'mã chứng từ'), amount: data.amount, actor });
+        const orderId = required(data.orderId, 'order ID', 100);
+        if (ops.order(orderId).request_id !== id) throw new OpsError('The order does not belong to this request', 404);
+        ops.matchReceipt({ orderId, receiptRef: required(data.receiptRef, 'receipt reference'), amount: data.amount, actor });
         json(response, 200, ops.order(orderId));
       } else {
-        throw new OpsError('Không tìm thấy đường dẫn', 404);
+        throw new OpsError('Route not found', 404);
       }
     } catch (error) {
       request.resume();
       if (error instanceof OpsError) json(response, error.status, { error: error.message });
-      else json(response, 503, { error: 'Lỗi xử lý cục bộ hoặc kết xuất PDF' });
+      else json(response, 503, { error: 'Local processing or PDF rendering failed' });
     }
   });
   try {

@@ -1,23 +1,23 @@
-# Checklist tích hợp bằng chứng DF
+# DF Attestation Integration Checklist
 
-## Hardhat local
+## Local Hardhat
 
-- [x] Build sạch và chạy toàn bộ suite.
-- [x] Xác minh ERC-165 và metadata CRE, kiểm phân quyền Forwarder, workflow ID và chủ sở hữu.
-- [x] Ghi SHA-256 của manifest mẫu, tra lại hash, giữ nguyên version cũ và không phát thêm event khi retry.
-- [x] Deploy một recorder trên chain 31337, xác nhận địa chỉ và tx hash bằng receipt. Kiểm chain ID sai bị từ chối trước khi gửi giao dịch, cấu hình Sepolia giữ nguyên.
+- [x] Build from a clean checkout and run the full suite.
+- [x] Verify ERC-165 and CRE metadata, including Forwarder, workflow ID, and owner authorization.
+- [x] Store and retrieve a sample manifest SHA-256. Preserve older versions and avoid duplicate events on retry.
+- [x] Deploy one recorder on chain 31337 and confirm the address and transaction hash against the receipt. Verify a chain mismatch is rejected before sending and Sepolia configuration is preserved.
 
-## Nối vào luồng DF
+## Connect to the DF workflow
 
-- [x] Tạo manifest từ đúng phiên bản PDF, JSON và phụ lục AC-23 đã bàn giao. Backend lưu ID ngẫu nhiên ổn định cho phiên bản và SHA-256 của manifest.
-- [x] Chuẩn bị workflow gửi ID phiên bản và SHA-256 đến receiver. Kiểm payload và quyền Forwarder bằng dữ liệu mẫu trên Hardhat.
-- [x] Lưu mạng, địa chỉ contract, tx hash và trạng thái xác nhận trong hồ sơ backend. Diễn tập phục hồi phản hồi mất, retry và phiên bản sửa trước khi chốt hồ sơ VND.
-- [ ] Đăng ký Forwarder thật cùng workflow ID và chủ sở hữu ở mạng đã duyệt. Xác nhận luồng qua CRE thực tế.
+- [x] Build a manifest from the delivered PDF, JSON, and AC-23 appendix version. Store a stable random ID for the report version and manifest SHA-256.
+- [x] Prepare the workflow to send version ID and SHA-256 to the receiver. Check the payload and Forwarder permissions on Hardhat with samples.
+- [x] Store network, contract address, transaction hash, and confirmation status in the backend. Rehearse lost responses, retry, and report revisions before VND closeout.
+- [ ] Register the real Forwarder, workflow ID, and owner on the approved network. Verify the live CRE path.
 
-## Sepolia và production
+## Sepolia and production
 
-- [ ] Founder duyệt mạng, quyền deploy, hạn mức phí và địa chỉ được phép ghi trước khi gửi giao dịch.
-- [ ] Khi được duyệt, triển khai riêng recorder trên Sepolia. Chạy một hồ sơ DF mẫu đủ bốn ca AC-23 rồi đối chiếu hash của bản đã bàn giao. Lưu receipt và số đo gas thực tế.
-- [ ] Nghiệm thu trên staging theo phạm vi khách đã chốt. Xác định người xử lý lỗi, quyền tạm dừng ghi và phương án quay về luồng hiện tại trước khi duyệt production.
+- [ ] Confirm Founder approval of network, deployment access, spending cap, and approved recipient addresses before submitting a transaction.
+- [ ] Once approved, deploy the recorder separately on Sepolia. Run a sample with four AC-23 scenarios and verify the delivered version hashes. Save the receipt and actual gas measurement.
+- [ ] Accept on client staging within the agreed scope. Identify the incident owner, authority to pause writes, and rollback plan before production approval.
 
-Luồng DF thu chuyển khoản VND và đối soát trong sổ riêng. Việc chuyển token hoặc triển khai escrow cần quyết định riêng.
+DF collects VND by bank transfer with a separate receipts ledger. Token transfers and escrow deployment require separate decisions.

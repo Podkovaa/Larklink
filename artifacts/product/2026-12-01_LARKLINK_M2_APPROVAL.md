@@ -1,5 +1,5 @@
-# Quyết định chuyển M2 · Larklink Feed Policy Check
+# Larklink Feed Policy Check M2 Approval
 
-Ngày 01/12/2026 (Asia/Bangkok). Founder duyệt kết quả M1 tại commit `936e828` và giao Agent triển khai M2 theo kế hoạch. Phạm vi gồm báo cáo JSON/PDF và màn hình vận hành PLT-03, duyệt và bàn giao CORE-03, tái lập AC-22, đối soát INT-03 và diễn tập lưu/xóa/khôi phục CORE-05. Báo Founder trước mọi khoản phát sinh.
+On 1 December 2026 (Asia/Bangkok), the Founder approved M1 at `936e828` and assigned M2. Scope includes JSON/PDF and PLT-03 Ops, CORE-03 review and delivery, AC-22 replay, INT-03 reconciliation, and CORE-05 retention, deletion, and restore rehearsal. Ask the Founder before incurring costs.
 
-[Hồ sơ QA M1](../qa/2026-12-01_LARKLINK_M1/README.md) · [Kế hoạch M2](../../Functions/Larklink%20Feed%20Policy%20Check/BUILD_PLAN_FEED_POLICY_CHECK.md)
+[M1 evidence](../qa/2026-12-01_LARKLINK_M1/README.md) · [M2 build plan](../../Functions/Larklink%20Feed%20Policy%20Check/BUILD_PLAN_FEED_POLICY_CHECK.md)

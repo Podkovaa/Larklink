@@ -1,3 +1,3 @@
-# legal/
+# Legal
 
-Compliance Report (PASS/FLAG/BLOCK), source evaluation, marketing claim review (tạo bởi Legal Agent).
+Compliance reviews, agreement templates, and accounting questions by service and target market.

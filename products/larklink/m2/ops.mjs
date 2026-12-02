@@ -3,18 +3,25 @@ import { connectStore } from '../m1/store.mjs';
 
 export const sha256 = value => createHash('sha256').update(value).digest('hex');
 export function ac23Appendix(record) {
-  if (!record.report.ac23) throw new OpsError('Phiên bản này chưa có phụ lục AC-23', 404);
+  if (!record.report.ac23) throw new OpsError('This version has no AC-23 appendix', 404);
   return JSON.stringify({ requestId: record.request_id, reportVersion: record.version, reportStatus: record.state,
     ...record.report.ac23, review: record.report.review, delivery: record.report.delivery }, null, 2) + '\n';
 }
 export const DAY = 86_400_000;
 const terminal = ['closed', 'cancelled', 'rejected'];
 const scenarios = [
-  ['normal', 'meets_policy', 'Giá hợp lệ'],
-  ['stale', 'stale', 'Quá hạn'],
-  ['rpc', 'unreadable', 'Lỗi RPC'],
-  ['configuration', 'config_mismatch', 'Sai cấu hình'],
+  ['normal', 'meets_policy', 'Valid price'],
+  ['stale', 'stale', 'Stale'],
+  ['rpc', 'unreadable', 'RPC error'],
+  ['configuration', 'config_mismatch', 'Configuration mismatch'],
 ];
+const applicationLabels = { passed: 'Passed', needs_action: 'Needs action', not_checked: 'Not checked' };
+
+function labelScenario(scenario) {
+  const label = scenarios.find(([code]) => code === scenario.code)?.[2] ?? scenario.label;
+  const applicationLabel = applicationLabels[scenario.applicationStatus] ?? scenario.applicationLabel;
+  return { ...scenario, label, applicationLabel };
+}
 
 export class OpsError extends Error {
   constructor(message, status = 409) {
@@ -25,13 +32,13 @@ export class OpsError extends Error {
 
 export function required(value, label, max = 240) {
   if (typeof value !== 'string' || !value.trim() || value.length > max || /[\u0000-\u001f\u007f]/.test(value)) {
-    throw new OpsError('Cần giá trị hợp lệ cho ' + label, 400);
+    throw new OpsError('Provide a valid value for ' + label, 400);
   }
   return value.trim();
 }
 
 const positiveVnd = value => {
-  if (!Number.isSafeInteger(value) || value <= 0) throw new OpsError('Số tiền VND phải là số nguyên dương', 400);
+  if (!Number.isSafeInteger(value) || value <= 0) throw new OpsError('The VND amount must be a positive integer', 400);
   return value;
 };
 
@@ -87,7 +94,7 @@ export function openOps(path, clock = Date.now) {
   function request(id) {
     const record = get(`SELECT r.*, l.state AS lifecycle, l.at AS lifecycle_at
       FROM requests r LEFT JOIN request_lifecycle l ON l.request_id=r.id WHERE r.id=?`, id);
-    if (!record) throw new OpsError('Không tìm thấy hồ sơ', 404);
+    if (!record) throw new OpsError('Request not found', 404);
     return record;
   }
   function change(id, state, actor, reason, runId = null) {
@@ -101,7 +108,7 @@ export function openOps(path, clock = Date.now) {
       : get('SELECT * FROM report_versions WHERE request_id=? AND version=?', id, selected);
     if (!row) return null;
     if (sha256(row.snapshot) !== row.json_sha256 || sha256(row.pdf) !== row.pdf_sha256) {
-      throw new OpsError('Mã SHA-256 của báo cáo không khớp');
+      throw new OpsError('The report failed SHA-256 verification');
     }
     return { ...row, report: JSON.parse(row.snapshot) };
   }
@@ -110,8 +117,8 @@ export function openOps(path, clock = Date.now) {
 
   function attestation(id, selected) {
     const row = attestationRow(id, selected);
-    if (!row) throw new OpsError('Chưa có bằng chứng on-chain cho phiên bản này', 404);
-    if ('0x' + sha256(row.manifest) !== row.manifest_hash) throw new OpsError('Manifest không khớp SHA-256');
+    if (!row) throw new OpsError('No on-chain attestation is available for this version', 404);
+    if ('0x' + sha256(row.manifest) !== row.manifest_hash) throw new OpsError('The manifest failed SHA-256 verification');
     return {
       reportId: row.report_id, manifestHash: row.manifest_hash, manifest: row.manifest,
       chainId: row.chain_id, recorder: row.recorder,
@@ -124,8 +131,8 @@ export function openOps(path, clock = Date.now) {
   function prepareAttestation(id, selected, target) {
     return tx(() => {
       const record = version(id, selected);
-      if (!record) throw new OpsError('Không tìm thấy phiên bản báo cáo', 404);
-      if (record.state !== 'delivered' || !record.report.ac23) throw new OpsError('Cần báo cáo DF đã bàn giao');
+      if (!record) throw new OpsError('Report version not found', 404);
+      if (record.state !== 'delivered' || !record.report.ac23) throw new OpsError('A delivered DF report is required');
       if (!attestationRow(id, selected)) {
         const reportId = '0x' + randomBytes(32).toString('hex');
         const manifest = JSON.stringify({
@@ -141,7 +148,7 @@ export function openOps(path, clock = Date.now) {
       }
       const current = attestation(id, selected);
       if (current.chainId !== target.chainId || current.recorder !== target.recorder) {
-        throw new OpsError('Phiên bản này đã gắn với mạng hoặc recorder khác');
+        throw new OpsError('This version is already linked to a different network or recorder');
       }
       return current;
     });
@@ -192,22 +199,22 @@ export function openOps(path, clock = Date.now) {
       const record = request(id);
       const current = pilot(id);
       if (record.revision !== revision || record.state !== 'new' || record.lifecycle ||
-          record.revoked_at || !current || current.signed_ref) throw new OpsError('Hồ sơ chưa cho phép ghi đơn đã ký');
-      const orderId = required(input.orderId, 'mã đơn', 100);
-      if (get('SELECT 1 FROM pilot_cases WHERE order_id=?', orderId)) throw new OpsError('Mã đơn đã được dùng');
+          record.revoked_at || !current || current.signed_ref) throw new OpsError('The request is not eligible for recording a signed order');
+      const orderId = required(input.orderId, 'order ID', 100);
+      if (get('SELECT 1 FROM pilot_cases WHERE order_id=?', orderId)) throw new OpsError('The order ID is already in use');
       const utc = value => {
         const timestamp = Date.parse(value);
         if (typeof value !== 'string' || !Number.isFinite(timestamp) ||
-            new Date(timestamp).toISOString() !== value) throw new OpsError('Cần giờ UTC dạng ISO có mili giây', 400);
+            new Date(timestamp).toISOString() !== value) throw new OpsError('Use an ISO UTC timestamp with milliseconds', 400);
         return value;
       };
       const opens = utc(input.opensAt);
       const expires = utc(input.expiresAt);
-      if (expires <= opens || expires <= time()) throw new OpsError('Cửa sổ staging không hợp lệ', 400);
+      if (expires <= opens || expires <= time()) throw new OpsError('Invalid staging window', 400);
       write(`UPDATE pilot_cases SET order_id=?,signed_ref=?,connection_ref=?,opens_at=?,expires_at=?,confirmed_at=?
-        WHERE request_id=?`, orderId, required(input.signedRef, 'tham chiếu đơn đã ký'),
-        required(input.connectionRef, 'tham chiếu phiếu kết nối'), opens, expires, time(), id);
-      change(id, 'pilot_signed', required(input.actor, 'người xác nhận', 80), 'Đã ghi nhận đơn và cửa sổ staging');
+        WHERE request_id=?`, orderId, required(input.signedRef, 'signed order reference'),
+        required(input.connectionRef, 'connection reference'), opens, expires, time(), id);
+      change(id, 'pilot_signed', required(input.actor, 'confirmer', 80), 'Signed order and staging window recorded');
       return pilot(id);
     });
   }
@@ -216,30 +223,30 @@ export function openOps(path, clock = Date.now) {
       const record = request(id);
       const scenario = scenarios.find(([code]) => code === input.code);
       if (record.revision !== revision || record.state !== 'review' || record.lifecycle ||
-          !pilot(id)?.signed_ref) throw new OpsError('Hồ sơ chưa cho phép ghi ma trận AC-23');
+          !pilot(id)?.signed_ref) throw new OpsError('The request is not eligible for recording the AC-23 matrix');
       if (!scenario || !['passed','needs_action','not_checked'].includes(input.status)) {
-        throw new OpsError('Ca AC-23 hoặc trạng thái không hợp lệ', 400);
+        throw new OpsError('Invalid AC-23 scenario or status', 400);
       }
       const row = {
         code: input.code, status: input.status, appVersion: JSON.parse(record.intake).appVersion,
-        expected: required(input.expected, 'hành vi kỳ vọng', 500), confirmedBy: required(input.confirmedBy, 'người xác nhận'),
-        recordedBy: required(input.actor, 'người ghi', 80), recordedAt: time(),
+        expected: required(input.expected, 'expected behavior', 500), confirmedBy: required(input.confirmedBy, 'confirmer'),
+        recordedBy: required(input.actor, 'recorder', 80), recordedAt: time(),
       };
       if (input.status === 'not_checked') {
-        row.note = required(input.note, 'lý do hoặc bước tiếp theo', 500);
+        row.note = required(input.note, 'reason or next step', 500);
       } else {
-        const run = get('SELECT * FROM runs WHERE request_id=? AND id=?', id, required(input.runId, 'mã lần chạy'));
+        const run = get('SELECT * FROM runs WHERE request_id=? AND id=?', id, required(input.runId, 'run ID'));
         const base = run && evidence(run);
-        if (!base || base.observationResult !== scenario[1]) throw new OpsError('Bằng chứng lần chạy không khớp ca AC-23');
-        if (!['controlled','observed'].includes(input.origin)) throw new OpsError('Cần loại nguồn bằng chứng', 400);
-        row.actual = required(input.actual, 'hành vi quan sát', 500);
-        row.artifactRef = required(input.artifactRef, 'tham chiếu log hoặc ảnh đã lọc');
+        if (!base || base.observationResult !== scenario[1]) throw new OpsError('Run evidence does not match the AC-23 scenario');
+        if (!['controlled','observed'].includes(input.origin)) throw new OpsError('An evidence source type is required', 400);
+        row.actual = required(input.actual, 'observed behavior', 500);
+        row.artifactRef = required(input.artifactRef, 'sanitized log or screenshot reference');
         row.origin = input.origin;
         row.runId = run.id;
         row.evidenceId = run.evidence_id;
         row.evidenceSha256 = run.evidence_sha256;
         row.observedAt = base.observedAt ?? base.finishedAt;
-        if (input.status === 'needs_action') row.note = required(input.note, 'việc cần xử lý', 500);
+        if (input.status === 'needs_action') row.note = required(input.note, 'follow-up action', 500);
       }
       write(`INSERT INTO pilot_matrix(request_id,code,snapshot) VALUES (?,?,?)
         ON CONFLICT(request_id,code) DO UPDATE SET snapshot=excluded.snapshot`, id, row.code, JSON.stringify(row));
@@ -261,7 +268,7 @@ export function openOps(path, clock = Date.now) {
         observation: original?.observation ?? null, retryOfRunId: row.retry_of,
       };
     });
-    if (!runs.length) throw new OpsError('Cần ít nhất một lần chạy đã kết thúc');
+    if (!runs.length) throw new OpsError('At least one finalized run is required');
     const agreement = pilot(record.id);
     const checks = agreement ? matrix(record.id) : null;
     return {
@@ -271,22 +278,21 @@ export function openOps(path, clock = Date.now) {
       runs,
       ...(agreement ? { ac23: { orderId: agreement.order_id, mode: agreement.mode,
         appVersion: intake.appVersion, matrixRef: intake.caseMatrixRef, rows: checks } } : {}),
-      scenarios: scenarios.map(([code, outcome, label]) => ({
-        code, label, feedRunIds: runs.filter(run => run.outcome === outcome).map(run => run.runId),
+      scenarios: scenarios.map(([code, outcome]) => labelScenario({
+        code, feedRunIds: runs.filter(run => run.outcome === outcome).map(run => run.runId),
         applicationStatus: checks?.find(row => row.code === code)?.status ?? 'not_checked',
-        applicationLabel: { passed: 'Đạt', needs_action: 'Cần xử lý' }[checks?.find(row => row.code === code)?.status] ?? 'Chưa kiểm',
       })),
     };
   }
   function planReport(id, action, { actor, reason, recipient, reference, revision }) {
     return tx(() => {
       const record = request(id);
-      if (revision !== undefined && record.revision !== revision) throw new OpsError('Hồ sơ đã thay đổi. Tải lại trước khi thao tác');
+      if (revision !== undefined && record.revision !== revision) throw new OpsError('The request changed. Reload it before continuing');
       const latest = version(id);
       if (['approve', 'deliver'].includes(action) && latest?.report.ac23) {
         if (latest.report.ac23.rows.length !== scenarios.length ||
             JSON.stringify(latest.report.ac23.rows) !== JSON.stringify(matrix(id))) {
-          throw new OpsError('Ghi đủ bốn dòng AC-23 rồi làm mới bản nháp');
+          throw new OpsError('Record all four AC-23 rows and refresh the draft');
         }
       }
       const plan = { id, action, revision: record.revision, latestVersion: latest?.version, latestSha: latest?.json_sha256 };
@@ -298,15 +304,16 @@ export function openOps(path, clock = Date.now) {
       }
       if (action === 'approve' && record.state === 'review' && !record.lifecycle && latest?.state === 'draft') {
         if (latest.report.runs.some(run => run.evidenceStatus !== 'available')) {
-          throw new OpsError('Cần xử lý bằng chứng thiếu hoặc không khớp trước khi duyệt');
+          throw new OpsError('Resolve missing or mismatched evidence before approving the report');
         }
         // Old drafts remain readable, but review must cover every currently finalized run.
         const currentRuns = runRows(id, true);
         if (currentRuns.length !== latest.report.runs.length || currentRuns.some((run, index) =>
           run.id !== latest.report.runs[index].runId || !evidence(run) || run.evidence_sha256 !== latest.report.runs[index].evidenceSha256)) {
-          throw new OpsError('Có lần chạy mới, hãy làm mới bản nháp từ hồ sơ');
+          throw new OpsError('New runs are available. Refresh the draft from the request');
         }
-        return { ...plan, report: { ...latest.report, status: 'approved', review: { actor, at: time(), reason } } };
+        return { ...plan, report: { ...latest.report, scenarios: latest.report.scenarios.map(labelScenario),
+          status: 'approved', review: { actor, at: time(), reason } } };
       }
       if (action === 'refresh' && record.state === 'review' && !record.lifecycle && ['draft','approved'].includes(latest?.state)) {
         return { ...plan, report: compileReport(record, latest.version + 1, actor, reason, latest) };
@@ -315,12 +322,12 @@ export function openOps(path, clock = Date.now) {
         const currentRuns = runRows(id, true);
         if (currentRuns.length !== latest.report.runs.length || currentRuns.some((run, index) =>
           run.id !== latest.report.runs[index].runId || !evidence(run) || run.evidence_sha256 !== latest.report.runs[index].evidenceSha256)) {
-          throw new OpsError('Có lần chạy mới, cần làm mới và duyệt lại trước khi bàn giao');
+          throw new OpsError('New runs are available. Refresh and reapprove the report before delivery');
         }
-        return { ...plan, report: { ...latest.report, status: 'delivered',
-          delivery: { actor, recipient: required(recipient, 'người nhận'), reference: required(reference, 'tham chiếu bàn giao'), at: time() } } };
+        return { ...plan, report: { ...latest.report, scenarios: latest.report.scenarios.map(labelScenario), status: 'delivered',
+          delivery: { actor, recipient: required(recipient, 'recipient'), reference: required(reference, 'delivery reference'), at: time() } } };
       }
-      throw new OpsError(action === 'deliver' ? 'Cần phiên bản đã duyệt trước khi bàn giao' : 'Trạng thái hồ sơ chưa cho phép thao tác');
+      throw new OpsError(action === 'deliver' ? 'Approve the report before recording delivery' : 'The request status does not allow this action');
     }, 'DEFERRED');
   }
   function commitReport(plan, pdf) {
@@ -328,7 +335,7 @@ export function openOps(path, clock = Date.now) {
       const record = request(plan.id);
       const latest = version(plan.id);
       if (record.revision !== plan.revision || latest?.version !== plan.latestVersion || latest?.json_sha256 !== plan.latestSha) {
-        throw new OpsError('Hồ sơ đã thay đổi. Tải lại trước khi thao tác');
+        throw new OpsError('The request changed. Reload it before continuing');
       }
       const report = plan.report;
       const snapshot = JSON.stringify(report, null, 2) + '\n';
@@ -354,12 +361,12 @@ export function openOps(path, clock = Date.now) {
   function endCase(id, action, revision, actor, reason) {
     return tx(() => {
       const record = request(id);
-      if (record.revision !== revision) throw new OpsError('Hồ sơ đã thay đổi. Tải lại trước khi thao tác');
+      if (record.revision !== revision) throw new OpsError('The request changed. Reload it before continuing');
       let state;
       if (action === 'close' && record.lifecycle === 'delivered') state = 'closed';
       if (action === 'reject' && !record.lifecycle && ['new','ready'].includes(record.state)) state = 'rejected';
       if (action === 'cancel' && !record.lifecycle) state = record.state === 'processing' ? 'cancel_pending' : 'cancelled';
-      if (!state) throw new OpsError('Trạng thái hồ sơ chưa cho phép kết thúc');
+      if (!state) throw new OpsError('The request status does not allow this closing action');
       const at = time();
       write(`INSERT INTO request_lifecycle(request_id,state,actor,reason,at) VALUES (?,?,?,?,?)
         ON CONFLICT(request_id) DO UPDATE SET state=excluded.state,actor=excluded.actor,reason=excluded.reason,at=excluded.at`,
@@ -372,9 +379,9 @@ export function openOps(path, clock = Date.now) {
   function purgeRecord(id, actor, at, recordTombstone, approval = null) {
     return tx(() => {
       const record = request(id);
-      if (!terminal.includes(record.lifecycle)) throw new OpsError('Chỉ xóa hồ sơ đã kết thúc');
+      if (!terminal.includes(record.lifecycle)) throw new OpsError('Only closed, cancelled, or rejected requests can be deleted');
       if (Date.parse(at) < Date.parse(record.lifecycle_at) + 90 * DAY && !approval) {
-        throw new OpsError('Chưa đủ 90 ngày. Yêu cầu xóa sớm cần tham chiếu phê duyệt');
+        throw new OpsError('The 90-day retention period has not elapsed. Provide an approval reference for early deletion');
       }
       const counts = {
         runs: get('SELECT COUNT(*) AS n FROM runs WHERE request_id=?', id).n,
@@ -415,18 +422,18 @@ export function openOps(path, clock = Date.now) {
     report: version,
     runEvidence(id, runId) {
       const record = get('SELECT * FROM runs WHERE request_id=? AND id=?', id, runId);
-      if (!record) throw new OpsError('Không tìm thấy lần chạy trong hồ sơ', 404);
+      if (!record) throw new OpsError('Run not found in this request', 404);
       const original = evidence(record);
-      if (!original) throw new OpsError('Thiếu bằng chứng gốc hoặc mã SHA-256 không khớp');
+      if (!original) throw new OpsError('Original evidence is missing or failed SHA-256 verification');
       return { original, sha256: record.evidence_sha256 };
     },
     createOrder({ id, requestId, expectedVnd, actor }) {
       return tx(() => {
         const record = request(requestId);
-        if (pilot(requestId)) throw new OpsError('Hồ sơ dịch vụ DF dùng sổ thực thu riêng');
-        if (terminal.includes(record.lifecycle) || record.lifecycle === 'cancel_pending') throw new OpsError('Hồ sơ đã kết thúc hoặc đang hủy');
+        if (pilot(requestId)) throw new OpsError('DF service requests use a separate receipts ledger');
+        if (terminal.includes(record.lifecycle) || record.lifecycle === 'cancel_pending') throw new OpsError('The request has ended or cancellation is pending');
         if (get('SELECT 1 FROM df_orders WHERE id=? OR request_id=?', id, requestId)) {
-          throw new OpsError('Hồ sơ hoặc mã đơn đã có nghĩa vụ phí');
+          throw new OpsError('The request or order ID already has a fee record');
         }
         write(`INSERT INTO df_orders(id,request_id,customer,scope,reference_usdt,expected_vnd,sample,opened_at,opened_by)
           VALUES (?,?,?,?,?,?,1,?,?)`,
@@ -436,18 +443,18 @@ export function openOps(path, clock = Date.now) {
     matchReceipt({ orderId, receiptRef, amount, actor }) {
       return tx(() => {
         const order = get('SELECT * FROM df_orders WHERE id=?', orderId);
-        if (!order) throw new OpsError('Không tìm thấy đơn', 404);
+        if (!order) throw new OpsError('Order not found', 404);
         if (order.receipt_ref || get('SELECT 1 FROM df_orders WHERE receipt_ref=?', receiptRef)) {
-          throw new OpsError('Đơn đã đối soát hoặc chứng từ đã được dùng');
+          throw new OpsError('The order is already reconciled or the receipt has already been used');
         }
-        if (positiveVnd(amount) !== order.expected_vnd) throw new OpsError('Số VND trên chứng từ lệch nghĩa vụ phí');
+        if (positiveVnd(amount) !== order.expected_vnd) throw new OpsError('The receipt amount in VND does not match the fee due');
         write('UPDATE df_orders SET receipt_ref=?,received_vnd=?,received_at=?,reconciled_by=? WHERE id=?',
           receiptRef, amount, time(), actor, orderId);
       });
     },
     order(id) {
       const entry = get('SELECT * FROM df_orders WHERE id=?', id);
-      if (!entry) throw new OpsError('Không tìm thấy đơn', 404);
+      if (!entry) throw new OpsError('Order not found', 404);
       return { ...entry, runs: runRows(entry.request_id).map(summarizedRun) };
     },
     due(at) {
@@ -468,7 +475,7 @@ export function openOps(path, clock = Date.now) {
     },
     scrub() {
       const checkpoint = () => {
-        if (get('PRAGMA wal_checkpoint(TRUNCATE)').busy) throw new OpsError('Dừng kết nối đang giữ kho trước khi dọn tệp SQLite');
+        if (get('PRAGMA wal_checkpoint(TRUNCATE)').busy) throw new OpsError('Close the connections holding the database before compacting SQLite');
       };
       checkpoint();
       db.exec('VACUUM');

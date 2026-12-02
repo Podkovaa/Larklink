@@ -1,4 +1,4 @@
-name: Kiểm thử và Docker
+name: Tests and Docker
 
 on: [push, pull_request]
 
@@ -29,12 +29,12 @@ jobs:
           docker compose build api
           docker run --rm larklink:local --help
 
-      - name: Kiểm thử CLI và báo cáo trên Linux
+      - name: Test the CLI and reports on Linux
         run: |
           docker run --rm --entrypoint sh --mount "type=bind,source=$PWD,target=/src,readonly" \
             --workdir /src larklink:local -c 'npm test && npm run test:cli'
 
-      - name: Kiểm thử Compose từ máy chủ
+      - name: Test Compose from the host
         run: |
           docker compose up --no-build --wait --wait-timeout 60
           curl --fail --silent --show-error http://127.0.0.1:4322/ > /dev/null
@@ -45,10 +45,10 @@ jobs:
           docker compose up --no-build --wait --wait-timeout 60
           docker compose exec -T ops larklink api /data/technical.sqlite status CI-SAMPLE > /dev/null
 
-      - name: Ghi log khi kiểm thử lỗi
+      - name: Show logs on failure
         if: failure()
         run: docker compose logs --no-color
 
-      - name: Dọn môi trường kiểm thử
+      - name: Clean up test services
         if: always()
         run: docker compose down --volumes

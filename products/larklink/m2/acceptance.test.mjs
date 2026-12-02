@@ -22,22 +22,22 @@ const fixedTime = Date.parse('2026-11-27T03:30:00Z') / 1000;
 const baseTime = Date.parse('2026-12-01T02:00:00Z');
 const requestId = 'HS-M2-20261201-001';
 const customer = 'PILOT-M2-SAMPLE';
-const actor = 'Người vận hành mẫu';
+const actor = 'Sample operator';
 const orderId = 'DF-M2-SAMPLE-001';
 const receiptRef = 'VND-M2-SAMPLE-001';
 const amount = 3_000_000;
 const block = { number: '0x42', hash: '0x' + 'a'.repeat(64) };
 const token = () => randomBytes(32).toString('base64url');
-const reportInput = { actor, reason: 'Diễn tập nội bộ bốn ca' };
+const reportInput = { actor, reason: 'Internal rehearsal of four scenarios' };
 
 function createRequest(store, id = requestId) {
   store.createRequest({
     id, customer, operator: actor, policy: demoPolicy,
     intake: {
-      contactRole: 'Kỹ sư thử nghiệm', contactChannel: 'pilot@example.com',
-      purpose: 'Đối chiếu ETH/USD và cách xử lý ngoại lệ trước khi tích hợp',
-      scope: 'Diễn tập nội bộ trên một feed ETH/USD; dữ liệu mẫu',
-      deliverable: 'Báo cáo kiểm feed', recipient: 'Đầu mối nhận mẫu',
+      contactRole: 'Test engineer', contactChannel: 'pilot@example.com',
+      purpose: 'Verify ETH/USD and exception handling before integration',
+      scope: 'Internal rehearsal of one ETH/USD feed with sample data',
+      deliverable: 'Feed Check Report', recipient: 'Sample recipient',
       assignee: actor, approvalRef: 'M2-SAMPLE',
     },
   });
@@ -154,7 +154,7 @@ test('PLT-03 / CORE-03 / AC-22, AC-14–16: delivered PDF/JSON, four cases and v
   assert.equal(publicDetails.intake, undefined);
   assert.equal(publicDetails.order, undefined);
   assert.equal((await call(viewer, path + '/report/draft', reportInput)).status, 403);
-  const delivery = { ...reportInput, recipient: 'Đầu mối nhận mẫu', reference: 'BIEN-BAN-M2-MAU' };
+  const delivery = { ...reportInput, recipient: 'Sample recipient', reference: 'BIEN-BAN-M2-MAU' };
   assert.equal((await apply('deliver', delivery)).status, 409);
   assert.equal((await apply('draft', reportInput, 0)).status, 409);
   assert.equal(ops.details(requestId).state, 'review');
@@ -174,7 +174,8 @@ test('PLT-03 / CORE-03 / AC-22, AC-14–16: delivered PDF/JSON, four cases and v
   const report = JSON.parse(jsonBytes);
   assert.deepEqual(report.runs.map(run => run.runId), runs.map(run => run.runId));
   assert.equal(report.scenarios.length, 4);
-  assert.ok(report.scenarios.every(item => item.applicationLabel === 'Chưa kiểm' && item.feedRunIds.length === 1));
+  assert.deepEqual(report.scenarios.map(item => item.label), ['Valid price', 'Stale', 'RPC error', 'Configuration mismatch']);
+  assert.ok(report.scenarios.every(item => item.applicationLabel === 'Not checked' && item.feedRunIds.length === 1));
   assert.equal(report.status, 'delivered');
   assert.equal(report.delivery.recipient, delivery.recipient);
   assert.ok(report.review.at);
@@ -189,12 +190,12 @@ test('PLT-03 / CORE-03 / AC-22, AC-14–16: delivered PDF/JSON, four cases and v
   const badArchive = join(root, 'mismatch.zip');
   await writeFile(badArchive, 'wrong bytes');
   await assert.rejects(replayEvidence(record, badArchive), /SHA-256/);
-  await assert.rejects(replayEvidence({ ...record, original: { ...record.original, observedAt: null } }, archive), /thiếu gói đọc/);
-  assert.equal((await apply('reopen', { ...reportInput, reason: 'Sửa bản bàn giao mẫu' })).status, 200);
+  await assert.rejects(replayEvidence({ ...record, original: { ...record.original, observedAt: null } }, archive), /missing source package/);
+  assert.equal((await apply('reopen', { ...reportInput, reason: 'Revise the sample delivery' })).status, 200);
   const reopened = ops.report(requestId);
   assert.equal(reopened.report.previousVersion, 1);
   assert.equal(reopened.report.version, 2);
-  assert.equal(reopened.report.revisionReason, 'Sửa bản bàn giao mẫu');
+  assert.equal(reopened.report.revisionReason, 'Revise the sample delivery');
   assert.equal(reopened.report.status, 'draft');
   assert.equal(await (await call(operator, path + '/reports/1.json')).text(), jsonBytes);
   assert.deepEqual(Buffer.from(await (await call(operator, path + '/reports/1.pdf')).arrayBuffer()), pdfBytes);
@@ -274,7 +275,7 @@ test('CORE-05: 90-day purge of runs and exports, restore with deletion log, 30-d
     await api.close();
   }
   for (const action of ['draft','approve','deliver']) {
-    const plan = ops.planReport(requestId, action, { ...reportInput, recipient: 'Mẫu', reference: 'M2-RETENTION' });
+    const plan = ops.planReport(requestId, action, { ...reportInput, recipient: 'Sample', reference: 'M2-RETENTION' });
     // The PDF renderer is run through HTTP in the integrated report test.
     ops.commitReport(plan, Buffer.from('%PDF-fixture-for-purge'));
   }
@@ -283,7 +284,7 @@ test('CORE-05: 90-day purge of runs and exports, restore with deletion log, 30-d
   advance(89);
   const backup = await retention.createBackup();
   assert.equal(Date.parse(backup.expiresAt) - Date.parse(backup.createdAt), 30 * DAY);
-  assert.throws(() => retention.purge(requestId, actor), /90 ngày/);
+  assert.throws(() => retention.purge(requestId, actor), /90-day retention period/);
   assert.deepEqual(retention.maintain(actor).purged, []);
   advance(1);
   assert.deepEqual(retention.maintain(actor).purged, [requestId]);
@@ -296,7 +297,7 @@ test('CORE-05: 90-day purge of runs and exports, restore with deletion log, 30-d
   const target = join(root, 'restored.sqlite');
   const otherDatabase = join(root, 'other.sqlite');
   openOps(otherDatabase).close();
-  assert.throws(() => openRetention(otherDatabase, join(root, 'restricted')), /kho kỹ thuật khác/);
+  assert.throws(() => openRetention(otherDatabase, join(root, 'restricted')), /different technical store/);
   const restored = retention.restore(backup.id, target);
   assert.equal(restored.appliedDeletionCount, 1);
   const restoredStore = openOps(target);
@@ -312,7 +313,7 @@ test('CORE-05: 90-day purge of runs and exports, restore with deletion log, 30-d
   advance(29);
   assert.deepEqual(retention.maintain(actor).expiredBackups, [backup.id]);
   await assert.rejects(access(join(root, 'restricted', backup.id + '.sqlite')), { code: 'ENOENT' });
-  assert.throws(() => retention.restore(backup.id, join(root, 'expired.sqlite')), /hết hạn/);
+  assert.throws(() => retention.restore(backup.id, join(root, 'expired.sqlite')), /expired/);
   const log = retention.deletionLog();
   assert.equal(log.length, 1);
   assert.equal(log[0].request_id, requestId);
@@ -322,7 +323,7 @@ test('CORE-05: 90-day purge of runs and exports, restore with deletion log, 30-d
   });
   const rejected = ops.endCase(keep, 'reject', ops.details(keep).revision, actor, 'Fixture outside scope');
   assert.equal(rejected.state, 'rejected');
-  assert.throws(() => retention.purge(keep, actor), /90 ngày/);
+  assert.throws(() => retention.purge(keep, actor), /90-day retention period/);
   retention.purge(keep, actor, 'APPROVAL-M2-EARLY-SAMPLE');
   assert.equal(retention.deletionLog().find(item => item.request_id === keep).early_approval, 'APPROVAL-M2-EARLY-SAMPLE');
   if (process.env.LARKLINK_M2_QA) {
@@ -353,12 +354,12 @@ test('M2 browser: operator workspace and PDF download', {
   try {
     const page = await browser.newPage({ viewport: { width: 1360, height: 920 }, acceptDownloads: true });
     await page.goto(web.url);
-    await page.getByLabel('Khóa truy cập').fill(operator);
-    await page.getByRole('button', { name: 'Mở màn hình' }).click();
-    await page.getByText('Đạt điều kiện', { exact: true }).waitFor();
-    await page.getByLabel('Người thao tác').fill(actor);
-    await page.getByLabel('Lý do', { exact: true }).fill('Kiểm xuất PDF trên trình duyệt');
-    await page.getByRole('button', { name: 'Ghi thay đổi' }).click();
+    await page.getByLabel('Access key').fill(operator);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.getByText('Meets policy', { exact: true }).waitFor();
+    await page.getByLabel('Performed by').fill(actor);
+    await page.getByLabel('Reason', { exact: true }).fill('Verify PDF download in the browser');
+    await page.getByRole('button', { name: 'Apply changes' }).click();
     const [download] = await Promise.all([
       page.waitForEvent('download'),
       page.getByRole('button', { name: 'PDF', exact: true }).click(),

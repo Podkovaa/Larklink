@@ -37,9 +37,9 @@ def render(report, target):
     title = ParagraphStyle("title", parent=body, fontName="Bold", fontSize=25, leading=30, spaceAfter=6)
     section = ParagraphStyle("section", parent=body, fontName="Bold", fontSize=13, leading=17, textColor=accent, spaceBefore=14, spaceAfter=7)
     right = ParagraphStyle("right", parent=body, alignment=TA_RIGHT)
-    status = {"draft": "Bản nháp", "approved": "Đã duyệt", "delivered": "Đã bàn giao"}
-    outcomes = {"meets_policy": "Đạt điều kiện", "stale": "Quá hạn", "unreadable": "Không đọc được",
-                "config_mismatch": "Cấu hình không phù hợp", "invalid_data": "Dữ liệu không hợp lệ"}
+    status = {"draft": "Draft", "approved": "Approved", "delivered": "Delivered"}
+    outcomes = {"meets_policy": "Meets policy", "stale": "Stale", "unreadable": "Unreadable",
+                "config_mismatch": "Configuration mismatch", "invalid_data": "Invalid data"}
 
     def p(value, style=body):
         return Paragraph(escape(str(value)) if value is not None and value != "" else "-", style)
@@ -62,19 +62,19 @@ def render(report, target):
     delivery = report.get("delivery") or {}
     story = [
         p("LARKLINK  /  FEED POLICY CHECK", label), Spacer(1, 8),
-        p("Báo cáo kiểm chính sách feed", title),
-        p(f"{report['requestId']}  /  Phiên bản {report['version']}  /  {status[report['status']]}", label),
+        p("Feed Policy Check Report", title),
+        p(f"{report['requestId']}  /  Version {report['version']}  /  {status[report['status']]}", label),
         Spacer(1, 12),
         fields([
-            ("Phạm vi", report["scope"]), ("Mục đích", report["purpose"]),
-            ("Người nhận dự kiến", report["intendedRecipient"]),
-            ("Lập báo cáo (UTC)", f"{report['createdBy']} · {report['createdAt']}"),
-            ("Duyệt (UTC)", f"{review['actor']} · {review['at']}" if review else None),
-            ("Bàn giao (UTC)", f"{delivery['recipient']} · {delivery['at']} · {delivery['reference']}" if delivery else None),
-            ("Phiên bản trước", report.get("previousVersion")), ("Lý do phiên bản", report["revisionReason"]),
+            ("Scope", report["scope"]), ("Purpose", report["purpose"]),
+            ("Intended recipient", report["intendedRecipient"]),
+            ("Created (UTC)", f"{report['createdBy']} · {report['createdAt']}"),
+            ("Approved (UTC)", f"{review['actor']} · {review['at']}" if review else None),
+            ("Delivered (UTC)", f"{delivery['recipient']} · {delivery['at']} · {delivery['reference']}" if delivery else None),
+            ("Previous version", report.get("previousVersion")), ("Revision reason", report["revisionReason"]),
         ]),
-        p("Ma trận ca kiểm", section),
-        grid([[p("Ca", label), p("Lần chạy feed", label), p("Ứng dụng khách", right)]] + [
+        p("Acceptance scenarios", section),
+        grid([[p("Scenario", label), p("Feed run", label), p("Client application", right)]] + [
             [p(case["label"]), p(", ".join(case["feedRunIds"])), p(case["applicationLabel"], right)]
             for case in report["scenarios"]
         ], (115, 275, 109)),
@@ -85,17 +85,17 @@ def render(report, target):
         build = run.get("build") or {}
         block = run.get("block") or {}
         age = observation.get("ageSec")
-        heading = p(outcomes.get(run["outcome"], "Lỗi hệ thống"), section)
+        heading = p(outcomes.get(run["outcome"], "System error"), section)
         row = fields([
-            ("Lần chạy", run["runId"]), ("Lý do", run["reason"]),
-            ("Giá và độ mới", f"{observation['price']} {observation['unit']} · {age}/{observation['maxAgeSec']} giây" if age is not None else None),
-            ("Feed", f"Mạng {run['chainId']} · decimals {run['decimals'] if run['decimals'] is not None else '-'}" if run.get("chainId") else None),
-            ("Proxy và round", " / ".join(filter(None, [run.get("proxy"), run.get("roundId")]))),
-            ("Cập nhật (UTC)", observation.get("updatedAt")), ("Quan sát (UTC)", run.get("observedAt")),
+            ("Run ID", run["runId"]), ("Reason", run["reason"]),
+            ("Price and freshness", f"{observation['price']} {observation['unit']} · {age}/{observation['maxAgeSec']} seconds" if age is not None else None),
+            ("Feed", f"Network {run['chainId']} · decimals {run['decimals'] if run['decimals'] is not None else '-'}" if run.get("chainId") else None),
+            ("Proxy and round", " / ".join(filter(None, [run.get("proxy"), run.get("roundId")]))),
+            ("Updated (UTC)", observation.get("updatedAt")), ("Observed (UTC)", run.get("observedAt")),
             ("Block", " / ".join(filter(None, [block.get("number"), block.get("hash")]))),
-            ("Chính sách và build", f"{policy.get('policyId', '-')} v{policy.get('policyVersion', '-')} / {build.get('buildId', '-')}"),
-            ("Mã và SHA-256", " / ".join(filter(None, [run.get("evidenceId"), run.get("evidenceSha256")]))),
-            ("Trạng thái bằng chứng", "Có bản gốc" if run["evidenceStatus"] == "available" else "Thiếu hoặc không khớp"),
+            ("Policy and build", f"{policy.get('policyId', '-')} v{policy.get('policyVersion', '-')} / {build.get('buildId', '-')}"),
+            ("ID and SHA-256", " / ".join(filter(None, [run.get("evidenceId"), run.get("evidenceSha256")]))),
+            ("Evidence status", "Original available" if run["evidenceStatus"] == "available" else "Missing or mismatched"),
         ])
         story.append(KeepTogether([heading, row]))
 
@@ -104,8 +104,8 @@ def render(report, target):
         canvas.line(48, 40, 547, 40)
         canvas.setFont("Text", 8)
         canvas.setFillColor(muted)
-        canvas.drawString(48, 26, "Larklink · Báo cáo kiểm feed")
-        canvas.drawRightString(547, 26, f"Trang {document.page}")
+        canvas.drawString(48, 26, "Larklink · Feed Check Report")
+        canvas.drawRightString(547, 26, f"Page {document.page}")
 
     document = SimpleDocTemplate(target, pagesize=A4, leftMargin=42, rightMargin=42,
                                  topMargin=39, bottomMargin=52, title="Larklink Feed Policy Check",

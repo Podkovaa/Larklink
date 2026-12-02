@@ -1,13 +1,11 @@
-# Tích hợp Larklink
+# Larklink Integrations
 
-| Tích hợp | Phạm vi pilot | Phụ thuộc |
-|---|---|---|
-| **Hệ thống của khách** | INT-01: staging app gọi API theo mã yêu cầu và mã chính sách, nhận kết quả có cấu trúc có mã lần chạy; cùng yêu cầu gửi lại không tính phí hai lần | Khóa API theo khách, chính sách kiểm feed khách duyệt, [ranh giới bảo mật](../governance/SECURITY_BOUNDARY.md) |
-| **Hệ thống thanh toán** | INT-03: đối soát phí thủ công truy được từ yêu cầu đến khoản thu; thu VND/chuyển khoản trong khi chờ kết luận kế toán | QĐ-06, QĐ-08, nghiên cứu R-02 và R-09 |
-| Chainlink Data Feeds | Đọc feed Ethereum theo yêu cầu cho nghiệm thu và định giá | Mạng, địa chỉ feed, đơn vị đo, chính sách độ mới và môi trường RPC đã kiểm chứng |
-| Chainlink SmartData | Đọc một feed dự trữ có sẵn cho báo cáo RWA | Phạm vi nguồn dự trữ, đơn vị, mốc cập nhật và ngưỡng đã chốt |
-| Chainlink CRE | Chuẩn bị hồ sơ và chạy mô phỏng CLI cho một workflow | Nguồn API đã được phép dùng, dữ liệu mẫu, điều kiện kích hoạt và đầu ra mong đợi |
+| Integration | Pilot scope | Dependencies |
+| --- | --- | --- |
+| Client system | INT-01 staging requests use request and policy IDs and return a structured result and run ID. Repeated requests do not create another charge. | Client API key, approved policy, and [security boundary](../governance/SECURITY_BOUNDARY.md) |
+| Payment system | INT-03 manual fee reconciliation from request through receipt. Collect VND bank transfers pending Finance review. | QĐ-06, QĐ-08, R-02, and R-09 |
+| Chainlink Data Feeds | Read Ethereum feeds on demand for acceptance and valuation. | Chain, feed address, unit, freshness policy, and verified RPC environment |
+| Chainlink SmartData | Read an existing reserve feed for RWA reporting. | Reserve coverage, unit, update time, and agreed threshold |
+| Chainlink CRE | Prepare and run CLI simulation for one workflow. | Authorized API, sample data, trigger, and expected output |
 
-Tài liệu kỹ thuật. [Đọc Data Feeds trên EVM](https://docs.chain.link/data-feeds/using-data-feeds) · [SmartData](https://docs.chain.link/data-feeds/smartdata) · [Mô phỏng CRE](https://docs.chain.link/cre/getting-started/part-1-project-setup) · [Quyền deploy CRE](https://docs.chain.link/cre/guides/operations/deploy-access)
-
-Thực hiện theo [ranh giới bảo mật Larklink](../governance/SECURITY_BOUNDARY.md).
+[Data Feeds on EVM](https://docs.chain.link/data-feeds/using-data-feeds) · [SmartData](https://docs.chain.link/data-feeds/smartdata) · [CRE simulation](https://docs.chain.link/cre/getting-started/part-1-project-setup) · [CRE deploy access](https://docs.chain.link/cre/guides/operations/deploy-access)

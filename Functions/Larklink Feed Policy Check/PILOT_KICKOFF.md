@@ -1,38 +1,36 @@
-# Hồ sơ bắt đầu pilot Larklink
+# Larklink Pilot Kickoff
 
-Phiên phân tích đầu tiên tập trung vào **CORE-01, CORE-02 và DF-01**. Mục tiêu là thống nhất một yêu cầu nghiệm thu feed đủ thông tin để kỹ sư có thể ước lượng và viết đặc tả cho bước tiếp theo.
+The first analysis session covers **CORE-01, CORE-02, and DF-01**. Agree on enough information for an engineer to estimate a feed acceptance request and write the next specification. [Intake and acceptance specification](CORE-01_CORE-02_DF-01_SPEC.md)
 
-Dùng [đặc tả CORE-01, CORE-02 và DF-01](CORE-01_CORE-02_DF-01_SPEC.md) để rà soát mẫu tiếp nhận, luồng trạng thái và tiêu chí nghiệm thu trước khi bắt đầu triển khai.
+## Prepare the analysis session
 
-## Chuẩn bị cho phiên phân tích
+| ID | Preparation | Session output |
+| --- | --- | --- |
+| CORE-01 | Choose a team integrating a feed and a question to answer before launch. Identify required and conditional fields. | Intake template with contact, intended use, scope, and desired deliverable. |
+| CORE-02 | Walk through intake to delivery. Identify missing input, assignee, and report approval conditions. | Request lifecycle, stable IDs, and rules linking runs and retries to a delivered report. |
+| DF-01 | Use ETH/USD on Ethereum as the sample candidate. Verify feed address, unit, update time, audience, and business threshold. | Sample configuration separating feed scope and application scope, with an agreed freshness threshold. |
 
-| Mã | Việc cần chuẩn bị | Đầu ra của phiên |
-|---|---|---|
-| **CORE-01** | Lấy một ví dụ về đội sắp tích hợp feed và câu hỏi họ cần xác nhận trước launch. Chọn thông tin bắt buộc và dữ liệu chỉ cần khi áp dụng | Mẫu yêu cầu nghiệm thu, gồm người liên hệ, mục đích sử dụng, phạm vi cần kiểm và đầu ra khách mong muốn |
-| **CORE-02** | Đi thử một yêu cầu từ mới nhận tới đã bàn giao. Xác định khi nào cần bổ sung, ai xử lý và khi nào báo cáo được duyệt | Vòng đời yêu cầu, mã hồ sơ và quy tắc liên kết một lần chạy hoặc chạy lại với bản đã gửi |
-| **DF-01** | Dùng ETH/USD trên Ethereum làm ứng viên ca mẫu. Xác nhận địa chỉ feed, đơn vị giá, mốc cập nhật, người dùng đầu ra và ngưỡng thời gian nghiệp vụ | Một phiếu cấu hình mẫu có phạm vi kiểm trên feed, phạm vi ứng dụng khách và ngưỡng độ mới đã thống nhất |
+Demo thresholds are illustrative. Set the actual threshold for the client's use and the selected feed's update behavior.
 
-Các giá trị ngưỡng trong demo là dữ liệu minh họa. Chốt ngưỡng theo cách khách sử dụng feed và khả năng cập nhật của feed đã chọn.
+## Record decisions
 
-## Những quyết định cần ghi nhận
+| Decision | Starting approach | Evidence |
+| --- | --- | --- |
+| Intake channel | Operator manually records pilot requests. | A sample request completes the flow. |
+| Source code | Founder approves the repository path. Engineer links commit, package hash, and run command. | Clean checkout identifies the exact executable source. [Artifact lineage](../../governance/ARTIFACT_LINEAGE.md) |
+| Read environment | Operator Windows build, or the Site if web RPC has been verified. | One live observation with source, value, update time, and observation time. |
+| Request storage | Approve one store and the access the assignee needs. | Retrieve input, result, and delivered version by request ID. |
+| Acceptance scope | Internal feed rehearsal. Paid DF requires a staging environment, client engineer, and matrix for the selected flow. | Executed scenarios and status of outstanding checks. |
+| Spend | Founder reviews work and estimate before approval. | Estimate stays within the [deployment plan](../../products/DEPLOYMENT_PLAN.md) cap. |
 
-| Quyết định | Phương án khởi điểm | Bằng chứng cần có |
-|---|---|---|
-| Kênh nhận hồ sơ | Người vận hành tiếp nhận và nhập hồ sơ thủ công cho khách pilot | Một yêu cầu mẫu đi qua toàn bộ luồng |
-| Nguồn mã | Founder chốt đường dẫn trong repo, kỹ sư gắn commit với hash gói và lệnh chạy | Từ checkout sạch truy được đúng mã thực thi theo [quy tắc truy vết](../../governance/ARTIFACT_LINEAGE.md) |
-| Môi trường đọc feed | Bản Windows cho người vận hành, hoặc Site khi đã kiểm chứng được RPC trên web | Một bản ghi đọc thật có nguồn, giá trị, thời điểm cập nhật và thời điểm quan sát |
-| Nơi lưu hồ sơ | Chọn một nơi truy cập được bởi người phụ trách theo phạm vi khách đã duyệt | Có thể tìm lại đầu vào, kết quả và bản đã bàn giao bằng mã hồ sơ |
-| Phạm vi nghiệm thu | Diễn tập nội bộ trên feed. Đơn DF trả phí cần một môi trường staging, kỹ sư khách và ma trận cho luồng ứng dụng đã chọn | Danh sách ca đã chạy cùng trạng thái các ca còn chờ |
-| Phạm vi chi | Founder chốt sau khi xem việc cần làm và ước lượng | Dự toán nằm trong trần của [kế hoạch triển khai](../../products/DEPLOYMENT_PLAN.md) |
+## Sample scenarios for the next session
 
-## Bộ ca mẫu cho phiên tiếp theo
+| Scenario | Expected result |
+| --- | --- |
+| Valid configuration and fresh feed | Save the result, source, and both timestamps. |
+| Readable but stale feed | Mark Stale, route to review, and apply the service's calculation or threshold rules. |
+| Unreadable RPC | Record a source error and link any retry to it. |
+| Feed or unit differs from agreed configuration | Mark Configuration mismatch and wait for correction or reconfirmation. |
+| Delivered report needs correction | Issue a new version, record why, and link the previous version. |
 
-| Ca | Kết quả mong đợi |
-|---|---|
-| Feed đúng cấu hình và còn trong ngưỡng | Giữ kết quả, nguồn và hai mốc thời gian để rà soát |
-| Feed đọc được nhưng quá hạn | Ghi quá hạn, đưa vào rà soát và áp dụng quy tắc của dịch vụ đối với giá trị tính toán hoặc so ngưỡng |
-| RPC không đọc được | Ghi lỗi nguồn. Nếu chạy lại, liên kết với lần lỗi đầu tiên |
-| Feed hoặc đơn vị lệch so với cấu hình đã chốt | Ghi lệch cấu hình và chờ chỉnh hoặc xác nhận lại |
-| Báo cáo cần sửa sau khi đã bàn giao | Tạo phiên bản mới, ghi lý do và giữ tham chiếu bản trước |
-
-Khi đầu ra của phiên đã rõ, dùng [khung đặc tả trong tài liệu phân rã](FUNCTIONAL_DECOMPOSITION.md#khung-đặc-tả-cho-bước-phân-tích-tiếp-theo) để viết đặc tả DF-02 đến DF-04.
+Use the [functional decomposition](FUNCTIONAL_DECOMPOSITION.md#specification-outline-for-the-next-analysis) to specify DF-02 through DF-04 once these outputs are agreed.

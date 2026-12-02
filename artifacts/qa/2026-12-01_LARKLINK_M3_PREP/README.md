@@ -1,31 +1,31 @@
-# Chuẩn bị bàn giao M3 · Larklink Feed Policy Check
+# Larklink Feed Policy Check M3 Handoff Preparation
 
-**01/12/2026 · Gói chuẩn bị đã kiểm local · Chi mới 0 đồng.** Bản dựng Windows/Node, SQLite và bốn phản hồi RPC có kiểm soát. [Quyết định chuẩn bị M3](../../product/2026-12-01_LARKLINK_M3_PREP_APPROVAL.md)
+**1 December 2026 · Local handoff rehearsal verified · VND 0 new spend.** Windows/Node, SQLite, and four controlled RPC responses. [M3 decision](../../product/2026-12-01_LARKLINK_M3_PREP_APPROVAL.md)
 
-## Tài liệu bàn giao
+## Handoff material
 
-| Hạng mục | Tệp |
-|---|---|
-| INT-01 và tích hợp backend | [Hướng dẫn API](../../../products/larklink/m3/API_GUIDE.md) · [Client Node mẫu](../../../products/larklink/m3/client.mjs) |
-| Kết nối và cấu hình staging | [Phiếu điều kiện kết nối](../../../products/larklink/m3/STAGING_HANDOFF.md) · [Mẫu cấu hình backend](../../../products/larklink/m3/staging-client.example.json) · [Mẫu hồ sơ và chính sách](../../../products/larklink/m3/staging-request.example.json) |
-| Cấp, đổi và thu hồi khóa | [Runbook khóa theo hồ sơ](../../../products/larklink/m3/STAGING_HANDOFF.md#cấp-đổi-và-thu-hồi-khóa) |
-| Bốn ca nghiệm thu | [Ma trận AC-23](../../../products/larklink/m3/AC-23_MATRIX.md) |
+| Item | File |
+| --- | --- |
+| INT-01 backend integration | [API guide](../../../products/larklink/m3/API_GUIDE.md) · [Node client](../../../products/larklink/m3/client.mjs) |
+| Staging connection and configuration | [Handoff](../../../products/larklink/m3/STAGING_HANDOFF.md) · [Backend example](../../../products/larklink/m3/staging-client.example.json) · [Request and policy example](../../../products/larklink/m3/staging-request.example.json) |
+| Key lifecycle | [Issue, rotate, and revoke keys](../../../products/larklink/m3/STAGING_HANDOFF.md#issue-rotate-and-revoke-keys) |
+| Four scenarios | [AC-23 matrix](../../../products/larklink/m3/AC-23_MATRIX.md) |
 
-## Diễn tập trên bản dựng local
+## Local rehearsal
 
-| Ca | API trả | Backend mẫu |
-|---|---|---|
-| Giá hợp lệ | `meets_policy` | Tiếp tục với giá dạng chuỗi thập phân |
-| Quá hạn 7.201 giây | `stale / max_age_exceeded` | Chuyển rà soát |
-| Timeout RPC | `unreadable / rpc_timeout` | Chuyển rà soát |
-| Decimals 6 thay vì 8 | `config_mismatch / decimals_mismatch` | Chuyển rà soát |
+| Case | API result | Sample backend |
+| --- | --- | --- |
+| Valid price | `meets_policy` | Continue with the decimal-string price. |
+| Stale at 7,201 seconds | `stale / max_age_exceeded` | Route to review. |
+| RPC timeout | `unreadable / rpc_timeout` | Route to review. |
+| Six decimals instead of eight | `config_mismatch / decimals_mismatch` | Route to review. |
 
-Tất cả các ca đi qua POST/GET. Sau khi mô phỏng mất phản hồi POST, client gửi lại cùng khóa và nội dung, nhận cùng mã lần chạy và `Location`. Phép kiểm mới trên cùng kết nối sinh mã khác. [Bản ghi HTTP và hành vi mẫu](local-rehearsal.json)
+All cases used POST/GET. After a simulated lost POST response, the same key and payload returned the same run ID and `Location`. A new check on the same connection produced a new ID. [HTTP evidence](local-rehearsal.json)
 
-Đã kiểm cấp khóa đúng khách, phạm vi một hồ sơ, hạn dùng, đổi và thu hồi. Khóa staging khác hồ sơ trả 404, khóa đã thu hồi hoặc hết hạn trả 401. Phục hồi bản sao thu hồi khóa staging nằm trong bản sao trước khi mở tệp. Khi xóa kỹ thuật theo CORE-05, khóa gắn riêng với hồ sơ bị xóa cùng hồ sơ. Kho nâng cấp vẫn đọc được khóa và hồ sơ từ M2. [Log 21/21 bài kiểm](acceptance-results.tap)
+Verified client and request scope, expiry, rotation, and revocation. A different request returned 404 and revoked or expired keys returned 401. Restore revoked staging keys in the backup before use. CORE-05 deletion removed request-scoped keys. The upgraded store read M2 keys and requests. [21/21 test log](acceptance-results.tap)
 
-## Dựng lại và phạm vi chờ xác nhận
+## Rebuild and pending client confirmation
 
-Dùng `archiveCommand` trong bản kê để dựng ZIP từ commit, rồi đối chiếu SHA-256 trước khi giải nén. Đã tạo lại ZIP và xác nhận SHA-256 trùng gói đã kiểm. Từ thư mục giải nén có thể chạy `node --test products/larklink/m3/acceptance.test.mjs` để diễn tập bằng dữ liệu mẫu local. [Bản kê build](build-manifest.json)
+Use `archiveCommand` to recreate the ZIP and verify SHA-256. The rebuilt hash matched the tested package. From the extracted folder, run `node --test products/larklink/m3/acceptance.test.mjs` for the local rehearsal. [Build manifest](build-manifest.json)
 
-Các giá trị cần xác nhận với khách gồm đường HTTPS riêng và điều kiện kết nối, luồng và phiên bản backend, chính sách feed, người vận hành, cửa sổ endpoint/khóa, thời gian thăm dò và đầu mối hỗ trợ. AC-23 trên ứng dụng khách hiện **Chưa kiểm**. Ký đơn và kết nối staging theo lệnh mở nhận đơn của Founder và lịch khách. [Kế hoạch triển khai M3](../../../Functions/Larklink%20Feed%20Policy%20Check/BUILD_PLAN_FEED_POLICY_CHECK.md)
+Confirm the private HTTPS route, staging flow and backend version, policy, operator, endpoint and key window, polling timeouts, and support contact with the client. Client AC-23 remains Not checked. Signing and staging follow Founder authorization and client scheduling. [M3 build plan](../../../Functions/Larklink%20Feed%20Policy%20Check/BUILD_PLAN_FEED_POLICY_CHECK.md)

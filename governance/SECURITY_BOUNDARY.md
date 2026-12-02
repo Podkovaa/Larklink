@@ -1,21 +1,21 @@
-# Ranh giới bảo mật Larklink
+# Larklink Security Boundary
 
-## Nguồn dữ liệu và giới hạn truy cập
+## Data sources and access limits
 
-- Pilot đọc feed Ethereum theo yêu cầu bằng các phép tra cứu đã định nghĩa. Chỉ gửi tham số cần thiết để đọc feed đến RPC công cộng. Giữ tên khách, hồ sơ, số dư nhập để định giá, địa chỉ hệ thống riêng và thông tin xác thực ở trong ranh giới đã được duyệt.
-- API phục vụ khách (INT-01): cấp khóa API theo từng khách; payload yêu cầu (mã yêu cầu, mã chính sách, tham số feed) là dữ liệu khách — chỉ lưu trong kho hồ sơ, không commit vào Git. Log API loại thông tin khách trước khi xuất bằng chứng.
-- Ví thu (QĐ-08): chỉ địa chỉ ví được ghi trong tài liệu chào bán; khóa và seed phrase không đưa vào Git hay kênh trao đổi của dự án.
-- Mã nguồn và hồ sơ phân tích trong repo dùng dữ liệu mẫu hoặc đã ẩn danh. Tài liệu gốc của khách lưu ở nơi được phép truy cập. Cấp quyền tối thiểu theo hồ sơ và kiểm tra quyền xem trước khi phục vụ nhiều khách trên portal.
-- Kỹ sư CRE nhận nguồn API và cách cấp quyền theo phạm vi khách đã chấp thuận. Đưa thông tin xác thực qua kênh quản lý secret phù hợp. Loại bỏ token, header nhạy cảm và dữ liệu khách trước khi xuất bằng chứng hoặc log.
-- Phạm vi pilot gồm đọc feed, API tiếp nhận yêu cầu của khách (INT-01, chỉ đọc) và mô phỏng CRE. Bất kỳ thao tác ghi on-chain, mở rộng truy cập, thu phí tự động hoặc triển khai môi trường thật được quyết định riêng.
+- The pilot reads Ethereum feeds on demand using defined lookups. Send only the parameters needed to read the feed to public RPC providers. Keep client names, request records, valuation balances, private system addresses, and credentials within the approved boundary.
+- The client API (INT-01) uses a separate key for each client. Request payloads include client data such as request IDs, policy IDs, and feed parameters. Store them in the approved request store. Remove client information from API logs before exporting evidence.
+- Collection wallets (QĐ-08) may disclose the wallet address in sales material. Keep private keys and seed phrases out of Git and project messaging channels.
+- Use sample or anonymized data in source and analysis files. Keep original client documents in approved storage. Grant only the access needed for the request. Verify viewing permissions before using a portal with multiple clients.
+- CRE engineers receive API sources and access instructions within the scope approved by the client. Share credentials through the appropriate secret store. Remove tokens, sensitive headers, and client data before exporting evidence or logs.
+- The pilot covers feed reads, the read-only client API (INT-01), and CRE simulation. On-chain writes, broader access, automated payments, and production deployment require separate decisions.
 
-## Khi dữ liệu hoặc hạ tầng lỗi
+## Data and infrastructure failures
 
-| Tình huống | Xử lý |
-|---|---|
-| Không đọc được RPC hoặc feed | Ghi nhận lỗi nguồn, giữ bản ghi lần chạy và chuyển sang rà soát hoặc chạy lại với cấu hình đã cho phép |
-| Feed quá hạn hoặc dữ liệu sai đơn vị | Gắn trạng thái phù hợp. Để trống giá trị định giá hoặc ghi kết luận so ngưỡng chưa xác định |
-| Thiếu bằng chứng hoặc không rõ phạm vi nguồn cung | Ghi câu hỏi cần xác minh và chuyển cho người vận hành trước khi tuyên bố đã đối chiếu đủ bảo chứng |
-| Kết quả đã gửi cần sửa | Tạo phiên bản mới, ghi lý do và liên kết bản đã gửi |
+| Situation | Handling |
+| --- | --- |
+| RPC or feed is unreadable | Record the source error, retain the run record, and route it to review or an approved retry. |
+| Feed is stale or the unit is wrong | Assign the appropriate status. Leave valuation empty or mark the threshold result undetermined. |
+| Evidence is missing or the supply scope is unclear | Record the open question and route it to the operator before confirming collateral sufficiency. |
+| A delivered result needs correction | Issue a new version, record the reason, and link the original delivery. |
 
-Trước khi mở quyền cho khách hoặc phát hành, kiểm tra tách dữ liệu, ranh giới kết nối, các ca lỗi và khả năng truy lại bằng chứng bàn giao. [Quyền Founder](FOUNDER_AUTHORITY.md) · [Truy vết hồ sơ](ARTIFACT_LINEAGE.md)
+Before granting client access or releasing a build, verify data separation, connection boundaries, failure scenarios, and delivery evidence traceability. [Founder authority](FOUNDER_AUTHORITY.md) · [Artifact lineage](ARTIFACT_LINEAGE.md)

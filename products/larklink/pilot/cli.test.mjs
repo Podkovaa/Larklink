@@ -95,7 +95,7 @@ test('installed larklink CLI: resume, AC-23, delivery, segregated VND reconcilia
   assert.deepEqual(await command('pilot', 'status', id), parallel[0]);
   await assert.rejects(command('df', 'apply', await fixture('different-profile', {
     ...plan, intake: { ...plan.intake, profile: { ...profile, customer: 'another-customer' } },
-  })), /Đầu vào khác/);
+  })), /Input differs/);
   const agree = { orderId: order, signedRef: 'SIGNED-CLI-SAMPLE', connectionRef: 'LOCAL-CLI-SAMPLE',
     opensAt: windowAt(-60_000), expiresAt: windowAt(3600_000) };
   const service = await fixture('service', {
@@ -120,16 +120,16 @@ test('installed larklink CLI: resume, AC-23, delivery, segregated VND reconcilia
     pollIntervalMs: 2000, requestTimeoutMs: 3000, operationTimeoutMs: 12000, maxPostAttempts: 2 };
   env.LARKLINK_OPS_KEY = operator;
   const beforeReady = await command('df', 'status', id);
-  const ready = await fixture('ready', { reason: 'Cho phép gọi từ ứng dụng mẫu', expectedRevision: beforeReady.revision });
+  const ready = await fixture('ready', { reason: 'Allow the sample application to call the API', expectedRevision: beforeReady.revision });
   assert.equal((await command('df', 'action', id, 'ready', ready)).state, 'ready');
   await assert.rejects(command('df', 'action', id, 'ready', ready), /expectedRevision/);
   const checks = [['normal', 'meets_policy'], ['stale', 'stale'], ['rpc', 'unreadable'], ['configuration', 'config_mismatch']];
   for (const [code, expected] of checks) {
     mode = code;
     const action = code === 'normal' ? 'proceed' : 'needs_review';
-    const row = { code, status: 'passed', expected: action, actual: action, confirmedBy: 'Kỹ sư mẫu',
+    const row = { code, status: 'passed', expected: action, actual: action, confirmedBy: 'Sample engineer',
       artifactRef: 'LOCAL-EVIDENCE-' + code, origin: 'controlled',
-      check: { idempotencyKey: 'CLI-' + code, readyReason: 'Chạy ca ' + code } };
+      check: { idempotencyKey: 'CLI-' + code, readyReason: 'Run scenario ' + code } };
     const scenario = { requestId: id, feed: feedConfig, cases: [row] };
     if (code === 'normal') {
       const invalid = { ...scenario, cases: [{ ...row, artifactRef: '' }] };
@@ -146,8 +146,8 @@ test('installed larklink CLI: resume, AC-23, delivery, segregated VND reconcilia
   }
   assert.deepEqual((await command('df', 'status', compare)).runs, []);
   const report = await fixture('report-actions', { requestId: id, report: {
-    draft: { reason: 'Đã chạy đủ bốn ca' }, approve: { reason: 'Đã rà soát' },
-    deliver: { reason: 'Đã giao bản mẫu', recipient: 'Kỹ sư mẫu', reference: 'DELIVERED-CLI' },
+    draft: { reason: 'All four scenarios ran' }, approve: { reason: 'Reviewed' },
+    deliver: { reason: 'Sample report delivered', recipient: 'Sample engineer', reference: 'DELIVERED-CLI' },
   } });
   const delivered = await command('df', 'apply', report);
   assert.equal(delivered.state, 'delivered');
@@ -165,20 +165,20 @@ test('installed larklink CLI: resume, AC-23, delivery, segregated VND reconcilia
     bankRef, creditedVnd, creditedAt: windowAt(0), actor: 'Finance fixture',
   });
   assert.equal((await ledger('open', technical, id, fee)).status, 'pending');
-  const close = await fixture('close', { reason: 'Đã đối soát', actor: 'supplied-but-ignored' });
+  const close = await fixture('close', { reason: 'Reconciled', actor: 'supplied-but-ignored' });
   env.LARKLINK_OPS_KEY = founder;
-  await assert.rejects(command('df', 'close', id, finance, close), /Cần thực thu VND/);
+  await assert.rejects(command('df', 'close', id, finance, close), /The VND receipts must match/);
   const first = await readReceipt('BANK-CLI-1', 1_000_000);
   const second = await readReceipt('BANK-CLI-2', 2_000_000);
   assert.equal((await ledger('receive', order, first)).status, 'partial');
   assert.equal((await ledger('receive', order, first)).receivedVnd, 1_000_000);
   assert.equal((await ledger('receive', order, second)).status, 'matched');
-  await assert.rejects(command('df', 'close', id, finance, close), /liên kết bản báo cáo/);
+  await assert.rejects(command('df', 'close', id, finance, close), /link to the latest delivered report/);
   assert.equal((await ledger('link-report', technical, id, '1')).reports[0].runIds.length, 4);
 
   const rawClose = await fetch(startup.url + '/ops/requests/' + id + '/lifecycle/close', {
     method: 'POST', headers: { authorization: 'Bearer ' + founder, 'content-type': 'application/json' },
-    body: JSON.stringify({ revision: delivered.revision, reason: 'Thiếu xác nhận' }),
+    body: JSON.stringify({ revision: delivered.revision, reason: 'Confirmation missing' }),
   });
   assert.equal(rawClose.status, 409);
   await rawClose.body.cancel();

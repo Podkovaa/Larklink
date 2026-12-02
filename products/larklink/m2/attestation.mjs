@@ -29,6 +29,6 @@ export async function publishAttestation(ops, publisher, id, version, retry) {
     return confirmed && !confirmed.pending ? confirmed : ops.attestation(id, version);
   } catch (error) {
     if (error instanceof OpsError) throw error;
-    throw new OpsError('Chưa xác nhận được giao dịch. Kiểm lại trạng thái trước khi gửi lại.', 503);
+    throw new OpsError('The transaction could not be confirmed. Check its status before retrying.', 503);
   }
 }

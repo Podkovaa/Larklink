@@ -1,9 +1,18 @@
-# Hướng dẫn làm việc trong Larklink
+# Working in Larklink
 
-Sản phẩm hiện hành là **Larklink**, dịch vụ tích hợp và hỗ trợ Chainlink. Đọc [README](README.md), [định hướng hiện hành](governance/LARKLINK_SYSTEM_SPEC.md) và [kế hoạch triển khai](products/DEPLOYMENT_PLAN.md) trước khi thay đổi phạm vi hoặc mã. Dùng các mã chức năng trong [tài liệu phân rã](Functions/Larklink%20Feed%20Policy%20Check/FUNCTIONAL_DECOMPOSITION.md) để liên kết đặc tả, công việc và bằng chứng nghiệm thu.
+Larklink is an independent Chainlink integration and support service. Read the [README](README.md), [system specification](governance/LARKLINK_SYSTEM_SPEC.md), and [deployment plan](products/DEPLOYMENT_PLAN.md) before changing scope or code. Use the function IDs in the [functional decomposition](Functions/Larklink%20Feed%20Policy%20Check/FUNCTIONAL_DECOMPOSITION.md) to link specifications, implementation, and acceptance evidence.
 
-- Founder chốt phạm vi, ngân sách và phát hành. Agent có thể phân tích, đề xuất, triển khai và kiểm thử trong phạm vi được giao.
-- Bắt đầu với CORE-01, CORE-02 và DF-01. Chốt đầu vào, đầu ra, ngoại lệ và ca nghiệm thu trước khi triển khai một chức năng.
-- Dùng dữ liệu mẫu hoặc đã ẩn danh trong repo. Giữ thông tin xác thực và hồ sơ khách hàng thật trong nơi lưu được phép truy cập. Lưu kết quả đã rà soát theo phiên bản và mã hồ sơ.
-- Pilot đọc feed Ethereum theo yêu cầu. Khi nguồn lỗi, dữ liệu thiếu hoặc quá hạn, hiển thị trạng thái phù hợp và chuyển xử lý cho người vận hành. Quy trình CRE ghi rõ hồ sơ chuẩn bị, kết quả mô phỏng và trạng thái triển khai.
-- Tuân thủ [ranh giới bảo mật](governance/SECURITY_BOUNDARY.md), [quyền Founder](governance/FOUNDER_AUTHORITY.md) và [quy tắc truy vết](governance/ARTIFACT_LINEAGE.md).
+## Project language
+
+- Use English for new and updated specifications, source comments, issues, PRs, runbooks, test descriptions, fixtures, and release notes.
+- Use English for UI copy and accessibility labels, CLI help, human-readable API messages, templates, and customer deliverables, including PDF and JSON reports and the AC-23 appendix. Keep machine-readable keys, IDs, status codes, and interfaces stable.
+- Author sample data and operator-entered report narrative in English. Preserve names, submitted source data, and original evidence verbatim. Keep released and delivered artifacts with their original bytes, hashes, IDs, and version history. Use a new version when issuing a translation of an existing deliverable.
+- Verify English wording and layout for every new or changed customer export during acceptance. Include the generated PDF, JSON, and appendix wherever the function produces them.
+
+## Scope and evidence
+
+- The Founder determines scope, budget, and release. Agents may analyze, propose, implement, and test within the assigned scope.
+- Start with CORE-01, CORE-02, and DF-01. Agree on inputs, outputs, exceptions, and acceptance scenarios before implementing a function.
+- Use sample or anonymized data in the repository. Store credentials and actual customer records in approved storage. Record reviewed results by version and request ID.
+- The pilot reads Ethereum feeds on demand. When a source fails or data is missing or stale, surface the corresponding status and route the case to the operator. Record CRE preparation, simulation results, and deployment status.
+- Follow the [security boundary](governance/SECURITY_BOUNDARY.md), [Founder authority](governance/FOUNDER_AUTHORITY.md), and [artifact lineage](governance/ARTIFACT_LINEAGE.md).

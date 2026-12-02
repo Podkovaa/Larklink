@@ -1,183 +1,183 @@
-# Đặc tả tiếp nhận và nghiệm thu feed pilot Larklink
+# Larklink Pilot Intake and Feed Acceptance Specification
 
-**Phiên bản 0.2 · CORE-01 · CORE-02 · DF-01 · Chờ Founder duyệt phạm vi pilot**
+**Version 0.2 · CORE-01 · CORE-02 · DF-01 · Pilot scope pending Founder approval**
 
-Larklink cần tiếp nhận một yêu cầu nghiệm thu, ghi nhận phạm vi đã thống nhất và truy lại được từ yêu cầu tới từng lần đọc và bản bàn giao. Ca đầu tiên dùng **Chainlink ETH/USD trên Ethereum Mainnet**. Người vận hành Larklink nhập hồ sơ và rà soát đầu ra. Kỹ sư dùng phần tiêu chí nghiệm thu để viết đặc tả đọc feed và báo cáo ở bước kế tiếp.
+Larklink receives an acceptance request, records the agreed scope, and traces the request through each read to the delivered report. The initial scenario uses **Chainlink ETH/USD on Ethereum Mainnet**. The operator records the request and reviews the deliverables. Engineers use these acceptance criteria to specify feed reads and reports.
 
-Gói DF trả phí là **nghiệm thu cùng kỹ sư khách (guided acceptance)** trên một feed và một luồng ứng dụng. Khách cấp môi trường thử, phiên bản ứng dụng và kỹ sư phối hợp. Larklink thiết kế ma trận, quan sát hành vi thực tế, đối chiếu với hành vi khách mong đợi và bàn giao bằng chứng từng ca. Bài **Chỉ kiểm feed** dưới đây dùng để thử nội bộ. Thiếu môi trường khách thì ghi **Chưa kiểm**, yêu cầu bổ sung và giữ mở phần nghiệm thu ứng dụng.
+Paid DF is guided acceptance with the client's engineer for one feed and one application flow. The client provides a test environment, application version, and engineer. Larklink designs the matrix, compares observed and expected behavior, and delivers evidence per scenario. Use the feed-only case for internal testing. When the client environment is unavailable, mark application acceptance **Not checked**, request the missing input, and keep it open.
 
-## CORE 01 Tiếp nhận yêu cầu
+## CORE 01 Request intake
 
-### Vai trò
+### Roles
 
-| Vai trò | Trách nhiệm |
-|---|---|
-| Người yêu cầu phía khách | Nêu mục đích dùng feed, phạm vi cần kiểm, thời điểm mong muốn và xác nhận các thông tin nghiệp vụ |
-| Người vận hành Larklink | Lập hồ sơ, kiểm tra thông tin, yêu cầu bổ sung, chốt phạm vi, giao người xử lý và xác nhận bản bàn giao |
-| Người thực hiện | Đọc feed trong phạm vi đã chốt, lưu bằng chứng, ghi nhận lỗi và đưa kết quả vào rà soát |
-| Founder | Duyệt phạm vi pilot và các trường hợp mở rộng hoặc phát sinh chi phí. Trong pilot, Founder có thể kiêm người vận hành hoặc người thực hiện |
+| Role | Responsibilities |
+| --- | --- |
+| Client requester | State the intended feed use, scope, desired date, and confirm business inputs. |
+| Larklink operator | Create the request, validate information, request clarification, agree on scope, assign work, and confirm the delivered version. |
+| Implementer | Read the feed within scope, save evidence, record errors, and submit results for review. |
+| Founder | Approve pilot scope, scope expansion, and additional expense. The Founder may also act as operator or implementer during the pilot. |
 
-### Dữ liệu và quy tắc tiếp nhận
+### Intake fields and rules
 
-| Trường | Khi tạo hồ sơ Mới | Điều kiện trước khi Sẵn sàng |
-|---|---|---|
-| Khách hàng hoặc mã khách | Bắt buộc | Xác định được bên yêu cầu và bên nhận kết quả. Dữ liệu trong repo dùng mã mẫu hoặc đã ẩn danh |
-| Tên hoặc vai trò người liên hệ và kênh phản hồi | Bắt buộc | Có nơi gửi câu hỏi và xác nhận phạm vi. Thông tin liên hệ thật lưu ở nơi được phép truy cập |
-| Dịch vụ và yêu cầu ngắn | Bắt buộc | Chọn **Nghiệm thu Data Feeds** và ghi câu hỏi cần trả lời |
-| Mục đích sử dụng và người đọc báo cáo | Có thể bổ sung sau | Ghi quyết định mà báo cáo hỗ trợ và ai sẽ dùng kết quả |
-| Phạm vi kiểm | Có thể bổ sung sau | Ghi bài thử nội bộ hoặc gói DF cùng khách. Với gói trả phí cần tên luồng, phiên bản ứng dụng, môi trường thử, người phối hợp và hành vi mong đợi khi feed lỗi |
-| Feed, mạng, cặp và ngưỡng độ mới | Có thể chọn cấu hình mẫu | Xác nhận phiên bản cấu hình DF-01. Với ca ETH/USD mẫu, ghi rõ khách hoặc người phụ trách pilot đã chấp thuận ngưỡng |
-| Đầu ra và người nhận | Có thể bổ sung sau | Chốt báo cáo cần giao và bên được quyền nhận |
-| Ngày mong muốn | Tùy chọn | Ghi ngày và múi giờ nếu khách yêu cầu hạn giao. Giữ riêng với ngày Larklink đã cam kết |
-| Tài liệu và quyền sử dụng | Khi có tài liệu | Ghi tham chiếu nguồn, phạm vi được dùng và nơi lưu có quyền truy cập. Dùng feed công khai cho ca mẫu |
+| Field | At creation | Before Ready |
+| --- | --- | --- |
+| Client or client ID | Required | Identify who requests and receives the results. Use sample or anonymized IDs in Git. |
+| Contact name or role and response channel | Required | Confirm where to send questions and scope for approval. Keep real contact information in approved storage. |
+| Service and short request | Required | Select **Data Feed acceptance** and state the question to answer. |
+| Intended use and report audience | May be added later | Record the decision the report supports and who uses the result. |
+| Test scope | May be added later | Specify internal rehearsal or guided acceptance. For paid work, record the flow, application version, test environment, engineer, and expected behavior on feed failure. |
+| Feed, network, pair, and freshness threshold | Sample configuration allowed | Confirm the DF-01 configuration version and the client or pilot owner who approved the threshold. |
+| Output and recipient | May be added later | Confirm which report to deliver and who may receive it. |
+| Desired date | Optional | Record the requested date and time zone separately from Larklink's commitment. |
+| Documents and permission | When available | Record the source, authorized use, and permitted storage. Use a public feed for the sample. |
 
-Chuỗi toàn khoảng trắng được xem là thiếu. Hệ thống giao một mã hồ sơ ổn định sau khi tạo thành công. Nếu thông tin tối thiểu còn thiếu, giữ dữ liệu nhập trong biểu mẫu để sửa và hiển thị trường cần bổ sung. Nếu hồ sơ đã tạo mà thiếu dữ liệu để chạy, đưa vào **Cần bổ sung** kèm câu hỏi cụ thể.
+Treat whitespace-only input as missing. Assign a stable request ID after creation. If minimum data is missing, retain form entries and identify the fields to complete. For an existing request that lacks data to run, mark it **Needs input** and record specific questions.
 
-Đề xuất để Founder duyệt trước khi báo khách: giao báo cáo trong **3 ngày làm việc** kể từ khi hai bên xác nhận Sẵn sàng. Người vận hành ghi ngày giao theo lịch và múi giờ đã thỏa thuận. Khi chờ đầu vào của khách, ghi thời điểm dừng, báo khách và xác nhận lại ngày giao lúc nhận đủ. Chính sách lưu/xóa theo CORE-05 trong [phân rã chức năng](FUNCTIONAL_DECOMPOSITION.md).
+Proposed for Founder approval before quoting the client, deliver within **three business days** after both parties confirm Ready. Record the committed date in the agreed calendar and time zone. When blocked by client input, record when work paused, notify the client, and reconfirm the date once the input arrives. [CORE-05 retention and deletion](FUNCTIONAL_DECOMPOSITION.md)
 
-### Mẫu tiếp nhận có thể sao chép
+### Copyable intake template
 
 ```text
-Khách hàng hoặc mã khách
-Người liên hệ hoặc vai trò
-Kênh phản hồi
-Dịch vụ
-Yêu cầu ngắn
-Mục đích sử dụng và người đọc báo cáo
-Phạm vi kiểm và phần nằm ngoài phạm vi thỏa thuận
-Mạng, cặp dữ liệu và địa chỉ feed
-Nguồn heartbeat, ngày kiểm, heartbeat (giây), deviation, giới hạn nghiệp vụ, maxAgeSec và người duyệt
-Môi trường và phiên bản ứng dụng, kỹ sư khách, hành vi mong đợi từng ca
-Đầu ra và người nhận
-Ngày mong muốn, ngày cam kết, lịch làm việc và múi giờ
-Thỏa thuận lưu/xóa dữ liệu và nơi nhận yêu cầu xóa
-Tham chiếu tài liệu và quyền truy cập nếu có
-Người vận hành, người thực hiện và người rà soát
-Tham chiếu xác nhận phạm vi
+Client or client ID
+Contact or role
+Response channel
+Service
+Short request
+Intended use and report audience
+Test scope and exclusions
+Network, data pair, and feed address
+Heartbeat source, lookup date, heartbeat seconds, deviation, business limit, maxAgeSec, and approver
+Environment and application version, client engineer, and expected behavior per scenario
+Deliverable and recipient
+Requested date, committed date, working calendar, and time zone
+Retention and deletion agreement and deletion contact
+Document and access references, where applicable
+Operator, implementer, and reviewer
+Scope approval reference
 ```
 
-### Hồ sơ mẫu đã điền
+### Completed sample request
 
-| Trường | Dữ liệu minh họa |
-|---|---|
-| Khách và liên hệ | PILOT-001, Product Lead, pilot@example.com |
-| Dịch vụ và mục đích | Nghiệm thu Data Feeds. Xác nhận một cấu hình ETH/USD trước khi đưa vào bảng giá tham khảo |
-| Phạm vi | Chỉ kiểm feed. Kết quả dùng để rà soát kỹ thuật trước launch. Các ca trong ứng dụng khách ghi Chưa kiểm |
-| Feed và độ mới | Ethereum Mainnet, ETH/USD, cấu hình DF-01 dưới đây, fixture nội bộ ETH-USD-TEST-7200 |
-| Bàn giao | Báo cáo một lần đọc, cấu hình, mốc quan sát và danh sách ca đã kiểm. Người nhận là Product Lead |
-| Xác nhận | Bản ghi xác nhận phạm vi của người phụ trách pilot. Người vận hành và người rà soát có thể là cùng một người, với hai vai trò ghi rõ |
+| Field | Sample value |
+| --- | --- |
+| Client and contact | PILOT-001, Product Lead, pilot@example.com |
+| Service and purpose | Data Feed acceptance. Confirm one ETH/USD configuration before use in a reference price display. |
+| Scope | Feed only for technical review before launch. Mark client application scenarios Not checked. |
+| Feed and freshness | Ethereum Mainnet, ETH/USD, the configuration below, and fixture ETH-USD-TEST-7200. |
+| Delivery | Report one observation, configuration, observation time, and tested scenarios to the Product Lead. |
+| Confirmation | Scope approval from the pilot owner. The operator and reviewer may be the same person. Record both roles. |
 
-## CORE 02 Vòng đời hồ sơ
+## CORE 02 Request lifecycle
 
-Hồ sơ mô tả **công việc đang ở bước nào**. Lần chạy mô tả **điều gì đã xảy ra trong một lần xử lý**. Một hồ sơ có thể có nhiều lần chạy và nhiều phiên bản báo cáo. Kết quả từng lần chạy được giữ để người rà soát kiểm tra lại.
+A request records the stage of the work. A run records what happened on one attempt. A request may have several runs and report versions. Retain each result for review.
 
-### Chuyển trạng thái hồ sơ
+### Request transitions
 
-| Từ | Đến | Ai chuyển và điều kiện |
-|---|---|---|
-| Chưa có hồ sơ | **Mới** | Người vận hành tạo với các thông tin tối thiểu của CORE-01 |
-| Mới hoặc Sẵn sàng hoặc Chờ rà soát | **Cần bổ sung** | Người vận hành ghi nội dung cần bổ sung, người cần phản hồi và lý do |
-| Mới hoặc Cần bổ sung | **Sẵn sàng** | Người vận hành xác nhận đầy đủ dữ liệu, cấu hình, phạm vi và người thực hiện. Lưu phiên bản đầu vào sử dụng cho lần chạy |
-| Sẵn sàng | **Đang xử lý** | Người thực hiện khởi chạy với phiên bản cấu hình đã chốt và ghi mã lần chạy |
-| Đang xử lý | **Chờ rà soát** | Người thực hiện kết thúc lần chạy và lưu kết quả hoặc bằng chứng lỗi. Lần chạy kết thúc kể cả khi feed quá hạn hoặc RPC lỗi |
-| Chờ rà soát | **Sẵn sàng** | Người vận hành quyết định thử lại, ghi lý do. Nếu thay đổi phạm vi hoặc cấu hình, xác nhận lại đầu vào trước khi chạy |
-| Chờ rà soát | **Đã bàn giao** | Người vận hành duyệt phiên bản báo cáo, xác nhận phạm vi kết luận và lưu người nhận, thời điểm, kênh hoặc tham chiếu bàn giao |
-| Mới, Cần bổ sung, Sẵn sàng, Đang xử lý hoặc Chờ rà soát | **Hủy** | Khách rút yêu cầu, người vận hành ghi người yêu cầu, thời điểm, lý do và xử lý phần việc theo hợp đồng. Nếu đang chạy, chặn khởi chạy mới và chờ lần đang chạy kết thúc hoặc ghi lỗi trước khi chốt Hủy |
-| Mới, Cần bổ sung hoặc Sẵn sàng | **Từ chối** | Người vận hành ghi lý do ngoài phạm vi hoặc thiếu điều kiện phục vụ và tham chiếu phản hồi cho khách |
-| Đã bàn giao | **Đóng** | Người vận hành ghi xác nhận của khách hoặc căn cứ hết thời hạn phản hồi trong hợp đồng |
-| Đã bàn giao | **Chờ rà soát** | Người vận hành mở lại với lý do và tạo bản nháp mới liên kết báo cáo đã gửi. Nếu phải chạy lại, chuyển tiếp qua Sẵn sàng |
+| From | To | Actor and condition |
+| --- | --- | --- |
+| No request | **New** | The operator creates the request with the CORE-01 minimum fields. |
+| New, Ready, or Awaiting review | **Needs input** | The operator records what is missing, who should respond, and why. |
+| New or Needs input | **Ready** | The operator confirms inputs, configuration, scope, and assignee. Save the input version used by the run. |
+| Ready | **Processing** | The implementer starts with the approved configuration and records the run ID. |
+| Processing | **Awaiting review** | The implementer finalizes the run and saves either the result or failure evidence. This includes stale and RPC failure cases. |
+| Awaiting review | **Ready** | The operator approves another run and records why. Confirm updated scope or configuration before running. |
+| Awaiting review | **Delivered** | The operator approves the report version and scope of conclusions, then records recipient, time, and delivery channel or reference. |
+| New, Needs input, Ready, Processing, or Awaiting review | **Cancelled** | The client withdraws. The operator records who requested cancellation, when, why, and contractual handling. Block new runs and finalize any active run or record its failure before cancellation. |
+| New, Needs input, or Ready | **Rejected** | The operator records the scope or prerequisites that prevent service and the client response reference. |
+| Delivered | **Closed** | The operator records client confirmation or the contract basis for the response period having elapsed. |
+| Delivered | **Awaiting review** | The operator records why the request is reopening and creates a new draft linked to the delivered report. Return to Ready if a new run is needed. |
 
-Hủy, Từ chối và Đóng là trạng thái cuối. Nhu cầu mới tạo hồ sơ mới liên kết mã cũ. Lưu người chuyển, thời điểm UTC và lý do, giữ lịch sử theo thời hạn lưu. Chỉ cho phép các đường chuyển trong bảng. Nếu điều kiện không đạt, hiển thị lý do và giữ nguyên dữ liệu. Nếu cùng một hồ sơ được thao tác từ hai phiên bản khác nhau, yêu cầu tải lại trạng thái mới trước khi sửa để tránh ghi đè. Với phạm vi pilot, một hồ sơ có tối đa một lần chạy đang xử lý. Thao tác gửi lặp từ cùng lần khởi chạy không tạo bản ghi thứ hai. Phép kiểm mới trong cùng hồ sơ tạo mã lần chạy riêng khi người vận hành xác nhận Sẵn sàng. Quy tắc khóa và thử lại qua API theo [INT-01 và PLT-02](INT-01_PLT-04_SPEC.md#2-plt-02--idempotency-chạy-mới-và-khôi-phục).
+Cancelled, Rejected, and Closed are terminal. Create a linked request for new work. Record the actor, UTC time, and reason for each transition and retain the history under the retention policy. Allow only the transitions above. If conditions are unmet, show the reason and retain the current data. Reject stale revisions and ask the operator to reload. The pilot permits one active run per request. Repeating a start operation creates a single record. A new check gets a new run ID after the operator marks the request Ready. [INT-01 and PLT-02](INT-01_PLT-04_SPEC.md)
 
-### Kết quả lần chạy và bằng chứng
+### Run results and evidence
 
-| Nhóm | Dữ liệu cần giữ |
-|---|---|
-| Hồ sơ | Mã hồ sơ, khách hoặc mã khách, dịch vụ, trạng thái, phiên bản đầu vào, người phụ trách |
-| Lần chạy | Mã lần chạy, mã hồ sơ, cấu hình dùng, người chạy, bắt đầu và kết thúc, trạng thái thực thi, kết luận quan sát (có thể trống) và lý do. Khi chạy lại có tham chiếu tới lần trước |
-| Báo cáo | Mã hồ sơ, phiên bản báo cáo, các lần chạy và bằng chứng được dùng, phạm vi, kết luận và phần chưa kiểm |
-| Rà soát và bàn giao | Người thực hiện, người duyệt, người nhận, mốc UTC, kênh bàn giao và lý do chỉnh sửa nếu có |
+| Record | Required data |
+| --- | --- |
+| Request | Request ID, client or client ID, service, status, input version, and owner |
+| Run | Run and request IDs, configuration, actor, start and end times, execution status, optional observation result, and reason. Link retries to the previous run. |
+| Report | Request ID, report version, runs, evidence, scope, conclusions, and unchecked scenarios |
+| Review and delivery | Implementer, reviewer, recipient, UTC time, delivery channel, and any revision reason |
 
-CORE-02 lưu hai trường riêng. `runStatus` mô tả thực thi, `observationResult` mô tả kết luận DF. Mỗi lần chạy bắt đầu ở **Đang chạy** và chỉ kết thúc một lần.
+Store `runStatus` for execution and `observationResult` for the DF outcome. A run starts as Running and is finalized once.
 
-| runStatus | observationResult | Điều kiện |
-|---|---|---|
-| Đang chạy | Trống | Chưa chốt bằng chứng |
-| Kết thúc | Đạt điều kiện mẫu | Đọc được, đúng cấu hình và đủ mới |
-| Kết thúc | Quá hạn | Có quan sát hợp lệ nhưng vượt ngưỡng |
-| Kết thúc | Cấu hình không phù hợp | Xác định được sai mạng, proxy hoặc decimals |
-| Kết thúc | Dữ liệu không hợp lệ | Nguồn đã trả lời nhưng dữ liệu vi phạm quy tắc |
-| Lỗi hệ thống | Không đọc được | RPC timeout hoặc lỗi nguồn làm phép đọc thất bại, lưu log đã lọc |
-| Lỗi hệ thống | Trống | Tiến trình dừng hoặc lưu bằng chứng thất bại trước khi chốt. Khi khôi phục, người vận hành đối chiếu log và ghi lỗi theo mã lần chạy |
+| Execution status | Observation result | Condition |
+| --- | --- | --- |
+| Running | Empty | Evidence has yet to be finalized. |
+| Completed | Meets policy | Readable, correctly configured, and fresh. |
+| Completed | Stale | Valid observation exceeds the threshold. |
+| Completed | Configuration mismatch | Wrong chain, proxy, or decimals. |
+| Completed | Invalid data | The source responded but the data violated a rule. |
+| System error | Unreadable | RPC timeout or source failure prevents a read. Store sanitized logs. |
+| System error | Empty | The process stopped or evidence storage failed before finalization. Reconcile logs on recovery and record the error by run ID. |
 
-Người vận hành có thể duyệt và gửi một báo cáo ghi nhận lỗi hoặc kết quả chưa xác định nếu đúng phạm vi đã thỏa thuận. Việc bàn giao báo cáo không thay đổi kết quả của lần chạy. Báo cáo đã gửi giữ nguyên phiên bản. Mọi chỉnh sửa tạo bản mới.
+Operators may approve a report documenting an error or undetermined result within the agreed scope. Delivery leaves the run result intact. Retain the delivered report version and issue revisions as new versions.
 
-## DF 01 Cấu hình và tiêu chí nghiệm thu feed
+## DF 01 Feed configuration and acceptance criteria
 
-### Cấu hình đề xuất cho pilot
+### Proposed pilot configuration
 
-| Mục | Giá trị |
-|---|---|
-| Mã cấu hình mẫu | ETH-USD-ETHEREUM v0.2 |
-| Mạng và chain ID | Ethereum Mainnet, **1** |
-| Tài sản và đồng định giá | ETH làm tài sản cơ sở, USD làm đồng định giá. Đơn vị là **USD trên 1 ETH** |
-| Địa chỉ Chainlink proxy | `0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419` |
-| Độ chính xác kỳ vọng | **8 chữ số thập phân**. Đối chiếu với giá trị đọc từ `decimals()` |
-| Chính sách độ mới | Mỗi hồ sơ có `maxAgeSec` nguyên dương, nguồn và phiên bản chính sách, người duyệt và mốc UTC. Fixture **ETH-USD-TEST-7200** dùng 7.200 giây riêng cho kiểm thử |
-| Dữ liệu bằng chứng | Chain ID, proxy, round ID, giá nguyên gốc, decimals, giá đã quy đổi, đơn vị, thời điểm feed cập nhật và thời điểm Larklink quan sát, block number/hash, endpoint RPC đã lọc, build ID, commit và SHA-256 gói đọc, phiên bản runtime, `runStatus`, `observationResult` và tham chiếu phản hồi gốc. Trường chưa lấy được khi lỗi để trống kèm lý do |
-| Môi trường pilot | Bản Windows hoặc môi trường web đã kiểm chứng đọc feed thành công. Phép đọc Ethereum chỉ dùng dữ liệu công khai |
+| Field | Value |
+| --- | --- |
+| Sample configuration ID | ETH-USD-ETHEREUM v0.2 |
+| Network and chain ID | Ethereum Mainnet, **1** |
+| Base and quote currency | ETH as the base asset and USD as quote. Unit is **USD per ETH**. |
+| Chainlink proxy address | `0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419` |
+| Expected precision | **8 decimals**, verified against `decimals()`. |
+| Freshness policy | Each request has a positive integer `maxAgeSec`, policy source and version, approver, and UTC timestamp. Fixture **ETH-USD-TEST-7200** uses 7,200 seconds for tests. |
+| Evidence | Chain ID, proxy, round ID, raw integer answer, decimals, scaled price, unit, update and observation times, block number and hash, sanitized RPC endpoint, build ID, commit and package SHA-256, runtime version, `runStatus`, `observationResult`, and raw response reference. Leave unavailable fields empty and record why. |
+| Pilot environment | Windows build or web environment with a verified feed read. Ethereum reads use public data. |
 
-Trước khi chuyển hồ sơ khách sang Sẵn sàng, đối chiếu đúng proxy và mạng trong danh mục chính thức. Lưu heartbeat tính bằng giây, deviation, nguồn và thời điểm tra. Chọn `maxAgeSec = min(heartbeatSec + graceSec, businessMaxSec)` với dung sai không âm và giới hạn nghiệp vụ do khách duyệt. Nếu nghiệp vụ đòi nhanh hơn heartbeat, trình khách xác nhận cách ứng dụng xử lý trong khoảng feed có thể hợp lệ theo lịch nhưng đã quá cũ cho họ. Thiếu căn cứ hoặc xác nhận thì chuyển **Cần bổ sung**. Mức 120 phút chỉ là fixture để thử hai phía của ranh giới. Mỗi feed VAL/RES có chính sách riêng. [Địa chỉ và thông số Price Feeds](https://docs.chain.link/data-feeds/price-feeds/addresses) · [Cơ chế heartbeat và deviation](https://docs.chain.link/architecture-overview/architecture-decentralized-model)
+Verify the proxy and chain in the official directory before marking a client request Ready. Record heartbeat in seconds, deviation, source, and lookup time. Set `maxAgeSec = min(heartbeatSec + graceSec, businessMaxSec)` with a nonnegative grace period and client-approved business limit. If the business limit is shorter than heartbeat, agree on application behavior for the interval when the feed may be on schedule but too old for the client. Mark the request **Needs input** if the supporting data or approval is missing. The 120-minute threshold is for boundary testing. VAL and RES have individual feed policies. [Price Feed addresses and parameters](https://docs.chain.link/data-feeds/price-feeds/addresses) · [Heartbeat and deviation](https://docs.chain.link/architecture-overview/architecture-decentralized-model)
 
-### Quy tắc kết luận
+### Evaluation rules
 
-1. Xác nhận mạng và proxy thuộc cấu hình đã chốt. So địa chỉ theo giá trị hex của địa chỉ, không phân biệt hoa thường sau khi địa chỉ hợp lệ. Chain ID hoặc proxy sai dẫn đến **Cấu hình không phù hợp**. Nếu không lấy được chain ID hoặc dữ liệu feed do RPC lỗi, ghi **Không đọc được**.
-2. Khi nguồn đọc trả dữ liệu, kiểm tra độ chính xác của feed. Decimals khác cấu hình dẫn đến **Cấu hình không phù hợp**. Thiếu trường cần thiết, giá gốc nhỏ hơn hoặc bằng 0, thời điểm cập nhật bằng 0 hoặc nằm sau thời điểm quan sát dẫn đến **Dữ liệu không hợp lệ**. Lưu lý do, tránh xuất giá đó như giá hợp lệ.
-3. Với quan sát hợp lệ, quy đổi giá theo `answer / 10^decimals`. Giữ giá gốc và decimals để kiểm lại. So độ mới bằng **giây**, tính từ `observedAt − updatedAt`, trong đó `observedAt` lấy từ đồng hồ của môi trường chạy sau khi nhận dữ liệu. Lưu cả hai mốc theo UTC. Nếu độ tuổi **lớn hơn `maxAgeSec` của phiên bản đã duyệt**, kết luận **Quá hạn**. Khi bằng hoặc thấp hơn ngưỡng, kết luận **Đạt điều kiện mẫu**.
-4. Báo cáo ghi kết luận cho lần quan sát cụ thể, cấu hình và ngưỡng đã dùng, giờ quan sát, giờ feed cập nhật và kết quả từng ca ứng dụng (ghi **Chưa kiểm** nếu thiếu bằng chứng). Khi nguồn lỗi, ghi thiếu quan sát hợp lệ cho lần chạy đó. Khi dữ liệu quá hạn, có thể giữ số trả về làm bằng chứng với nhãn **Quá hạn**.
+1. Verify the configured chain and proxy. Compare validated addresses by hex value regardless of case. An incorrect chain or proxy is **Configuration mismatch**. An RPC failure that prevents chain or feed reads is **Unreadable**.
+2. Validate decimals. A mismatch is **Configuration mismatch**. Missing fields, a nonpositive raw answer, a zero update time, or an update time after observation are **Invalid data**. Record the reason and exclude the value from valid observations.
+3. For valid data, scale the price using `answer / 10^decimals`. Keep the raw answer and decimals. Compute age in **seconds** as `observedAt − updatedAt`, where the runtime records `observedAt` after receiving the data. Store both times in UTC. An age **greater than `maxAgeSec`** for the approved version is **Stale**. At or below the threshold, the result is **Meets policy**.
+4. Record the result for the specific observation, configuration and threshold, observation and update times, and application outcome per scenario. Mark missing application evidence **Not checked**. On source failure, record that the run lacks a valid observation. A stale value may be retained as evidence with the **Stale** label.
 
-[Chainlink Data Feeds API](https://docs.chain.link/data-feeds/api-reference) · [Cách đọc Data Feeds ngoài blockchain](https://docs.chain.link/data-feeds/using-data-feeds)
+[Chainlink Data Feeds API](https://docs.chain.link/data-feeds/api-reference) · [Read Data Feeds off-chain](https://docs.chain.link/data-feeds/using-data-feeds)
 
-### Bộ ca nghiệm thu
+### Acceptance cases
 
-Với fixture ETH-USD-TEST-7200, dữ liệu cố định cho các ca độ mới là `observedAt = 2026-11-27T03:30:00Z`. Trong ca số hợp lệ, dùng `answer = 234567890123` và `decimals = 8`, tương ứng **2.345,67890123 USD/ETH**. Đây là giá mẫu để kiểm phép tính.
+Use `observedAt = 2026-11-27T03:30:00Z` for the ETH-USD-TEST-7200 freshness fixtures. A valid `answer = 234567890123` with `decimals = 8` scales to **2,345.67890123 USD/ETH**.
 
-| Mã ca | Thao tác hoặc dữ liệu thử | Kết quả mong đợi |
-|---|---|---|
-| **AC-01** | Tạo hồ sơ với khách, vai trò liên hệ, kênh phản hồi, dịch vụ và yêu cầu ngắn | Tạo một mã hồ sơ với trạng thái Mới. Có thể bổ sung các trường còn lại |
-| **AC-02** | Tạo hồ sơ với dịch vụ bỏ trống hoặc yêu cầu chỉ có khoảng trắng | Hiển thị trường cần nhập, giữ dữ liệu đã nhập và chưa tạo mã hồ sơ |
-| **AC-03** | Chuyển hồ sơ Mới khi chưa xác nhận ngưỡng hoặc phạm vi | Từ chối chuyển Sẵn sàng. Người vận hành có thể chọn Cần bổ sung và ghi câu hỏi |
-| **AC-04** | Bổ sung đầy đủ, xác nhận phạm vi và chốt cấu hình ETH/USD | Chuyển Sẵn sàng và lưu phiên bản đầu vào cho lần chạy |
-| **AC-05** | Bắt đầu từ hồ sơ Sẵn sàng, rồi gửi lại cùng thao tác | Hồ sơ Đang xử lý và có đúng một lần chạy |
-| **AC-06** | Dùng proxy mẫu, chain ID 1, giá và decimals hợp lệ, `updatedAt = 2026-11-27T02:30:00Z` | Đạt điều kiện mẫu, giữ giá gốc, giá quy đổi và hai mốc thời gian |
-| **AC-07** | Dùng `updatedAt = 2026-11-27T01:30:00Z` | Độ tuổi đúng 7.200 giây. Đạt điều kiện mẫu |
-| **AC-08** | Dùng `updatedAt = 2026-11-27T01:29:59Z` | Độ tuổi 7.201 giây. Quá hạn, giữ quan sát với nhãn rõ |
-| **AC-09** | RPC trả chain ID khác 1, hoặc địa chỉ hợp lệ nhưng khác proxy đã chốt | Cấu hình không phù hợp. Ghi trường sai và dừng kết luận giá |
-| **AC-10** | Địa chỉ mẫu được nhập bằng chữ thường; hoặc đọc decimals khác 8 | Địa chỉ chữ thường khớp với proxy mẫu. Decimals khác 8 dẫn đến Cấu hình không phù hợp |
-| **AC-11** | Thử riêng giá bằng 0, giá âm, thiếu trường, timestamp bằng 0 và timestamp trong tương lai | Mỗi ca ghi Dữ liệu không hợp lệ, nêu lý do và không xuất giá như quan sát hợp lệ |
-| **AC-12** | RPC đã chọn timeout hoặc trả lỗi | Không đọc được. Giữ lỗi và đưa hồ sơ sang Chờ rà soát. Không điền giá bằng 0 hay dùng giá của lần trước |
-| **AC-13** | Sau một lần lỗi, người vận hành chấp thuận thử lại | Có lần chạy mới liên kết lần trước. Kết quả lỗi cũ vẫn truy được |
-| **AC-14** | Từ Chờ rà soát, cố bàn giao khi chưa có phiên bản báo cáo được duyệt | Giữ trạng thái Chờ rà soát và chỉ ra thông tin bàn giao còn thiếu |
-| **AC-15** | Duyệt và bàn giao báo cáo của ca Đạt, Quá hạn hoặc Không đọc được | Lưu đúng kết luận, phạm vi, người nhận và thời điểm. Ở bài nội bộ, các ca ứng dụng khách ghi Chưa kiểm |
-| **AC-16** | Mở lại một báo cáo đã gửi để sửa | Giữ bản đã gửi và thời điểm bàn giao. Tạo bản nháp mới có lý do và tham chiếu phiên bản trước |
-| **AC-17** | Cập nhật trạng thái từ một bản hồ sơ cũ | Yêu cầu tải lại trạng thái mới và không ghi đè lên cập nhật hiện hành |
-| **AC-18** | Đọc proxy thật trong môi trường đã chọn cho pilot | Ghi chain ID, proxy, decimals, round ID và hai mốc UTC. Kết luận đúng theo độ mới tại lúc chạy. Nếu môi trường lỗi, ghi chưa đạt điều kiện triển khai trên môi trường đó |
-| **AC-19** | Khách rút yêu cầu, kể cả khi đang xử lý | Ghi lý do, người yêu cầu và giờ UTC. Chờ lần chạy đang hoạt động chốt trạng thái, chuyển Hủy và chặn chạy mới |
-| **AC-20** | Từ chối yêu cầu ngoài phạm vi hoặc đóng hồ sơ đã bàn giao | Kiểm tra trạng thái nguồn và căn cứ theo bảng. Yêu cầu phát sinh liên kết hồ sơ mới |
-| **AC-21** | Dùng cùng dữ liệu 601 giây tuổi cho hai hồ sơ có ngưỡng đã duyệt 600 và 900 giây | Cả hai lần đều Kết thúc. Lần đầu Quá hạn, lần sau Đạt điều kiện mẫu. Thiếu chính sách thì chặn Sẵn sàng |
-| **AC-22** | Từ mã hồ sơ, người rà soát lấy đúng gói đọc và tái xử lý bằng chứng đã lưu | Đối chiếu hash, phiên bản cấu hình, block và giờ quan sát gốc. Giá, tuổi và kết luận trùng báo cáo. Thiếu thành phần phải ghi rõ phần chưa tái lập |
-| **AC-23** | Trên staging khách, chạy ca giá hợp lệ, quá hạn, lỗi RPC và sai cấu hình với kỹ sư khách | Mỗi dòng có phiên bản app, đầu vào, kỳ vọng đã duyệt, hành vi thực tế, log hoặc ảnh, kết quả và người xác nhận. Kết luận quan sát tách riêng với kết quả ứng dụng. Thiếu môi trường thì ghi Chưa kiểm |
-| **AC-24** | RPC timeout và tiến trình dừng trước khi có dữ liệu là hai ca riêng | Cả hai có runStatus Lỗi hệ thống. Ca RPC ghi Không đọc được. Ca tiến trình dừng để trống kết luận và có bản ghi khôi phục |
+| Case | Action or test data | Expected result |
+| --- | --- | --- |
+| **AC-01** | Create a request with client, contact role, response channel, service, and short request. | A new ID and New status. Other fields can be added. |
+| **AC-02** | Omit the service or submit whitespace as the request. | Identify missing fields and retain form input. No request ID is assigned. |
+| **AC-03** | Try to move a New request without an approved threshold or scope. | Ready is blocked. The operator may mark Needs input and record questions. |
+| **AC-04** | Supply missing information, confirm scope, and approve the ETH/USD configuration. | Mark Ready and save the input version for the run. |
+| **AC-05** | Start a Ready request and repeat the same operation. | Processing with exactly one run. |
+| **AC-06** | Use the sample proxy, chain ID 1, valid price and decimals, and `updatedAt = 2026-11-27T02:30:00Z`. | Meets policy. Keep the raw and scaled price and both timestamps. |
+| **AC-07** | Use `updatedAt = 2026-11-27T01:30:00Z`. | Age 7,200 seconds. Meets policy. |
+| **AC-08** | Use `updatedAt = 2026-11-27T01:29:59Z`. | Age 7,201 seconds. Stale, with the observation retained and labeled. |
+| **AC-09** | RPC returns a chain ID other than 1 or a valid address different from the approved proxy. | Configuration mismatch. Identify the field and withhold the price conclusion. |
+| **AC-10** | Enter the sample address in lowercase or return decimals other than 8. | Lowercase address matches. Unexpected decimals produce Configuration mismatch. |
+| **AC-11** | Independently test a zero price, negative price, missing field, zero timestamp, and future timestamp. | Each is Invalid data. Include the reason and exclude it from valid observations. |
+| **AC-12** | The selected RPC times out or returns an error. | Unreadable. Retain the error and move to Awaiting review. Leave price empty. |
+| **AC-13** | Operator approves retry after a failed run. | New run links to the failed run. The original result remains available. |
+| **AC-14** | Attempt delivery from Awaiting review before a report version is approved. | Keep Awaiting review and show what is missing for delivery. |
+| **AC-15** | Approve and deliver a Meets policy, Stale, or Unreadable report. | Record conclusion, scope, recipient, and time. Internal rehearsals mark client scenarios Not checked. |
+| **AC-16** | Reopen a delivered report to revise it. | Keep the delivered version and time. Create a linked draft with a reason. |
+| **AC-17** | Update status from an obsolete request revision. | Require reload and preserve the latest update. |
+| **AC-18** | Read the live proxy in the selected pilot environment. | Record chain ID, proxy, decimals, round ID, and both UTC times. Evaluate freshness at the read time. Record unsuccessful environment validation if the read fails. |
+| **AC-19** | Client withdraws, including during processing. | Record reason, requester, and UTC time. Finalize the active run before marking Cancelled and prevent new runs. |
+| **AC-20** | Reject out-of-scope work or close a delivered request. | Validate the previous state and grounds. Link subsequent work to a new request. |
+| **AC-21** | Evaluate a 601-second observation against approved limits of 600 and 900 seconds. | Both runs complete. The first is Stale and the second Meets policy. Missing policy blocks Ready. |
+| **AC-22** | Reviewer retrieves the exact read package and replays saved evidence by request ID. | Verify hash, configuration version, block, and original observation time. Price, age, and outcome match. Record what cannot be replayed if inputs are missing. |
+| **AC-23** | On client staging, run valid price, stale price, RPC error, and configuration mismatch with the client's engineer. | Each row records application version, input, approved expectation, actual behavior, log or screenshot, result, and confirmer. Record the application result separately from the feed result. Mark missing staging evidence Not checked. |
+| **AC-24** | Test RPC timeout separately from process interruption before data is available. | Both produce System error. RPC timeout is Unreadable. Process interruption has an empty observation result and recovery record. |
 
-Chạy các ca AC-06 đến AC-11 bằng dữ liệu cố định để kiểm quy tắc, rồi chạy AC-18 để xác nhận kết nối thật. Chạy AC-18 trên bản định giao có truy vết. Nếu pilot dùng build Windows có người vận hành, lưu bằng chứng từ build đó. Đường gọi từ staging cần bằng chứng riêng trước khi bàn giao INT-01. [Hiện trạng bản mẫu](../../products/larklink/README.md)
+Run AC-06 through AC-11 with fixed input, then use AC-18 to verify live connectivity. Run AC-18 on the traceable delivery build. If the pilot operator uses a Windows build, save evidence from that build. Client staging ingress needs its own evidence before INT-01 delivery. [Prototype status](../../products/larklink/README.md)
 
-## Những quyết định cần chốt trước khi implement
+## Decisions before implementation
 
-| Quyết định | Giá trị đề xuất hoặc bằng chứng cần có |
-|---|---|
-| Phạm vi nghiệm thu và ngưỡng | Founder duyệt gói cùng khách và phạm vi một luồng. Kỹ sư và khách duyệt ngưỡng theo feed, phiên bản ứng dụng và hành vi mong đợi trước khi chạy |
-| Nơi chạy và nơi lưu | Chốt nguồn mã và bản phát hành theo bước 1 kế hoạch triển khai. Chọn môi trường đọc đã kiểm chứng và nơi lưu hồ sơ có kiểm soát quyền. Xác nhận ai được đọc, sửa và duyệt |
-| Báo cáo chuẩn | Duyệt một mẫu có kết luận, bằng chứng, phần chưa kiểm và thông tin bàn giao |
-| Đầu vào triển khai tiếp | DF-02 dùng cấu hình và bộ dữ liệu quan sát. DF-03 dùng ma trận ca. DF-04 dùng mẫu báo cáo và phiên bản bàn giao |
+| Decision | Proposed value or required evidence |
+| --- | --- |
+| Acceptance scope and threshold | Founder approves guided acceptance for one flow. The client and engineer approve the feed-specific threshold, application version, and expected behavior before the run. |
+| Runtime and storage | Confirm source and build under deployment step 1. Use a verified read environment and access-controlled storage. Identify who may view, edit, and approve. |
+| Report template | Approve a template with conclusions, evidence, unchecked scenarios, and delivery details. |
+| Downstream input | DF-02 uses configuration and observation fixtures. DF-03 uses the scenario matrix. DF-04 uses the report template and delivery version. |
 
-Các ca trong bảng là tiêu chí dự kiến cho việc triển khai. Lưu bằng chứng thực tế của từng ca theo [quy tắc truy vết](../../governance/ARTIFACT_LINEAGE.md). Mã công việc và phạm vi tổng thể nằm trong [phân rã chức năng](FUNCTIONAL_DECOMPOSITION.md) và [kế hoạch triển khai](../../products/DEPLOYMENT_PLAN.md).
+The cases above define implementation acceptance. Record observed evidence for each case. [Artifact lineage](../../governance/ARTIFACT_LINEAGE.md) · [Functional decomposition](FUNCTIONAL_DECOMPOSITION.md) · [Deployment plan](../../products/DEPLOYMENT_PLAN.md)

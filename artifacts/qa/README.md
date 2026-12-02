@@ -1,3 +1,3 @@
-# qa/
+# Quality Assurance
 
-QA Report, regression results, execution simulation (tạo bởi QA Agent).
+Acceptance matrices, test results, and verified evidence. Dated logs, delivered reports, and build packages are historical records and retain their original bytes.

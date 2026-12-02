@@ -1,44 +1,44 @@
-# Nghiệm thu kỹ thuật M2 · Larklink Feed Policy Check
+# Larklink Feed Policy Check M2 Acceptance
 
-**01/12/2026 · Hoàn tất nghiệm thu nội bộ · Chi mới 0 đồng.** Bản dựng Windows local dùng Node.js v24.15.0, SQLite và Python ReportLab. Đã chạy **17/17** bài, gồm bốn bài M2 và 13 bài hồi quy M0–M1. [Quyết định chuyển M2](../../product/2026-12-01_LARKLINK_M2_APPROVAL.md) · [Log TAP](acceptance-results.tap)
+**1 December 2026 · Internal acceptance completed · VND 0 new spend.** Windows local with Node.js v24.15.0, SQLite, and Python ReportLab. **17/17** passed, four M2 tests and 13 M0–M1 regressions. [M2 approval](../../product/2026-12-01_LARKLINK_M2_APPROVAL.md) · [TAP log](acceptance-results.tap)
 
-## PLT-03 và CORE-03 · Màn hình và báo cáo
+## PLT-03 and CORE-03 · Ops and reports
 
-Màn hình nội bộ hiển thị hồ sơ, trạng thái, lần chạy, ngoại lệ, phiên bản báo cáo và đối soát mẫu. Khóa Chỉ xem cho phép đọc trạng thái và lần chạy. Khóa Vận hành cho phép xuất báo cáo, ghi sổ và chuyển trạng thái. Đã kiểm quyền qua HTTP và tải PDF qua Chrome.
+Ops displayed requests, status, runs, exceptions, report versions, and sample reconciliation. Read-only keys could view status and runs. Operator keys could export, record reconciliation, and change status. HTTP permissions and Chrome PDF download were verified.
 
-Hồ sơ mẫu `HS-M2-20261201-001` đi qua đủ bốn ca giá hợp lệ, quá hạn, lỗi RPC và sai cấu hình. Thao tác bàn giao khi thiếu duyệt bị chặn theo AC-14. Bản bàn giao v1 lưu người duyệt, người nhận, giờ UTC và tham chiếu theo AC-15. Khi mở lại theo AC-16, bản nháp v2 dẫn về v1 và bản xuất JSON/PDF v1 giữ nguyên byte. Bốn kết quả trên ứng dụng khách ghi **Chưa kiểm**. [Báo cáo JSON v1](delivered-report.json) · [Báo cáo PDF v1](delivered-report.pdf)
+Sample `HS-M2-20261201-001` covered valid price, stale, RPC error, and configuration mismatch. AC-14 blocked delivery without approval. AC-15 delivered v1 with reviewer, recipient, UTC time, and reference. AC-16 reopened as v2 while preserving the exact v1 JSON and PDF bytes. All client application results were Not checked. The links below are original historical exports. [JSON v1](delivered-report.json) · [PDF v1](delivered-report.pdf)
 
-## AC-22 · Tái lập từ bằng chứng gốc
+## AC-22 · Replay original evidence
 
-Từ mã hồ sơ và mã lần chạy, đối chiếu SHA-256 gói đọc, dùng đúng snapshot chính sách và chạy lại dữ liệu nguồn tại block và giờ quan sát ban đầu. Ca mẫu tái lập đúng **2.345,67890123 USD/ETH**, tuổi **3.600 giây** và kết luận `meets_policy`. Bài kiểm cũng xác nhận báo thiếu khi mất giờ quan sát và từ chối gói sai hash.
+Using request and run ID, verify the package SHA-256 and replay the approved policy snapshot and source data at the original block and time. The sample reproduced **2,345.67890123 USD/ETH**, **3,600 seconds**, and `meets_policy`. Missing observation time was detected and a mismatched package was rejected.
 
-Chạy thêm bản ghi AC-18 thật của M0 bằng gói khôi phục từ đúng commit M0. Kết quả khớp **1.658,34313338 USD/ETH**, tuổi **1.668 giây** và `meets_policy`. Cả hai lượt dùng phản hồi đã lưu. [Kết quả AC-22](AC-22-replay.json) · [Dữ liệu gốc bốn lần chạy mẫu](report-run-evidence.json) · [Lượt tái lập M0](AC-22-M0-replay.json)
+Replay of the original M0 AC-18 with the matching M0 package reproduced **1,658.34313338 USD/ETH**, **1,668 seconds**, and `meets_policy`. Both replays used stored responses. [AC-22](AC-22-replay.json) · [Original four-run data](report-run-evidence.json) · [M0 replay](AC-22-M0-replay.json)
 
-## INT-03 · Đối soát mẫu
+## INT-03 · Sample reconciliation
 
-Đơn `DF-M2-SAMPLE-001` có một nghĩa vụ phí với tham chiếu **115 USDT** và chứng từ mẫu **3.000.000 VND**. Gửi lặp giữ một lần chạy. Phép kiểm mới và thử lại có mã riêng và vẫn thuộc cùng nghĩa vụ. Sổ đã chặn nghĩa vụ trùng, chứng từ trùng và số tiền lệch. [Sổ đối soát mẫu](INT-03-sample.json)
+Order `DF-M2-SAMPLE-001` recorded one fee with reference **115 USDT** and sample receipt **VND 3,000,000**. Repetition preserved one run. New checks and retries had distinct IDs under the same fee. Duplicate obligations and receipts and mismatched amounts were blocked. [Sample ledger](INT-03-sample.json)
 
-## CORE-05 · Lưu, xóa và khôi phục
+## CORE-05 · Retention, deletion, and restore
 
-Diễn tập với đồng hồ giả lập. Sau Đóng, quyền API của hồ sơ bị thu hồi. Tại ngày 89 hồ sơ còn trong kho. Tại ngày 90 tác vụ xóa hồ sơ kỹ thuật, lần chạy, khóa idempotency và các bản xuất trong kho, đồng thời ghi nhật ký xóa độc lập. Khôi phục từ bản sao trước khi xóa trả lại hồ sơ còn hạn và áp lại nhật ký để loại hồ sơ đã xóa. Chứng từ mẫu vẫn truy được sau khi xóa kỹ thuật và sau khi phục hồi. Bản sao hết hạn đúng 30 ngày kể từ khi tạo và bị xóa khỏi danh mục phục hồi. Đã kiểm từ chối ghép sai sổ lưu giữ với kho và ghi tham chiếu duyệt khi diễn tập xóa sớm. [Nhật ký diễn tập](CORE-05-drill.json)
+With a simulated clock, closing revoked request API access. On day 89 the record remained. At day 90 maintenance removed the technical request, runs, idempotency keys, and stored exports and wrote an independent deletion log. Restoration kept eligible records and reapplied prior deletions. Sample bank receipts survived technical deletion and restore. Backups expired 30 days after creation and were removed from the restore catalog. The rehearsal rejected a retention ledger from another store and logged early-deletion approval. [Rehearsal log](CORE-05-drill.json)
 
-## Chạy bản dựng
+## Run the build
 
-Chạy `archiveCommand` trong bản kê, đối chiếu SHA-256 rồi giải nén vào `source`. Đặt bản kê ở thư mục cha. Dùng Node có `node:sqlite` và Python có ReportLab. Đặt `LARKLINK_M2_PYTHON` nếu cần chọn Python khác. PDF dùng Arial của Windows. Có thể chỉ định đường dẫn hai font TrueType hỗ trợ tiếng Việt bằng `LARKLINK_M2_FONT` và `LARKLINK_M2_FONT_BOLD`. [Bản kê build](build-manifest.json)
+Run `archiveCommand`, verify the package SHA-256, and extract into `source` with the manifest in its parent. Use Node with `node:sqlite` and Python with ReportLab. Set `LARKLINK_M2_PYTHON` to override Python. The historical Windows build used Arial. `LARKLINK_M2_FONT` and `LARKLINK_M2_FONT_BOLD` can override the TrueType fonts to cover its original text. [Build manifest](build-manifest.json)
 
-Từ `source`, dùng quy trình tạo hồ sơ mẫu và khởi động API trong tài liệu M1, với bản kê M2. Khởi động riêng màn hình vận hành bằng `node products/larklink/m2/main.mjs ../runs.sqlite serve 4322`, dùng cùng tệp SQLite. Nạp hai khóa local riêng biệt vào `LARKLINK_M2_OPERATOR_KEY` và `LARKLINK_M2_VIEWER_KEY`. Mỗi khóa cần tối thiểu 32 ký tự thuộc nhóm chữ, số, gạch dưới hoặc gạch ngang. Mở [màn hình local](http://127.0.0.1:4322) sau khi khởi động. [Hướng dẫn tạo hồ sơ và chạy API](../2026-12-01_LARKLINK_M1/README.md#dựng-lại-và-chạy-local)
+From `source`, follow the [M1 sample and API setup](../2026-12-01_LARKLINK_M1/README.md#rebuild-and-run-locally) with the M2 manifest. Start Ops separately with `node products/larklink/m2/main.mjs ../runs.sqlite serve 4322` and the same SQLite file. Load `LARKLINK_M2_OPERATOR_KEY` and `LARKLINK_M2_VIEWER_KEY` with distinct keys of at least 32 ASCII letters, digits, underscores, or hyphens. Open [local Ops](http://127.0.0.1:4322).
 
-Để tái lập một lần chạy đã lưu, dùng lệnh sau với ZIP đúng bản kê của chính lần chạy.
+Replay a run with the ZIP matching that run's manifest.
 
 ```powershell
 node products/larklink/m2/main.mjs ../runs.sqlite replay <request-id> <run-id> <build-zip>
 ```
 
-### Vận hành lưu giữ
+### Retention operations
 
-Dùng một thư mục sao lưu có phân quyền, ngoài Git, với sổ xóa riêng khỏi tệp dữ liệu được sao lưu. Xác nhận quyền truy cập thư mục trên Windows trước khi lưu hồ sơ thật. Bản xuất nằm trong kho kỹ thuật đi cùng lịch xóa hồ sơ. Khi có bản sao đã tải xuống hay chuyển cho người nhận, ghi nhận và xử lý theo phạm vi quyền đã thỏa thuận. Hồ sơ tài chính theo lịch lưu riêng.
+Use an access-controlled backup folder outside Git and a deletion ledger separate from the backed-up database. Verify OS permissions before storing actual records. Technical exports follow request retention. Record and handle downloaded or forwarded copies according to the agreed permissions. Financial records follow a separate schedule.
 
-Các lệnh dưới đây dùng chung tệp và thư mục. Chạy `maintain` trong đợt bảo trì hằng ngày sau khi dừng các tiến trình đang giữ kho. Trước khi xóa sớm, ghi căn cứ thẩm quyền, nghĩa vụ giữ lại, phạm vi bản sao và tham chiếu phê duyệt. Lệnh `restore` xuất vào tệp mới để người vận hành kiểm tra trước khi dùng phục vụ.
+Use the same database and directory for the commands below. Stop processes holding the technical store before daily `maintain`. For early deletion, document authority, retention obligations, backup scope, and approval reference. `restore` writes a new file for operator review before use.
 
 ```powershell
 $entry = 'products/larklink/m2/main.mjs'

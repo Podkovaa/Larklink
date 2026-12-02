@@ -1,3 +1,3 @@
-# security/
+# Security
 
-Security Report, secret management & credential boundary spec (tạo bởi Security Agent).
+Access reviews, integration data boundaries, and log sanitization evidence.

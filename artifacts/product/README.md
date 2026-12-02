@@ -1,3 +1,3 @@
-# product/
+# Product Records
 
-PRD snapshots, pricing & packaging decisions (tạo bởi Product Agent).
+Product requirements snapshots, scope approvals, pricing, and packaging decisions.

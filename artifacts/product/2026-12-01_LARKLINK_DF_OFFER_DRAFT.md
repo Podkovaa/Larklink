@@ -1,37 +1,37 @@
-# Nội dung chào bán gói nghiệm thu Data Feed của Larklink
+# Larklink Data Feed Acceptance Offer
 
-**Phiên bản v0.1 · 01/12/2026 · Founder đã duyệt nội dung · Chào trực tiếp**
+**Template v0.1 · 1 December 2026 · English translation of the Founder-approved direct outreach copy**
 
-## Bản chào gửi khách
+## Client offer
 
-### Kiểm một Chainlink Data Feed trên staging trước khi phát hành
+### Validate a Chainlink Data Feed in staging before launch
 
-Larklink là đơn vị tích hợp và hỗ trợ kỹ thuật độc lập. Trong gói nghiệm thu DF, kỹ sư của anh/chị cùng Larklink kiểm **ETH/USD trên Ethereum Mainnet** trong một luồng staging do đội chọn. Mục tiêu là xác nhận ứng dụng dùng giá khi dữ liệu đáp ứng chính sách đã thống nhất và xử lý đúng khi giá quá hạn, RPC lỗi hoặc cấu hình feed sai.
+Larklink provides independent Chainlink integration and technical support. In a DF acceptance session, your engineer works with Larklink to validate **ETH/USD on Ethereum Mainnet** in one staging flow you choose. We check that your application uses the price when it meets the agreed policy and responds as expected when data is stale, the RPC fails, or the feed configuration is wrong.
 
-**Phạm vi gói** gồm một feed, một luồng staging và một buổi làm việc cùng kỹ sư. Hai bên chốt nguồn feed, đơn vị, ngưỡng độ mới và hành vi mong đợi trước khi chạy bốn ca.
+**Scope.** One feed, one staging flow, and one session with your engineer. Before running the four scenarios, we agree on the feed source, unit, freshness threshold, and how your application should respond.
 
-**Bàn giao** gồm endpoint HTTPS để backend staging gọi lại trong thời hạn hai bên thống nhất, hướng dẫn kết nối, và báo cáo kèm ma trận bốn ca. Mỗi ca có kết quả API, hành vi quan sát trên ứng dụng và tham chiếu bằng chứng khi có. Báo cáo ghi rõ ca còn thiếu bằng chứng và các việc cần xử lý trước khi đội quyết định phát hành.
+**Deliverables.** You receive an HTTPS endpoint your staging backend can call during the agreed access window, connection instructions, and a report with the four-scenario acceptance matrix. The matrix records the API result, observed application behavior, and available supporting evidence. The report identifies unchecked scenarios and outstanding work so your team can make its release decision.
 
-**Phí dịch vụ** tham chiếu khoảng **115 USDT** (khoảng **3.000.000 VND**). Báo giá ghi số VND, thuế áp dụng và lịch thanh toán theo đơn. Thanh toán bằng **chuyển khoản VND**.
+**Fee.** The pilot reference fee is about **115 USDT** (approximately **VND 3,000,000**). Your quote specifies the VND amount, applicable tax, and payment schedule for the order. Payment is by **VND bank transfer**.
 
-Nếu muốn xem luồng của đội có phù hợp với gói DF, anh/chị có thể gửi mô tả ngắn về cách ứng dụng dùng ETH/USD, mốc dự kiến phát hành và đầu mối kỹ thuật để hai bên chốt lịch.
+To see whether the session fits your release plan, send a brief description of how your application uses ETH/USD, your target release date, and your technical contact.
 
-## Tin nhắn mở đầu
+## Introductory email
 
-**Tiêu đề** · Kiểm ETH/USD trên staging trước khi phát hành
+**Subject** · Validate ETH/USD in staging before launch
 
-Chào anh/chị [Tên],
+Hi [Name],
 
-Nếu đội đang dùng Chainlink ETH/USD trên Ethereum, Larklink có gói nghiệm thu DF để cùng kỹ sư của đội kiểm một luồng staging. Buổi làm việc đi qua bốn ca gồm giá hợp lệ, quá hạn, RPC lỗi và sai cấu hình. Đội nhận endpoint để gọi lại cùng báo cáo có bằng chứng và danh sách việc cần xử lý trước khi phát hành.
+If your team uses Chainlink ETH/USD on Ethereum, Larklink can work with your engineer to validate one staging flow. We cover a valid price, a stale price, an RPC error, and a configuration mismatch. You receive an endpoint you can call again and a report with evidence and follow-up actions for your release decision.
 
-Nếu phù hợp với kế hoạch của đội, anh/chị cho em xin tên luồng staging và đầu mối kỹ thuật để hai bên trao đổi phạm vi.
+If this fits your plans, please share the staging flow and the name of your technical contact so we can agree on scope.
 
-[Tên người gửi]
+[Sender name]
 
 Larklink
 
-## Điểm áp dụng khi mở nhận đơn
+## Checks before taking orders
 
-- Chốt thị trường và người gửi theo khách được chọn. Bản này dùng tiếng Việt và tên Chainlink để mô tả nguồn dữ liệu. Rà soát hình ảnh hoặc tuyên bố thương hiệu trước khi công bố. [Tài sản và hướng dẫn thương hiệu Chainlink](https://chain.link/brand-assets)
-- Xác nhận số VND, hiệu lực báo giá và thuế theo đơn. Nếu chào theo bảng giá quốc tế, xác nhận cách áp dụng QĐ-10 và sàn giá tương ứng trước khi gửi. [Quyết định giá DF](../../products/DEPLOYMENT_PLAN.md#giá-chào-thử-và-doanh-thu)
-- Ghi tham chiếu lệnh mở nhận đơn của Founder theo QĐ-05. [Kế hoạch mở nhận đơn](../../products/DEPLOYMENT_PLAN.md#đánh-giá-kết-quả-pilot)
+- Confirm the target market and sender for the selected client. Use the Chainlink name to identify the data source. Review any imagery or brand claims before publication. [Chainlink brand assets and guidelines](https://chain.link/brand-assets)
+- Confirm the VND amount, quote validity, and tax. For international pricing, confirm how decision QĐ-10 and the applicable price floor apply before sending the quote. [DF pricing decision](../../products/DEPLOYMENT_PLAN.md)
+- Record the Founder's authorization to accept orders under QĐ-05. [Pilot launch plan](../../products/DEPLOYMENT_PLAN.md)

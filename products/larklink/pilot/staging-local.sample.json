@@ -2,18 +2,18 @@
   "id": "HS-DF-E2E-SAMPLE",
   "customer": "CUSTOMER-E2E-SAMPLE",
   "intake": {
-    "contactRole": "Kỹ sư staging mẫu",
+    "contactRole": "Sample staging engineer",
     "contactChannel": "pilot@example.invalid",
-    "purpose": "Kiểm cách dùng ETH/USD trước khi phát hành",
-    "scope": "Một luồng staging local với dữ liệu mẫu",
-    "deliverable": "Endpoint, báo cáo JSON/PDF và phụ lục AC-23",
-    "recipient": "Đầu mối nhận mẫu",
-    "assignee": "Vận hành mẫu",
+    "purpose": "Verify how the application uses ETH/USD before release",
+    "scope": "One local staging flow with sample data",
+    "deliverable": "Endpoint, JSON and PDF reports, and AC-23 appendix",
+    "recipient": "Sample recipient",
+    "assignee": "Sample operator",
     "approvalRef": "SAMPLE-SCOPE-001",
-    "stagingFlow": "Ghi nhận một lần định giá mẫu",
+    "stagingFlow": "Record a sample valuation",
     "appVersion": "e2e-local-sample-v1",
     "environmentRef": "LOCAL-LOOPBACK",
-    "clientEngineer": "Kỹ sư mẫu",
+    "clientEngineer": "Sample engineer",
     "caseMatrixRef": "MATRIX-SAMPLE-V1",
     "retentionRef": "CORE05-SAMPLE"
   },
@@ -33,7 +33,7 @@
     "deviationPercent": 0.5,
     "graceSec": 3600,
     "businessMaxSec": 7200,
-    "approvedBy": "Vận hành mẫu",
+    "approvedBy": "Sample operator",
     "approvalRef": "SAMPLE-POLICY-001"
   }
 }

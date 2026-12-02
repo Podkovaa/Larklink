@@ -1,39 +1,37 @@
-# Các việc kế toán cần xác nhận cho đơn dịch vụ DF đầu tiên
+# Accounting Confirmations for the First DF Order
 
-**Phiên bản v0.1 · 01/12/2026 · Founder đã duyệt nội dung câu hỏi**
+**Template v0.1 · 1 December 2026 · English translation of the Founder-approved questions**
 
-Larklink dự kiến cung cấp dịch vụ nghiệm thu một Chainlink Data Feed trên staging, bàn giao endpoint, báo cáo và ma trận AC-23. Theo quyết định về giá dịch vụ DF, giá tham chiếu khoảng **115 USDT**, báo giá theo đơn ghi số VND và thanh toán bằng **chuyển khoản VND**. Cần xác nhận cách xử lý theo thị trường của khách đầu tiên, trong nước hoặc nước ngoài.
+Larklink plans to validate one Chainlink Data Feed in staging and deliver an endpoint, report, and AC-23 matrix. The DF reference fee is approximately **115 USDT**. The order quote specifies VND and the client pays by **VND bank transfer**. Confirm treatment for the first client's domestic or overseas market.
 
-## Hồ sơ Founder cung cấp qua kênh hạn chế quyền
+## Founder inputs through restricted channels
 
-- Thông tin đăng ký, mã số thuế, địa chỉ, người ký hoặc giấy ủy quyền và tài khoản dự kiến nhận tiền.
-- Loại khách dự kiến, nơi đăng ký, thông tin hóa đơn, nơi sử dụng dịch vụ và cách thanh toán qua ngân hàng. Dùng thông tin đủ để đánh giá đơn và lưu ở kho được phép.
-- Bản chào, mẫu hợp đồng và mô tả giao hàng gồm endpoint, báo cáo và ma trận AC-23. Nêu mốc dự kiến ký, giao, xác nhận nghiệm thu và thu tiền. [Bản chào](../product/2026-12-01_LARKLINK_DF_OFFER_DRAFT.md) · [Mẫu hợp đồng](2026-12-01_LARKLINK_DF_CONTRACT_DRAFT.md)
+- Registration, tax ID, address, signatory or authorization, and proposed receiving account.
+- Client type, registration jurisdiction, invoicing details, place of service use, and bank-payment method. Collect enough to assess the order and use approved storage.
+- Offer, contract template, endpoint, report, and AC-23 matrix. Identify expected dates for signing, delivery, acceptance, and payment. [Offer](../product/2026-12-01_LARKLINK_DF_OFFER_DRAFT.md) · [Contract](2026-12-01_LARKLINK_DF_CONTRACT_DRAFT.md)
 
-## Các xác nhận cần có bằng văn bản
+## Written confirmations
 
-| Hạng mục | Câu hỏi cần trả lời | Kết quả cần nhận |
-|---|---|---|
-| Chủ thể ký, xuất hóa đơn và nhận tiền | Chủ thể nào được dùng cho đơn này? Cần bổ sung đăng ký, thông tin ngành nghề, ủy quyền hoặc thiết lập hóa đơn trước mốc nào? Tên trên hợp đồng, hóa đơn và tài khoản nhận tiền cần khớp ra sao? | Tên pháp lý, mã số thuế, người ký, tài khoản được dùng và việc cần hoàn tất trước ký hoặc trước thu. |
-| Phân loại dịch vụ và thuế | Với gói nghiệm thu staging và bàn giao endpoint, phân loại dịch vụ và nghĩa vụ thuế nào áp dụng cho chủ thể và khách đã chọn? Với khách nước ngoài, điều kiện và bằng chứng về nơi sử dụng dịch vụ, thanh toán hoặc nghĩa vụ khấu trừ là gì? | Cách ghi tên dịch vụ, căn cứ, thuế suất hoặc cách tính, số tiền trước thuế và tổng thanh toán theo từng trường hợp đã xác nhận. |
-| Giá tham chiếu và quy đổi | Được trình bày mức tham chiếu 115 USDT ở kênh chào nào? Dùng nguồn quy đổi nào, chốt ở thời điểm nào khi phát hành chứng từ, và làm tròn ra sao? Khi báo giá, hợp đồng hoặc hóa đơn dùng VND, xử lý thế nào nếu tỷ giá thay đổi trước khi chốt? | Câu giá được phép dùng, cách chốt số VND, thời hạn báo giá, nguồn và mốc quy đổi để lưu lại. |
-| Hóa đơn và chứng từ nghiệm thu | Mốc lập hóa đơn tương ứng với ký, nhận tiền trước, hoàn thành hoặc giao theo từng phần là gì? Báo cáo và phụ lục AC-23 cần thêm trường hay xác nhận nào? Khi thay đổi giá, hủy, hoàn tiền hoặc sai hóa đơn thì dùng chứng từ gì? | Mốc lập hóa đơn, thông tin bắt buộc của hai bên, mẫu hoặc danh mục chứng từ, cách điều chỉnh và trách nhiệm thực hiện. |
-| Chuyển khoản và đối soát | Với khách đã chọn, họ có thể chuyển VND vào tài khoản dự kiến bằng cách nào? Ai chịu phí ngân hàng? Theo dõi tiền thiếu, thừa, trả từng phần hoặc hoàn tiền thế nào? Xác định khoản thực nhận theo chứng từ nào? | Hướng dẫn chuyển khoản, mẫu nội dung thanh toán, thời điểm ghi nhận, cách đối chiếu sao kê và xử lý chênh lệch. |
-| Thời hạn lưu và quyền truy cập | Hợp đồng, hóa đơn, chứng từ ngân hàng và bản nghiệm thu dùng cho kế toán cần giữ bao lâu? Phần nào của ma trận hoặc báo cáo phải lưu cùng chứng từ? | Lịch lưu riêng cho hồ sơ tài chính, người được xem hoặc chỉnh sửa và tài liệu tối thiểu phải giữ khi hồ sơ kỹ thuật hết hạn CORE-05. |
+| Topic | Questions | Required output |
+| --- | --- | --- |
+| Signing, invoicing, and collection entity | Which entity can take this order? What registration, business classification, delegation, or invoicing setup is needed and by when? How must names match on the agreement, invoice, and account? | Legal name, tax ID, signer, account, and actions before signing or receiving payment. |
+| Service classification and tax | What treatment applies to staging acceptance and delivery of an endpoint for these parties? For foreign clients, what place-of-use, payment evidence, and withholding obligations apply? | Service description, basis, rate or calculation, pretax amount, and total by confirmed scenario. |
+| Reference price and conversion | Where may 115 USDT be quoted? Which exchange rate source, time, and rounding rule apply? How do VND quotes, contracts, and invoices handle rate changes before confirmation? | Approved price wording, VND calculation, quote validity, and retained conversion source and time. |
+| Invoices and acceptance records | When is the invoice issued for signing, prepayment, completion, or partial delivery? Which report or AC-23 fields and signatures are needed? What records cover adjustments, cancellation, refunds, or incorrect invoices? | Invoice milestones, both parties' required data, templates or checklists, correction handling, and owner. |
+| Bank transfer and reconciliation | Can the selected client pay VND into the proposed account? Who pays bank fees? How are underpayment, overpayment, installment payment, and refunds recorded? What proves the amount received? | Transfer instructions and payment references, recognition date, statement reconciliation, and discrepancy handling. |
+| Retention and access | How long must contracts, invoices, bank evidence, and acceptance records be kept? Which matrix or report sections belong with the financial record? | Separate retention schedule and authorized viewers and editors. Identify minimum records retained after CORE-05 deletion. |
 
-Tham chiếu để kế toán chọn quy định áp dụng theo chủ thể và ngày giao dịch. [Nghị định 254/2026/NĐ-CP về hóa đơn điện tử và chứng từ điện tử](https://xaydungchinhsach.chinhphu.vn/toan-van-nghi-dinh-so-254-2026-nd-cp-ve-hoa-don-dien-tu-chung-tu-dien-tu-119260713164251972.htm) · [Văn bản hợp nhất 67/2026/VBHN-NĐ-BTC về thuế GTGT](https://vanban.chinhphu.vn/?classid=0&docid=220406&pageid=27160)
+Use these references to identify requirements for the entity and transaction date. [Decree 254/2026/NĐ-CP on electronic invoices and records](https://xaydungchinhsach.chinhphu.vn/toan-van-nghi-dinh-so-254-2026-nd-cp-ve-hoa-don-dien-tu-chung-tu-dien-tu-119260713164251972.htm) · [Consolidated VAT document 67/2026/VBHN-NĐ-BTC](https://vanban.chinhphu.vn/?classid=0&docid=220406&pageid=27160)
 
-## Sổ thực thu riêng và hồ sơ bàn giao
+## Separate receipts ledger and delivery records
 
-Theo quyết định của Founder, **ma trận AC-23 là phụ lục của báo cáo** và **sổ thực thu được lưu riêng, có phân quyền**. Dùng mã đơn để nối hồ sơ kỹ thuật với báo cáo và khoản thu. Sổ ghi một nghĩa vụ phí cho mỗi đơn DF và tham chiếu các lần chạy liên quan. Người đối soát xác nhận số thực nhận từ chứng từ ngân hàng.
+Attach AC-23 to the report. Keep the receipts ledger in separate restricted storage. Link the technical request, delivered report, and payment by order ID. Record one fee due per order and the associated runs. Reconcile the amount actually credited against bank evidence.
 
-| Trường sổ cần xác nhận | Nội dung |
-|---|---|
-| Tham chiếu | Mã đơn, mã hồ sơ, mã lần chạy hoặc tham chiếu báo cáo, mã hóa đơn và tham chiếu chứng từ ngân hàng |
-| Giá và nghĩa vụ phí | Giá tham chiếu, nguồn và thời điểm quy đổi nếu áp dụng, số VND trước thuế, thuế, tổng phải thu |
-| Thực thu | Số VND thực nhận, ngày ngân hàng ghi có, phí và chênh lệch nếu có, trạng thái đối soát |
-| Quyền và lịch lưu | Người ghi, người đối soát, người có quyền xem, nơi lưu và hạn lưu theo loại chứng từ |
+| Ledger fields | Content |
+| --- | --- |
+| References | Order ID, request ID, run or report reference, invoice ID, and bank receipt |
+| Price and fee due | Reference fee, applicable conversion source and time, VND before tax, tax, and total due |
+| Receipt | VND credited, bank credit date, fees or discrepancy where relevant, and reconciliation status |
+| Access and retention | Recorder, reconciliation operator, authorized viewers, storage, and retention by document type |
 
-Đầu ra cho Founder gồm **kết luận áp dụng cho đơn**, các điều khoản cần sửa trong hợp đồng và việc phải hoàn tất trước ký, trước thu hoặc trước lập hóa đơn. Ghi ngày xác nhận, người xác nhận và tham chiếu kết luận. Lưu kết luận, chứng từ và thông tin tài khoản ở kho hạn chế quyền.
-
-Mọi đề nghị thanh toán bằng USDT/LINK thuộc nhánh xác nhận riêng R-02. Điều kiện thu của hợp đồng dịch vụ DF này là chuyển khoản VND. [Bộ câu hỏi R-02](../../products/research/R-02_KETOAN_HOIDAP.md) · [Kế hoạch triển khai DF](../../products/DEPLOYMENT_PLAN.md)
+Give the Founder the conclusion applicable to the order, contract changes, and actions due before signing, collection, or invoicing. Record confirmation date, confirmer, and reference. Keep conclusions, records, and bank details in restricted storage. USDT/LINK requests require the separate R-02 review. [R-02 questions](../../products/research/R-02_KETOAN_HOIDAP.md) · [DF deployment plan](../../products/DEPLOYMENT_PLAN.md)

@@ -1,123 +1,123 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vận hành · Larklink</title>
+  <title>Operations · Larklink</title>
   <link rel="stylesheet" href="/operations.css">
   <script type="module" src="/operations.js"></script>
 </head>
 <body>
   <header class="top">
     <div class="brand"><span aria-hidden="true">L</span><strong>Larklink</strong></div>
-    <div class="top-actions"><span id="role"></span><button id="logout" type="button" hidden>Thoát</button></div>
+    <div class="top-actions"><span id="role"></span><button id="logout" type="button" hidden>Sign out</button></div>
   </header>
   <main>
-    <h1>Vận hành kiểm feed</h1>
+    <h1>Feed Check Operations</h1>
     <form id="login" class="panel login">
-      <label for="key">Khóa truy cập</label>
+      <label for="key">Access key</label>
       <input id="key" type="password" required autocomplete="off">
-      <button class="primary">Mở màn hình</button>
+      <button class="primary">Sign in</button>
     </form>
     <p id="notice" role="status" aria-live="polite" hidden></p>
     <div id="workspace" class="workspace" hidden>
       <aside class="panel">
-        <div class="card-head"><h2>Hồ sơ</h2><button id="reload" type="button">Tải lại</button></div>
-        <label for="search" class="sr-only">Tìm mã hồ sơ</label>
-        <input id="search" type="search" placeholder="Tìm mã hồ sơ">
+        <div class="card-head"><h2>Requests</h2><button id="reload" type="button">Reload</button></div>
+        <label for="search" class="sr-only">Find a request by ID</label>
+        <input id="search" type="search" placeholder="Find a request by ID">
         <ul id="requests"></ul>
         <details id="pilot-intake" hidden>
-          <summary>Tiếp nhận hồ sơ DF</summary>
+          <summary>New DF request</summary>
           <form id="pilot-intake-form">
-            <label>Hồ sơ staging (JSON)<input type="file" id="pilot-profile" accept=".json,application/json" required></label>
-            <label>Dữ liệu<select id="pilot-mode"><option value="service">Đơn dịch vụ</option><option value="sample">Dữ liệu mẫu</option></select></label>
-            <label>Người tiếp nhận<input id="pilot-intake-actor" required maxlength="80"></label>
-            <button class="primary">Tạo hồ sơ DF</button>
+            <label>Staging profile (JSON)<input type="file" id="pilot-profile" accept=".json,application/json" required></label>
+            <label>Data<select id="pilot-mode"><option value="service">Service order</option><option value="sample">Sample data</option></select></label>
+            <label>Intake operator<input id="pilot-intake-actor" required maxlength="80"></label>
+            <button class="primary">Create DF request</button>
           </form>
         </details>
       </aside>
       <section id="case" aria-labelledby="case-title">
         <div class="case-head">
-          <div><p id="case-state" class="state"></p><h2 id="case-title">Chọn hồ sơ</h2><p id="scope"></p></div>
+          <div><p id="case-state" class="state"></p><h2 id="case-title">Select a request</h2><p id="scope"></p></div>
         </div>
         <div id="details" hidden>
           <section id="pilot-panel" class="panel" hidden>
-            <div class="card-head"><h3>Đơn dịch vụ DF</h3><span id="pilot-state"></span></div>
+            <div class="card-head"><h3>DF service order</h3><span id="pilot-state"></span></div>
             <p id="pilot-summary"></p>
             <form id="pilot-sign" hidden>
               <div class="fields">
-                <label>Mã đơn<input id="pilot-order-id" required maxlength="100"></label>
-                <label>Tham chiếu đơn ký<input id="pilot-signed-ref" required maxlength="240"></label>
-                <label>Phiếu kết nối<input id="pilot-connection" required maxlength="240"></label>
-                <label>Mở staging (UTC)<input id="pilot-opens" placeholder="2026-12-01T02:00:00.000Z" required></label>
-                <label>Đóng staging (UTC)<input id="pilot-expires" placeholder="2026-12-01T09:00:00.000Z" required></label>
-                <label>Người xác nhận<input id="pilot-sign-actor" required maxlength="80"></label>
+                <label>Order ID<input id="pilot-order-id" required maxlength="100"></label>
+                <label>Signed order reference<input id="pilot-signed-ref" required maxlength="240"></label>
+                <label>Connection reference<input id="pilot-connection" required maxlength="240"></label>
+                <label>Staging opens (UTC)<input id="pilot-opens" placeholder="2026-12-01T02:00:00.000Z" required></label>
+                <label>Staging closes (UTC)<input id="pilot-expires" placeholder="2026-12-01T09:00:00.000Z" required></label>
+                <label>Confirmed by<input id="pilot-sign-actor" required maxlength="80"></label>
               </div>
-              <button class="primary">Ghi đơn đã ký</button>
+              <button class="primary">Record signed order</button>
             </form>
             <form id="pilot-ready" hidden>
               <div class="fields">
-                <label>Người xác nhận<input id="pilot-ready-actor" required maxlength="80"></label>
-                <label>Lý do chuyển Sẵn sàng<input id="pilot-ready-reason" required maxlength="240"></label>
-                <label>Mã lần lỗi nếu thử lại<input id="pilot-retry" maxlength="128"></label>
+                <label>Confirmed by<input id="pilot-ready-actor" required maxlength="80"></label>
+                <label>Reason for marking ready<input id="pilot-ready-reason" required maxlength="240"></label>
+                <label>Failed run ID for retry<input id="pilot-retry" maxlength="128"></label>
               </div>
-              <button class="primary">Chuyển Sẵn sàng</button>
+              <button class="primary">Mark as ready</button>
             </form>
           </section>
           <section class="panel">
-            <div class="card-head"><h3>Lần chạy</h3><span id="exceptions"></span></div>
-            <div class="table"><table><thead><tr><th>Mã lần chạy</th><th>Kết luận</th><th>Lý do</th><th>Chốt (UTC)</th></tr></thead><tbody id="runs"></tbody></table></div>
+            <div class="card-head"><h3>Feed runs</h3><span id="exceptions"></span></div>
+            <div class="table"><table><thead><tr><th>Run ID</th><th>Outcome</th><th>Reason</th><th>Finished (UTC)</th></tr></thead><tbody id="runs"></tbody></table></div>
           </section>
           <section id="matrix-panel" class="panel" hidden>
-            <div class="card-head"><h3>Ma trận AC-23</h3><span id="matrix-progress"></span></div>
-            <div class="table"><table><thead><tr><th>Ca</th><th>Kết quả ứng dụng</th><th>Lần chạy</th><th>Người xác nhận</th></tr></thead><tbody id="matrix-rows"></tbody></table></div>
+            <div class="card-head"><h3>AC-23 matrix</h3><span id="matrix-progress"></span></div>
+            <div class="table"><table><thead><tr><th>Scenario</th><th>Application result</th><th>Feed run</th><th>Confirmed by</th></tr></thead><tbody id="matrix-rows"></tbody></table></div>
             <form id="matrix-form" hidden>
               <div class="fields">
-                <label>Ca<select id="matrix-code"><option value="normal">Giá hợp lệ</option><option value="stale">Quá hạn</option><option value="rpc">Lỗi RPC</option><option value="configuration">Sai cấu hình</option></select></label>
-                <label>Kết quả ứng dụng<select id="matrix-status"><option value="passed">Đạt</option><option value="needs_action">Cần xử lý</option><option value="not_checked">Chưa kiểm</option></select></label>
-                <label>Người ghi<input id="matrix-actor" required maxlength="80"></label>
-                <label>Người xác nhận<input id="matrix-confirmed" required maxlength="240"></label>
-                <label>Hành vi kỳ vọng<input id="matrix-expected" required maxlength="500"></label>
-                <label class="matrix-checked">Lần chạy<select id="matrix-run"></select></label>
-                <label class="matrix-checked">Hành vi thực tế<input id="matrix-actual" maxlength="500"></label>
-                <label class="matrix-checked">Log hoặc ảnh đã lọc<input id="matrix-artifact" maxlength="240"></label>
-                <label class="matrix-checked">Nguồn<select id="matrix-origin"><option value="controlled">Có kiểm soát</option><option value="observed">Quan sát tự nhiên</option></select></label>
-                <label id="matrix-note-wrap" hidden>Lý do hoặc việc cần xử lý<input id="matrix-note" maxlength="500"></label>
+                <label>Scenario<select id="matrix-code"><option value="normal">Valid price</option><option value="stale">Stale</option><option value="rpc">RPC error</option><option value="configuration">Configuration mismatch</option></select></label>
+                <label>Application result<select id="matrix-status"><option value="passed">Passed</option><option value="needs_action">Needs action</option><option value="not_checked">Not checked</option></select></label>
+                <label>Recorded by<input id="matrix-actor" required maxlength="80"></label>
+                <label>Confirmed by<input id="matrix-confirmed" required maxlength="240"></label>
+                <label>Expected behavior<input id="matrix-expected" required maxlength="500"></label>
+                <label class="matrix-checked">Feed run<select id="matrix-run"></select></label>
+                <label class="matrix-checked">Observed behavior<input id="matrix-actual" maxlength="500"></label>
+                <label class="matrix-checked">Sanitized log or screenshot<input id="matrix-artifact" maxlength="240"></label>
+                <label class="matrix-checked">Evidence source<select id="matrix-origin"><option value="controlled">Controlled</option><option value="observed">Observed</option></select></label>
+                <label id="matrix-note-wrap" hidden>Reason or follow-up action<input id="matrix-note" maxlength="500"></label>
               </div>
-              <button class="primary">Lưu dòng AC-23</button>
+              <button class="primary">Save AC-23 row</button>
             </form>
           </section>
           <section class="panel">
-            <div class="card-head"><h3>Báo cáo</h3></div>
-            <div class="table"><table><thead><tr><th>Phiên bản</th><th>Trạng thái</th><th>Bản xuất</th></tr></thead><tbody id="reports"></tbody></table></div>
+            <div class="card-head"><h3>Reports</h3></div>
+            <div class="table"><table><thead><tr><th>Version</th><th>Status</th><th>Downloads</th></tr></thead><tbody id="reports"></tbody></table></div>
             <form id="workflow" hidden>
               <div class="fields">
-                <label>Thao tác<select id="action"></select></label>
-                <label>Người thao tác<input id="actor" required maxlength="80"></label>
-                <label>Lý do<input id="reason" required maxlength="240"></label>
-                <label class="delivery" hidden>Người nhận<input id="recipient" maxlength="240"></label>
-                <label class="delivery" hidden>Tham chiếu bàn giao<input id="reference" maxlength="240"></label>
+                <label>Action<select id="action"></select></label>
+                <label>Performed by<input id="actor" required maxlength="80"></label>
+                <label>Reason<input id="reason" required maxlength="240"></label>
+                <label class="delivery" hidden>Recipient<input id="recipient" maxlength="240"></label>
+                <label class="delivery" hidden>Delivery reference<input id="reference" maxlength="240"></label>
               </div>
-              <button class="primary">Ghi thay đổi</button>
+              <button class="primary">Apply changes</button>
             </form>
           </section>
           <section id="finance" class="panel" hidden>
-            <div class="card-head"><h3>Đối soát phí mẫu</h3><span id="order-state"></span></div>
+            <div class="card-head"><h3>Sample fee reconciliation</h3><span id="order-state"></span></div>
             <form id="order-form">
               <div class="fields">
-                <label>Mã đơn<input id="order-id" required maxlength="100"></label>
-                <label>Số VND theo đơn<input id="expected" type="number" min="1" step="1" required></label>
-                <label>Người lập sổ<input id="order-actor" required maxlength="80"></label>
+                <label>Order ID<input id="order-id" required maxlength="100"></label>
+                <label>Amount due (VND)<input id="expected" type="number" min="1" step="1" required></label>
+                <label>Recorded by<input id="order-actor" required maxlength="80"></label>
               </div>
-              <button class="primary">Ghi nghĩa vụ phí</button>
+              <button class="primary">Record fee due</button>
             </form>
             <form id="receipt-form">
               <div class="fields">
-                <label>Mã chứng từ<input id="receipt-ref" required maxlength="240"></label>
-                <label>Số VND trên chứng từ<input id="amount" type="number" min="1" step="1" required></label>
-                <label>Người đối soát<input id="receipt-actor" required maxlength="80"></label>
+                <label>Receipt reference<input id="receipt-ref" required maxlength="240"></label>
+                <label>Receipt amount (VND)<input id="amount" type="number" min="1" step="1" required></label>
+                <label>Reconciled by<input id="receipt-actor" required maxlength="80"></label>
               </div>
-              <button class="primary">Đối soát</button>
+              <button class="primary">Reconcile receipt</button>
             </form>
             <p id="receipt-summary"></p>
           </section>

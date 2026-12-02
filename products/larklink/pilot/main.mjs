@@ -11,8 +11,8 @@ const counts = { open: 3, receive: 2, 'link-report': 3, show: 1 };
 const file = async path => JSON.parse((await readFile(path, 'utf8')).replace(/^\uFEFF/, ''));
 
 async function execute(ledger, task, [first, second, third]) {
-  if (task === 'receive') return ledger.recordReceipt(required(first, 'mã đơn'), await file(second));
-  if (task === 'show') return ledger.read(required(first, 'mã đơn'));
+  if (task === 'receive') return ledger.recordReceipt(required(first, 'order ID'), await file(second));
+  if (task === 'show') return ledger.read(required(first, 'order ID'));
   const technical = openOps(first);
   try {
     if (task === 'open') return ledger.openOrder(technical.details(second, true).pilot, await file(third));

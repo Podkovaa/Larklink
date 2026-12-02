@@ -1,74 +1,69 @@
 <div align="center">
   <h1>Larklink Feed Policy Check</h1>
-  <p>Tích hợp Chainlink độc lập cho đội cần kiểm chính sách feed và nghiệm thu luồng staging trước khi phát hành.</p>
+  <p>Independent Chainlink integration and support for teams validating a feed in staging before launch.</p>
   <p>
     <a href="package.json"><img alt="CLI 0.2.0" src="https://img.shields.io/badge/CLI-0.2.0-095B58"></a>
-    <a href="#cài-cli"><img alt="Node.js 22.13+" src="https://img.shields.io/badge/Node.js-22.13%2B-339933?logo=nodedotjs&amp;logoColor=white"></a>
-    <a href="#chạy-nhanh-với-docker"><img alt="Docker Compose" src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&amp;logoColor=white"></a>
-    <a href="https://github.com/Podkovaa/Larklink/actions/workflows/ci.yml"><img alt="Trạng thái kiểm thử và build Docker" src="https://github.com/Podkovaa/Larklink/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+    <a href="#install-the-cli"><img alt="Node.js 22.13+" src="https://img.shields.io/badge/Node.js-22.13%2B-339933?logo=nodedotjs&amp;logoColor=white"></a>
+    <a href="#quick-start-with-docker"><img alt="Docker Compose" src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&amp;logoColor=white"></a>
+    <a href="https://github.com/Podkovaa/Larklink/actions/workflows/ci.yml"><img alt="Tests and Docker build status" src="https://github.com/Podkovaa/Larklink/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   </p>
   <p>
-    <a href="#xem-demo">Demo</a> ·
-    <a href="#chạy-nhanh-với-docker">Chạy với Docker</a> ·
-    <a href="products/larklink/m3/API_GUIDE.md">Tài liệu API</a> ·
-    <a href="plugins/larklink/README.md">Hướng dẫn vận hành</a>
+    <a href="#quick-start-with-docker">Run with Docker</a> ·
+    <a href="products/larklink/m3/API_GUIDE.md">API guide</a> ·
+    <a href="plugins/larklink/README.md">Operations guide</a>
   </p>
 </div>
 
-## Xem demo
+Larklink checks one **ETH/USD feed on Ethereum Mainnet** against a staging policy. It records what happened in each acceptance scenario and produces a versioned handoff with the run IDs and evidence needed to review the results.
 
-[![Màn hình Larklink Ops với hồ sơ mẫu, bốn ca AC-23 và bản báo cáo đã bàn giao](artifacts/qa/2026-12-01_LARKLINK_DF_E2E/operations.png)](artifacts/qa/2026-12-01_LARKLINK_DF_E2E/operations.png)
+## Key features
 
-Hồ sơ diễn tập cho thấy bốn ca kiểm một feed **ETH/USD trên Ethereum Mainnet** và các phiên bản báo cáo có thể truy lại theo mã hồ sơ. [Báo cáo PDF mẫu](artifacts/qa/2026-12-01_LARKLINK_M2/delivered-report.pdf) · [Bằng chứng diễn tập](artifacts/qa/2026-12-01_LARKLINK_DF_E2E/README.md)
+- **Agree on the feed policy before running checks.** Record the network, feed address, unit, freshness threshold, and staging window. `CORE-01`, `CORE-02`, `DF-01`
+- **Retry safely after a lost response.** The API uses request-scoped keys. Resending the same payload and idempotency key returns the same run ID. `INT-01`, `PLT-02`
+- **Track distinct failure cases.** Separate stale prices, RPC errors, configuration mismatches, and invalid data. Use the AC-23 matrix to record observed behavior in the client application. `DF-02`, `DF-03`, `PLT-04`
+- **Deliver versioned reports.** Export an English PDF, JSON report, and AC-23 appendix. Use run IDs, evidence IDs, SHA-256 hashes, and build metadata to review the results. `CORE-03`, `DF-04`, `PLT-03`
+- **Close out each request.** Reconcile VND bank transfers in a separate ledger, close the request, revoke keys, and apply the retention period. `INT-03`, `CORE-05`
 
-## Tính năng chính
+## Stack and architecture
 
-- **Chốt chính sách trước khi chạy** qua hồ sơ ghi mạng, địa chỉ feed, đơn vị, ngưỡng độ mới và cửa sổ staging. `CORE-01`, `CORE-02`, `DF-01`
-- **Gọi lại an toàn khi mất phản hồi** qua API dùng khóa theo hồ sơ. Gửi lại cùng khóa idempotency và nội dung trả về cùng mã lần chạy. `INT-01`, `PLT-02`
-- **Xử lý ngoại lệ có dấu vết** với kết luận riêng cho giá quá hạn, lỗi RPC, sai cấu hình hoặc dữ liệu không hợp lệ. Người vận hành dùng ma trận AC-23 để ghi hành vi thực tế của ứng dụng. `DF-02`, `DF-03`, `PLT-04`
-- **Bàn giao báo cáo có phiên bản** gồm PDF, JSON và phụ lục AC-23. Mã lần chạy, mã bằng chứng, SHA-256 và thông tin build giúp người rà soát kiểm lại kết quả. `CORE-03`, `DF-04`, `PLT-03`
-- **Khép vòng hồ sơ sau bàn giao** bằng đối soát chuyển khoản VND trên sổ riêng, đóng hồ sơ, thu hồi khóa và áp dụng thời hạn lưu giữ. `INT-03`, `CORE-05`
-
-## Công nghệ và kiến trúc
-
-| Thành phần | Vai trò |
+| Component | Role |
 | --- | --- |
-| Node.js, npm | CLI `larklink`, API HTTP và màn hình Ops |
-| SQLite qua `node:sqlite` | Hồ sơ, chính sách, lần chạy, bằng chứng và phiên bản báo cáo |
-| Chainlink Data Feeds, Ethereum JSON-RPC | Đọc feed theo yêu cầu tại một block xác định |
-| Python, ReportLab | Kết xuất PDF tiếng Việt từ báo cáo đã lưu |
-| Docker Compose | Chạy API và Ops bằng cùng image với volume kỹ thuật dùng chung |
+| Node.js and npm | `larklink` CLI, HTTP API, and Ops workspace |
+| SQLite via `node:sqlite` | Requests, policies, runs, evidence, and report versions |
+| Chainlink Data Feeds and Ethereum JSON-RPC | On-demand feed reads pinned to a block |
+| Python and ReportLab | PDF rendering from a stored report version |
+| Docker Compose | One image for API and Ops with a shared technical data volume |
 
 ```mermaid
 flowchart LR
-    Client[Ứng dụng staging] -->|Yêu cầu kiểm feed| API[Feed Check API]
-    API -->|Đọc theo block| Feed[Chainlink ETH/USD qua Ethereum RPC]
-    API -->|Lần chạy và bằng chứng| DB[(SQLite kỹ thuật)]
-    Operator[Người vận hành] --> Ops[Larklink Ops và CLI]
-    Ops <-->|Hồ sơ và duyệt kết quả| DB
-    Ops --> Report[PDF, JSON và phụ lục AC-23]
+    Client[Client staging application] -->|Request a check| API[Feed Check API]
+    API -->|Read at a fixed block| Feed[Chainlink ETH/USD via Ethereum RPC]
+    API -->|Runs and evidence| DB[(Technical SQLite store)]
+    Operator[Operator] --> Ops[Larklink Ops and CLI]
+    Ops <-->|Requests and reviews| DB
+    Ops --> Report[PDF, JSON, and AC-23 appendix]
 ```
 
-## Chạy nhanh với Docker
+## Quick start with Docker
 
-1. Cài Git và Docker Desktop dùng Linux containers, hoặc Docker Engine kèm Compose v2. Xác nhận bằng `docker version` và `docker compose version`.
-2. Clone repo bằng tài khoản GitHub có quyền truy cập.
+1. Install Git and Docker Desktop in Linux container mode, or Docker Engine with Compose v2. Run `docker version` and `docker compose version` to verify the setup.
+2. Clone the repository using a GitHub account with access.
 
    ```bash
    git clone https://github.com/Podkovaa/Larklink.git
    cd Larklink
    ```
 
-3. Tạo file cấu hình Ops từ mẫu. Tạo bốn khóa khác nhau, mỗi khóa dùng 32 byte ngẫu nhiên mã hóa base64url. Chạy lệnh tạo khóa một lần cho mỗi trường có hậu tố `_KEY` rồi điền kết quả và tên người thao tác vào `docker/ops.env`.
+3. Copy the Ops environment template. Run the key generator once for each of the four `_KEY` fields. Add a different key to each field and set the actor names in `docker/ops.env`.
 
    ```bash
    cp docker/ops.env.example docker/ops.env
    docker run --rm node:24.15.0-bookworm-slim node -e 'console.log(require("node:crypto").randomBytes(32).toString("base64url"))'
    ```
 
-   Trên PowerShell, dùng `Copy-Item docker/ops.env.example docker/ops.env` để tạo file. Lệnh tạo khóa dùng được trong PowerShell.
+   In PowerShell, copy the template with `Copy-Item docker/ops.env.example docker/ops.env`.
 
-4. Build từ checkout sạch để manifest trỏ đúng commit. Trong PowerShell, thay dòng `export` bằng `$env:LARKLINK_REVISION = (git rev-parse HEAD)`.
+4. Build from a clean checkout so the manifest identifies the source commit. In PowerShell, replace the `export` line with `$env:LARKLINK_REVISION = (git rev-parse HEAD)`.
 
    ```bash
    export LARKLINK_REVISION="$(git rev-parse HEAD)"
@@ -77,20 +72,20 @@ flowchart LR
    docker compose ps
    ```
 
-5. Mở [màn hình Ops](http://127.0.0.1:4322/) và đăng nhập bằng khóa vận hành. Bắt đầu với [hồ sơ staging mẫu](products/larklink/pilot/staging-local.sample.json). API tại `http://127.0.0.1:4311` phục vụ `POST /v1/feed-checks` và `GET /v1/feed-checks/{runId}`. [Các bước diễn tập](products/larklink/pilot/README.md#chạy-diễn-tập-đầy-đủ) · [Hợp đồng API](products/larklink/m3/API_GUIDE.md)
+5. Open [Ops](http://127.0.0.1:4322/) and sign in with the operator key. Start with the [sample staging profile](products/larklink/pilot/staging-local.sample.json). The API listens on `http://127.0.0.1:4311` and serves `POST /v1/feed-checks` and `GET /v1/feed-checks/{runId}`. [Local rehearsal](products/larklink/pilot/README.md) · [API guide](products/larklink/m3/API_GUIDE.md)
 
 > [!WARNING]
-> Giữ `docker/ops.env`, khóa API và dữ liệu khách ngoài Git. Compose chỉ publish hai cổng trên `127.0.0.1`. Khi dùng staging của khách, áp dụng quy trình kết nối HTTPS riêng cho API và giữ Ops nội bộ. [Ranh giới bảo mật](governance/SECURITY_BOUNDARY.md) · [Bàn giao staging](products/larklink/m3/STAGING_HANDOFF.md)
+> Keep `docker/ops.env`, API keys, and customer data out of Git. Compose publishes both ports on `127.0.0.1`. For client staging, use the approved HTTPS path to the API and keep Ops internal. [Security boundary](governance/SECURITY_BOUNDARY.md) · [Staging handoff](products/larklink/m3/STAGING_HANDOFF.md)
 
 <details>
-<summary>Cấu hình, lưu dữ liệu và chuyển image sang máy khác</summary>
+<summary>Configuration, data persistence, and moving the image</summary>
 
-| Biến | Công dụng |
+| Variable | Purpose |
 | --- | --- |
-| `LARKLINK_REVISION` | Commit Git đầy đủ dùng khi build image và lập manifest |
-| `LARKLINK_M2_OPERATOR_KEY`, `LARKLINK_M2_VIEWER_KEY`, `LARKLINK_M2_FOUNDER_KEY` | Khóa riêng cho vai trò vận hành, chỉ xem và Founder |
-| `LARKLINK_M2_OPERATOR_ACTOR`, `LARKLINK_M2_FOUNDER_ACTOR` | Danh tính ghi trong thao tác có xác thực |
-| `LARKLINK_SETTLEMENT_KEY` | Khóa xác nhận đối soát, dùng ở Ops và phiên CLI tài chính được phân quyền |
+| `LARKLINK_REVISION` | Full Git commit recorded in the image build manifest |
+| `LARKLINK_M2_OPERATOR_KEY`, `LARKLINK_M2_VIEWER_KEY`, `LARKLINK_M2_FOUNDER_KEY` | Separate Ops keys for operators, read-only users, and the Founder |
+| `LARKLINK_M2_OPERATOR_ACTOR`, `LARKLINK_M2_FOUNDER_ACTOR` | Actor names recorded on authenticated actions |
+| `LARKLINK_SETTLEMENT_KEY` | Settlement confirmation key for Ops and an authorized finance CLI session |
 
 ```bash
 docker compose logs --tail 100 api ops
@@ -98,26 +93,26 @@ docker compose exec api larklink --help
 docker compose down
 ```
 
-`docker compose down` giữ SQLite trong volume `technical`. Dùng một tiến trình API cho mỗi kho SQLite. Lưu sổ tài chính ở kho có quyền riêng và dùng [quy trình sao lưu kỹ thuật CORE-05](artifacts/qa/2026-12-01_LARKLINK_M2/README.md#vận-hành-lưu-giữ) để quản lý hồ sơ. `docker compose down --volumes` xóa volume và dữ liệu kỹ thuật.
+`docker compose down` preserves SQLite in the `technical` volume. Run one API worker per SQLite store. Keep the receipts ledger in separate restricted storage and follow the [CORE-05 backup and retention procedure](artifacts/qa/2026-12-01_LARKLINK_M2/README.md). `docker compose down --volumes` deletes the volume and its data.
 
-Image chứa `/opt/larklink-build.json` và `/opt/larklink-source.zip` để đối chiếu commit, runtime và SHA-256 khi tái lập bằng chứng. Có thể chuyển image sang Docker host cùng kiến trúc bằng `docker save` và `docker load`.
+The image contains `/opt/larklink-build.json` and `/opt/larklink-source.zip` for verifying the commit, runtime, and SHA-256 during evidence replay. Use `docker save` and `docker load` to move the image to another Docker host with the same architecture.
 
 ```bash
-# Máy đã build
+# Build host
 docker save -o larklink-image.tar larklink:local
 
-# Máy đích có checkout và file cấu hình Ops riêng
+# Destination host with a checkout and its own Ops configuration
 docker load -i larklink-image.tar
 docker compose up --no-build --wait
 ```
 
-Tar image chỉ chứa phần mềm và thông tin build. Chuyển file cấu hình và dữ liệu vận hành qua kênh lưu trữ được phép của dự án. [Quy tắc truy vết](governance/ARTIFACT_LINEAGE.md)
+The image archive contains the application and build metadata. Transfer configuration and operational data through approved storage. [Artifact lineage](governance/ARTIFACT_LINEAGE.md)
 
 </details>
 
-## Cài CLI
+## Install the CLI
 
-Dùng Node.js **22.13 trở lên**, npm, Python 3 có ReportLab và `tar` hỗ trợ ZIP nếu chạy ca tái lập. Chạy từ thư mục gốc.
+Use Node.js **22.13 or later**, npm, and Python 3 with ReportLab. Evidence replay also requires a `tar` implementation with ZIP support. Run these commands from the repository root.
 
 ```bash
 npm pack --ignore-scripts
@@ -125,26 +120,26 @@ npm install --global --offline --no-audit --no-fund ./larklink-plugin-0.2.0.tgz
 larklink --help
 ```
 
-Đặt `LARKLINK_M2_PYTHON` nếu cần chọn Python khác mặc định. Có thể chỉ định hai font TTF có glyph tiếng Việt bằng `LARKLINK_M2_FONT` và `LARKLINK_M2_FONT_BOLD`. [Lệnh và ví dụ plan](plugins/larklink/README.md)
+Use `LARKLINK_M2_PYTHON` to select a Python interpreter and `LARKLINK_M2_FONT` and `LARKLINK_M2_FONT_BOLD` to set TrueType fonts for PDF output. [CLI commands and plan examples](plugins/larklink/README.md)
 
-## Cấu trúc repo
+## Repository structure
 
 ```text
-plugins/larklink/       CLI đóng gói và hướng dẫn vận hành
-products/larklink/      Mã đọc feed, API, Ops, báo cáo và luồng pilot DF
-Functions/             Đặc tả, mã chức năng và tiêu chí nghiệm thu
-governance/            Phạm vi sản phẩm, bảo mật và quy tắc truy vết
-artifacts/qa/           Bằng chứng kiểm thử và báo cáo mẫu
-onchain/               Hợp đồng và workflow CRE phục vụ diễn tập attestation
-docker/                Mẫu cấu hình Ops và trình tạo manifest của image
+plugins/larklink/       CLI package and operations guide
+products/larklink/      Feed runtime, API, Ops, reports, and DF pilot workflow
+Functions/             Specifications, function IDs, and acceptance criteria
+governance/            Product scope, security, and artifact lineage
+artifacts/qa/           Acceptance evidence and historical sample reports
+onchain/               Contracts and CRE workflow for attestation rehearsals
+docker/                Ops settings template and image manifest generator
 ```
 
-## Lộ trình và đóng góp
+## Roadmap and contributing
 
-Pilot tập trung nghiệm thu một feed trên một luồng staging. Kế hoạch tiếp theo gồm thử báo cáo định giá VAL, đối chiếu feed dự trữ RES và diễn tập CRE trước khi xem xét mở rộng. [Kế hoạch triển khai](products/DEPLOYMENT_PLAN.md)
+The pilot covers one feed in one staging flow. The next planned rehearsals cover VAL valuation reports, RES reserve feed checks, and CRE workflow simulations. [Deployment plan](products/DEPLOYMENT_PLAN.md)
 
-Khi đề xuất thay đổi, gắn mã chức năng và dùng dữ liệu mẫu hoặc đã ẩn danh trong kiểm thử. Chạy `npm test` và `npm run test:cli` trước khi gửi PR. [Hướng dẫn dự án](AGENTS.md) · [Phân rã chức năng](Functions/Larklink%20Feed%20Policy%20Check/FUNCTIONAL_DECOMPOSITION.md)
+Write project material and customer deliverables in English. Reference the applicable function IDs, use sample or anonymized test data, and run `npm test` and `npm run test:cli` before opening a PR. [Repository instructions](AGENTS.md) · [Functional decomposition](Functions/Larklink%20Feed%20Policy%20Check/FUNCTIONAL_DECOMPOSITION.md)
 
-## Giấy phép
+## License
 
-Repo hiện chưa công bố giấy phép mã nguồn. Liên hệ người quản lý repo để xác nhận quyền sử dụng hoặc phân phối.
+The repository currently has no published source license. Contact the repository owner about permission to use or redistribute the code.

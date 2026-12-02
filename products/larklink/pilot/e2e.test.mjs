@@ -26,7 +26,7 @@ const manifest = process.env.LARKLINK_PILOT_MANIFEST
   ? JSON.parse(await readFile(process.env.LARKLINK_PILOT_MANIFEST, 'utf8')) : { buildId: 'DF-E2E-LOCAL' };
 const id = profile.id;
 const order = 'DF-E2E-SAMPLE';
-const actor = 'Vận hành mẫu';
+const actor = 'Sample operator';
 const token = () => randomBytes(32).toString('base64url');
 const windowAt = offset => new Date(Date.now() + offset).toISOString();
 
@@ -82,31 +82,31 @@ test('DF E2E: intake → signed order → scoped API → AC-23 → delivered →
     browser = await chromium.launch({ executablePath: process.env.LARKLINK_M2_CHROME });
     page = await browser.newPage({ viewport: { width: 1360, height: 980 }, acceptDownloads: true });
     await page.goto(operations.url);
-    await page.getByLabel('Khóa truy cập').fill(operator);
-    await page.getByRole('button', { name: 'Mở màn hình' }).click();
-    await page.getByText('Tiếp nhận hồ sơ DF', { exact: true }).click();
+    await page.getByLabel('Access key').fill(operator);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.getByText('New DF request', { exact: true }).click();
     const modeField = page.locator('#pilot-mode');
     assert.equal(await modeField.inputValue(), 'service');
     await modeField.selectOption('sample');
-    await page.getByLabel('Hồ sơ staging (JSON)', { exact: true }).setInputFiles(profilePath);
-    await page.getByLabel('Người tiếp nhận', { exact: true }).fill(actor);
-    await page.getByRole('button', { name: 'Tạo hồ sơ DF' }).click();
+    await page.getByLabel('Staging profile (JSON)', { exact: true }).setInputFiles(profilePath);
+    await page.getByLabel('Intake operator', { exact: true }).fill(actor);
+    await page.getByRole('button', { name: 'Create DF request' }).click();
     await page.getByRole('heading', { name: id }).waitFor();
   } else {
     await response('/ops/requests', 201, intake);
   }
   await response('/ops/requests', 409, intake);
-  await action('pilot/ready', 409, { reason: 'Thiếu đơn ký' });
+  await action('pilot/ready', 409, { reason: 'Signed order missing' });
   await assert.rejects(admin('key-add-staging', profile.customer, id, windowAt(60_000)), /signed DF order/);
   const agreement = { orderId: order, signedRef: 'SIGNED-SAMPLE', connectionRef: 'STAGING-SAMPLE',
     opensAt: windowAt(-10_000), expiresAt: windowAt(3_600_000) };
   if (page) {
-    for (const [label, value] of [['Mã đơn', order], ['Tham chiếu đơn ký', agreement.signedRef],
-      ['Phiếu kết nối', agreement.connectionRef], ['Mở staging (UTC)', agreement.opensAt],
-      ['Đóng staging (UTC)', agreement.expiresAt], ['Người xác nhận', actor]]) {
+    for (const [label, value] of [['Order ID', order], ['Signed order reference', agreement.signedRef],
+      ['Connection reference', agreement.connectionRef], ['Staging opens (UTC)', agreement.opensAt],
+      ['Staging closes (UTC)', agreement.expiresAt], ['Confirmed by', actor]]) {
       await page.locator('#pilot-sign').getByLabel(label, { exact: true }).fill(value);
     }
-    await page.getByRole('button', { name: 'Ghi đơn đã ký' }).click();
+    await page.getByRole('button', { name: 'Record signed order' }).click();
     await page.getByText(/SIGNED-SAMPLE/).waitFor();
   } else {
     await action('pilot/sign', 200, agreement);
@@ -137,7 +137,7 @@ test('DF E2E: intake → signed order → scoped API → AC-23 → delivered →
     ...agreement, orderId: 'DF-WINDOW-SAMPLE', revision: 0, actor,
     opensAt: windowAt(3_600_000), expiresAt: windowAt(7_200_000),
   });
-  await response('/ops/requests/' + later + '/pilot/ready', 200, { actor, revision: 1, reason: 'Đã lên lịch' });
+  await response('/ops/requests/' + later + '/pilot/ready', 200, { actor, revision: 1, reason: 'Scheduled' });
   const future = await admin('key-add-staging', profile.customer, later, windowAt(5_400_000));
   await assert.rejects(createFeedCheckClient({ ...clientConfig, requestId: later }, { apiKey: future.token }).submit('too-early'),
     error => error.status === 404);
@@ -146,30 +146,30 @@ test('DF E2E: intake → signed order → scoped API → AC-23 → delivered →
   const observations = [];
   for (const [code, outcome, usage] of outcomes) {
     mode = code;
-    await action('pilot/ready', 200, { reason: 'Chạy ca ' + code });
+    await action('pilot/ready', 200, { reason: 'Run scenario ' + code });
     const result = await client.check('df-pilot-' + code);
     assert.equal(result.observationResult, outcome);
     assert.equal(decideFeedUse(result).action, usage);
     observations.push({ code, usage, runId: result.runId, evidenceId: result.evidenceId });
     if (code === 'normal') {
       assert.equal((await client.submit('df-pilot-normal')).runId, result.runId);
-      await action('pilot/ac23', 409, { code: 'rpc', status: 'passed', runId: result.runId, expected: usage, confirmedBy: 'Kỹ sư mẫu' });
+      await action('pilot/ac23', 409, { code: 'rpc', status: 'passed', runId: result.runId, expected: usage, confirmedBy: 'Sample engineer' });
       const pending = await (await action('pilot/ac23', 200, { code: 'rpc', status: 'not_checked',
-        expected: 'needs_review', confirmedBy: 'Kỹ sư mẫu', note: 'Chờ phiên thử RPC' })).json();
+        expected: 'needs_review', confirmedBy: 'Sample engineer', note: 'Awaiting the RPC test' })).json();
       assert.equal(pending.runId, undefined);
-      await action('report/draft', 200, { reason: 'Bản nháp khi chưa đủ ca' });
-      await action('report/approve', 409, { reason: 'Chưa đủ bốn ca' });
+      await action('report/draft', 200, { reason: 'Draft with incomplete scenarios' });
+      await action('report/approve', 409, { reason: 'Four scenarios are required' });
     }
     await action('pilot/ac23', 200, { code, status: 'passed', runId: result.runId,
       expected: usage, actual: decideFeedUse(result).action, artifactRef: 'SAMPLE-HTTP-' + code,
-      origin: 'controlled', confirmedBy: 'Kỹ sư mẫu' });
+      origin: 'controlled', confirmedBy: 'Sample engineer' });
   }
   assert.equal(new Set(observations.map(row => row.runId)).size, 4);
-  await action('report/approve', 409, { reason: 'Bản nháp cũ' });
-  await action('report/refresh', 200, { reason: 'Đủ bốn ca AC-23' });
+  await action('report/approve', 409, { reason: 'Outdated draft' });
+  await action('report/refresh', 200, { reason: 'All four AC-23 scenarios are recorded' });
   if (chain) await response(path + '/reports/2/attestation', 409, {});
-  await action('report/approve', 200, { reason: 'Đã đối chiếu các dòng' });
-  await action('report/deliver', 200, { reason: 'Bàn giao mẫu', recipient: 'Đầu mối nhận mẫu', reference: 'SAMPLE-DELIVERY' });
+  await action('report/approve', 200, { reason: 'AC-23 rows reviewed' });
+  await action('report/deliver', 200, { reason: 'Deliver the sample report', recipient: 'Sample recipient', reference: 'SAMPLE-DELIVERY' });
   const appendixBytes = await (await response(path + '/reports/2.ac23.json', 200)).text();
   const appendix = JSON.parse(appendixBytes);
   assert.equal(appendix.mode, 'sample');
@@ -236,18 +236,18 @@ test('DF E2E: intake → signed order → scoped API → AC-23 → delivered →
     assert.equal(chain.submissions(), 1);
   }
   if (page) {
-    await page.getByRole('button', { name: 'Tải lại', exact: true }).click();
-    await page.getByText('4 / 4 ca đã ghi', { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Reload', exact: true }).click();
+    await page.getByText('4 of 4 scenarios recorded', { exact: true }).waitFor();
     const row = page.getByRole('row').filter({ hasText: 'v2' });
     const [download] = await Promise.all([page.waitForEvent('download'), row.getByRole('button', { name: 'AC-23', exact: true }).click()]);
     assert.match(download.suggestedFilename(), /v2\.ac23\.json$/);
     assert.equal(await download.failure(), null);
     if (process.env.LARKLINK_PILOT_UI) await page.screenshot({ path: process.env.LARKLINK_PILOT_UI, fullPage: true });
   }
-  await action('report/reopen', 200, { reason: 'Mở bản sửa mẫu' });
+  await action('report/reopen', 200, { reason: 'Reopen the sample report for revision' });
   assert.equal(await (await response(path + '/reports/2.ac23.json', 200)).text(), appendixBytes);
-  await action('report/approve', 200, { reason: 'Duyệt bản sửa' });
-  await action('report/deliver', 200, { reason: 'Bàn giao bản sửa', recipient: 'Đầu mối nhận mẫu', reference: 'SAMPLE-DELIVERY-REV' });
+  await action('report/approve', 200, { reason: 'Approve the revision' });
+  await action('report/deliver', 200, { reason: 'Deliver the revision', recipient: 'Sample recipient', reference: 'SAMPLE-DELIVERY-REV' });
   if (chain) {
     const revised = await (await response(path + '/reports/3/attestation', 200, {})).json();
     assert.equal(revised.status, 'confirmed');
@@ -276,11 +276,11 @@ test('DF E2E: intake → signed order → scoped API → AC-23 → delivered →
   assert.equal(matched.status, 'matched');
   assert.equal(matched.receipts.length, 2);
   const changed = await fixture('changed', receipt('SAMPLE-BANK-1', 50_000));
-  await assert.rejects(ledger('receive', order, changed), /đã được dùng/);
+  await assert.rejects(ledger('receive', order, changed), /has already been used/);
   assert.equal((await details()).order, null);
   await admin('key-revoke', keyId);
   await assert.rejects(client.get(observations[0].runId), error => error.status === 401);
-  const closed = await (await action('lifecycle/close', 200, { reason: 'Hoàn tất đơn mẫu' })).json();
+  const closed = await (await action('lifecycle/close', 200, { reason: 'Complete the sample order' })).json();
   assert.equal(closed.state, 'closed');
   await customerApi.close();
   customerApi = null;
@@ -297,9 +297,9 @@ test('DF E2E: intake → signed order → scoped API → AC-23 → delivered →
     assert.equal(retention.restore(backup.id, target).appliedDeletionCount, 1);
     const restored = openOps(target);
     try {
-      assert.throws(() => restored.details(id), /Không tìm thấy/);
+      assert.throws(() => restored.details(id), /not found/);
       assert.equal(restored.report(id, 2), null);
-      if (chain) assert.throws(() => restored.attestation(id, 2), /Chưa có bằng chứng/);
+      if (chain) assert.throws(() => restored.attestation(id, 2), /No on-chain attestation/);
     } finally {
       restored.close();
     }

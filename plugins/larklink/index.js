@@ -30,7 +30,7 @@ const caseCodes = ['normal', 'stale', 'rpc', 'configuration'];
 
 async function input(file) {
   const object = JSON.parse((await readFile(file, 'utf8')).replace(/^\uFEFF/, ''));
-  if (!object || typeof object !== 'object' || Array.isArray(object)) throw new Error('Cần dữ liệu JSON dạng đối tượng');
+  if (!object || typeof object !== 'object' || Array.isArray(object)) throw new Error('A JSON object is required');
   return object;
 }
 
@@ -46,13 +46,13 @@ function operations() {
   try {
     origin = new URL(process.env.LARKLINK_OPS_URL);
   } catch {
-    throw new Error('Đặt LARKLINK_OPS_URL theo URL do larklink ops in ra');
+    throw new Error('Set LARKLINK_OPS_URL to the URL printed by larklink ops');
   }
   if (origin.protocol !== 'http:' || origin.hostname !== '127.0.0.1' || origin.href !== origin.origin + '/') {
-    throw new Error('Ops chỉ nhận origin HTTP loopback 127.0.0.1');
+    throw new Error('Ops requires an HTTP origin on 127.0.0.1');
   }
   const token = process.env.LARKLINK_OPS_KEY;
-  if (!/^[A-Za-z0-9_-]{32,128}$/.test(token ?? '')) throw new Error('Cần LARKLINK_OPS_KEY hợp lệ');
+  if (!/^[A-Za-z0-9_-]{32,128}$/.test(token ?? '')) throw new Error('A valid LARKLINK_OPS_KEY is required');
 
   async function call(path, data) {
     const response = await fetch(origin.origin + path, {
@@ -63,7 +63,7 @@ function operations() {
     });
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
-      throw new OperationsError(response.status, error.error ?? 'Phản hồi API không hợp lệ');
+      throw new OperationsError(response.status, error.error ?? 'Invalid API response');
     }
     return response;
   }
@@ -73,13 +73,13 @@ function operations() {
 }
 
 function record(api, id) {
-  if (typeof id !== 'string' || !id || id.length > 128 || ['.', '..'].includes(id)) throw new Error('Mã phiếu lệnh không hợp lệ');
+  if (typeof id !== 'string' || !id || id.length > 128 || ['.', '..'].includes(id)) throw new Error('Invalid request ID');
   const path = '/ops/requests/' + encodeURIComponent(id);
   return {
     async details() {
       const data = await api.json(path);
       if (data.id !== id || !Number.isSafeInteger(data.revision) || !Array.isArray(data.reports) || !Array.isArray(data.runs)) {
-        throw new Error('Phản hồi hồ sơ không hợp lệ');
+        throw new Error('Invalid request response');
       }
       return data;
     },
@@ -112,11 +112,11 @@ async function loadCase(api, request, plan) {
     }
     state = await request.details();
   }
-  if (!state.pilot || !state.pilotInput) throw new Error('Cần phiếu dịch vụ DF và quyền vận hành');
+  if (!state.pilot || !state.pilotInput) throw new Error('A DF service request and operator access are required');
   if (staged && (state.pilot.mode !== plan.intake.mode ||
       !isDeepStrictEqual(state.intake, staged.intake) ||
       !isDeepStrictEqual(state.pilotInput, { customer: staged.customer, policy: staged.policy }))) {
-    throw new Error('Đầu vào khác với phiếu lệnh đã lưu');
+    throw new Error('Input differs from the stored request');
   }
   return state;
 }
@@ -129,7 +129,7 @@ async function sign(request, current, actor, agreement) {
   const stored = current.pilot;
   if (!isDeepStrictEqual(agreement, { orderId: stored.order_id, signedRef: stored.signed_ref,
     connectionRef: stored.connection_ref, opensAt: stored.opens_at, expiresAt: stored.expires_at })) {
-    throw new Error('Tham chiếu ký hoặc cửa sổ staging khác với phiếu lệnh');
+    throw new Error('The signed order reference or staging window differs from the stored request');
   }
 }
 
@@ -139,14 +139,14 @@ function sameRow(saved, proposed) {
 }
 
 async function recordCase(request, current, actor, row, config) {
-  if (!caseCodes.includes(row.code)) throw new Error('Mã ca AC-23 không hợp lệ');
+  if (!caseCodes.includes(row.code)) throw new Error('Invalid AC-23 scenario code');
   const existing = current.pilot.matrix.find(item => item.code === row.code);
   const { check, ...entry } = row;
   if (sameRow(existing, entry)) return;
   if (check) {
-    if (entry.runId || entry.status === 'not_checked') throw new Error('Ca gọi API phải có bằng chứng cần ghi và chưa chỉ định runId');
+    if (entry.runId || entry.status === 'not_checked') throw new Error('A scenario that calls the API must require evidence and omit runId');
     if (!config || (current.pilot.mode === 'service' && config.environment !== 'staging')) {
-      throw new Error('Cần cấu hình HTTPS staging cho hồ sơ dịch vụ');
+      throw new Error('Configure an HTTPS staging endpoint for the service request');
     }
     const { policy } = current.pilotInput;
     const client = createFeedCheckClient({ ...config, requestId: current.id,
@@ -163,7 +163,7 @@ async function recordCase(request, current, actor, row, config) {
   const refreshed = await request.details();
   const latest = refreshed.pilot.matrix.find(item => item.code === entry.code);
   if (sameRow(latest, entry)) return;
-  if (!isDeepStrictEqual(existing, latest)) throw new Error('Dòng AC-23 đã thay đổi trong lúc chạy. Tải lại phiếu lệnh');
+  if (!isDeepStrictEqual(existing, latest)) throw new Error('The AC-23 row changed during the run. Reload the request');
   await request.change('pilot/ac23', refreshed, actor, entry);
 }
 
@@ -184,7 +184,7 @@ async function report(request, actor, stages) {
   } else {
     const { delivery } = JSON.parse(await request.report(latest.version, 'json'));
     if (delivery.recipient !== stages.deliver.recipient || delivery.reference !== stages.deliver.reference) {
-      throw new Error('Tham chiếu hoặc người nhận khác với bản đã bàn giao');
+      throw new Error('The reference or recipient differs from the delivered version');
     }
   }
 }
@@ -193,10 +193,10 @@ async function apply(api, plan) {
   if (Object.keys(plan).some(key => !['requestId', 'actor', 'intake', 'sign', 'cases', 'feed', 'report'].includes(key)) ||
       (plan.cases !== undefined && (!Array.isArray(plan.cases) || plan.cases.some(row => !caseCodes.includes(row?.code)) ||
       new Set(plan.cases.map(row => row.code)).size !== plan.cases.length))) {
-    throw new Error('Plan có trường hoặc danh sách ca không hợp lệ');
+    throw new Error('The plan has an invalid field or scenario list');
   }
   const request = record(api, plan.requestId);
-  if (plan.intake && plan.intake.profile?.id !== plan.requestId) throw new Error('Mã phiếu và profile phải khớp');
+  if (plan.intake && plan.intake.profile?.id !== plan.requestId) throw new Error('The request ID and profile ID must match');
   const actor = plan.actor ?? 'CLI';
   let current = await loadCase(api, request, plan);
   if (plan.sign) await sign(request, current, actor, plan.sign);
@@ -209,11 +209,11 @@ async function apply(api, plan) {
 }
 
 async function exportReport(request, version, directory) {
-  if (!/^[1-9]\d{0,8}$/.test(version)) throw new Error('Phiên bản báo cáo không hợp lệ');
+  if (!/^[1-9]\d{0,8}$/.test(version)) throw new Error('Invalid report version');
   const current = await request.details();
   const report = current.reports.find(item => item.version === Number(version));
-  if (report?.state !== 'delivered') throw new Error('Cần phiên bản đã bàn giao');
-  if (!(await lstat(directory)).isDirectory()) throw new Error('Cần thư mục đầu ra riêng đã tạo');
+  if (report?.state !== 'delivered') throw new Error('A delivered version is required');
+  if (!(await lstat(directory)).isDirectory()) throw new Error('Create a dedicated output directory first');
   const prefix = 'larklink-' + sha256(current.id).slice(0, 16) + '-v' + version;
   const formats = ['json', 'pdf', ...(current.pilot ? ['ac23.json'] : [])];
   const artifacts = [];
@@ -221,12 +221,12 @@ async function exportReport(request, version, directory) {
   for (const format of formats) {
     const bytes = await request.report(version, format);
     const hash = sha256(bytes);
-    if (format !== 'ac23.json' && hash !== report[format + '_sha256']) throw new Error('Báo cáo xuất có SHA-256 sai');
+    if (format !== 'ac23.json' && hash !== report[format + '_sha256']) throw new Error('The exported report failed SHA-256 verification');
     if (format === 'json') snapshot = JSON.parse(bytes);
     if (format === 'ac23.json' && !isDeepStrictEqual(JSON.parse(bytes), {
       requestId: current.id, reportVersion: report.version, reportStatus: snapshot.status,
       ...snapshot.ac23, review: snapshot.review, delivery: snapshot.delivery,
-    })) throw new Error('Phụ lục AC-23 khác với bản báo cáo đã bàn giao');
+    })) throw new Error('The AC-23 appendix differs from the delivered report');
     const file = join(directory, prefix + '.' + format);
     const temporary = join(directory, '.larklink-' + randomUUID() + '.tmp');
     try {
@@ -249,21 +249,21 @@ async function close(request, ledgerPath, data) {
   const latest = current.reports[0];
   if (current.state === 'closed') return status(current);
   if (current.state !== 'delivered' || !current.pilot?.order_id || latest?.state !== 'delivered') {
-    throw new Error('Cần phiếu dịch vụ DF và báo cáo đã bàn giao');
+    throw new Error('A DF service request and delivered report are required');
   }
-  if (!(await lstat(ledgerPath)).isFile()) throw new Error('Cần đường dẫn sổ thực thu riêng');
+  if (!(await lstat(ledgerPath)).isFile()) throw new Error('Provide the path to the separate receipts ledger');
   const ledger = openLedger(ledgerPath);
   try {
     const entry = ledger.read(current.pilot.order_id);
     if (entry.status !== 'matched' || entry.order.request_id !== current.id ||
         !entry.reports.some(item => item.version === latest.version && item.sha256 === latest.json_sha256)) {
-      throw new Error('Cần thực thu VND khớp và liên kết bản báo cáo đã bàn giao mới nhất');
+      throw new Error('The VND receipts must match the amount due and link to the latest delivered report');
     }
   } finally {
     ledger.close();
   }
   const key = settlementKey();
-  if (current.pilot.mode === 'service' && !key) throw new Error('Cần LARKLINK_SETTLEMENT_KEY từ kho khóa vận hành');
+  if (current.pilot.mode === 'service' && !key) throw new Error('Load LARKLINK_SETTLEMENT_KEY from the operations secret store');
   const settlement = key ? signSettlement(key, settlementFields(current, latest)) : undefined;
   await request.change('lifecycle/close', current, data.actor ?? 'CLI', { reason: data.reason, settlement });
   return status(await request.details());
@@ -307,7 +307,7 @@ export async function main(args) {
     const current = await request.details();
     const route = value === 'ready' ? 'pilot/ready' : value;
     if (route === 'pilot/ready' && data.expectedRevision !== current.revision) {
-      throw new Error('Cần expectedRevision khớp trạng thái phiếu trước lần gọi của ứng dụng');
+      throw new Error('expectedRevision must match the request revision before the application call');
     }
     return print(await request.change(route, current, data.actor ?? 'CLI', data));
   }

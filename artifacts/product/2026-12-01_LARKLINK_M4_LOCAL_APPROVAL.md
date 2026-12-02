@@ -1,7 +1,7 @@
-# Quyết định triển khai CLI M4 trên local
+# Local M4 CLI Approval
 
-Ngày 01/12/2026, Founder giao triển khai M4 sau khi hoàn thiện luồng DF pilot local. Phạm vi gồm O01 kiểm sức khỏe danh sách feed, O02 kiểm cấu hình tích hợp và INT-02 mở danh mục. Chạy nghiệm thu local và hồi quy luồng DF.
+On 1 December 2026, the Founder assigned local M4 after completion of the local DF workflow. Scope is O01 feed-list health, O02 integration checks, and an expanded INT-02 catalog. Run local acceptance and DF regression.
 
-M3 phía khách còn chờ đơn, kết nối staging và AC-23. Điều kiện phát hành L2 theo QĐ-11 gồm một đơn thật, rà soát tách dữ liệu khách, rà soát bảo mật và quyết định mở nguồn của Founder.
+Client-side M3 awaits an order, staging access, and AC-23. L2 release under QĐ-11 requires one real order, client-data separation review, security review, and the Founder's open-source decision.
 
-[Luồng DF local](../qa/2026-12-01_LARKLINK_DF_E2E/README.md) · [Kế hoạch M4](../../Functions/Larklink%20Feed%20Policy%20Check/BUILD_PLAN_FEED_POLICY_CHECK.md)
+[Local DF workflow](../qa/2026-12-01_LARKLINK_DF_E2E/README.md) · [M4 build plan](../../Functions/Larklink%20Feed%20Policy%20Check/BUILD_PLAN_FEED_POLICY_CHECK.md)

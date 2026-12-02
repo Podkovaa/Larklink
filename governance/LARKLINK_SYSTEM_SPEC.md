@@ -1,39 +1,39 @@
-# Định hướng hệ thống Larklink
+# Larklink System Specification
 
-Larklink là nền tảng quản lý và bàn giao dịch vụ tích hợp Chainlink, đồng thời là tên dự án, sản phẩm và thương hiệu dịch vụ của One Person Company. Hồ sơ này xác lập phạm vi pilot để Founder, người vận hành và kỹ sư dùng chung khi phân tích tính năng.
+Larklink manages and delivers Chainlink integration services. It is the project, product, and service brand of One Person Company. This document defines the pilot scope for the Founder, operators, and engineers.
 
-## Định vị
+## Positioning
 
-- **Thương hiệu:** Larklink. Dòng giới thiệu tiếng Việt là **Tích hợp Chainlink**. Dòng giới thiệu cho khách quốc tế là **Independent Chainlink Integration & Support**.
-- **Khách hàng:** đội Web3 đang tích hợp feed, đội finance có tài sản on-chain, nhóm RWA đang dùng feed dự trữ, hoặc đội đã có nguồn API cần đánh giá workflow CRE.
-- **Gói mở đầu:** nghiệm thu một Chainlink Data Feed trước launch. Larklink cùng kỹ sư khách chạy ca trên một luồng staging và bàn giao báo cáo có bằng chứng từng ca.
-- **Doanh thu pilot:** phí dịch vụ do khách trả cho đầu ra đã thỏa thuận. Đặt doanh thu từ thưởng, grant hoặc hoa hồng Chainlink bằng 0 trong dự toán. Tư cách đối tác hoặc đại lý chính thức phụ thuộc xác nhận của Chainlink.
+- **Brand.** Larklink. The project and customer materials use English. The tagline is **Independent Chainlink Integration & Support**.
+- **Customers.** Web3 teams integrating feeds, finance teams with on-chain assets, real-world asset (RWA) teams using reserve feeds, and teams with an API source that want to evaluate a CRE workflow.
+- **First offer.** Acceptance testing of one Chainlink Data Feed before launch. Larklink and the client's engineer test one staging flow and deliver a report with evidence for each scenario.
+- **Pilot revenue.** Customers pay for agreed deliverables. Budget zero revenue from Chainlink rewards, grants, or commissions. Any official partner or reseller status requires Chainlink confirmation.
 
-## Bốn dịch vụ trong một luồng
+## Four services in one workflow
 
-DF là gói mở bán đầu tiên sau khi Founder duyệt. VAL là phần bổ sung cho DF. RES và CRE cần vượt các điều kiện diễn tập trong kế hoạch trước khi nhận đơn.
+DF is the first offer after Founder approval. VAL is an add-on to DF. RES and CRE must meet the rehearsal criteria in the deployment plan before accepting orders.
 
-| Mã | Dịch vụ | Đầu ra pilot |
-|---|---|---|
-| DF | Nghiệm thu Data Feeds | Bản ghi đọc feed và báo cáo theo từng ca, có trạng thái chưa kiểm đối với phần ứng dụng khách chưa cấp quyền |
-| VAL | Báo cáo định giá | Số dư ETH do khách cung cấp, giá ETH/USD đủ mới, giá trị USD và thời điểm quan sát. Khi thiếu giá phù hợp, để trống giá trị và nêu lý do |
-| RES | Theo dõi feed dự trữ RWA | Một bản ghi PoR theo yêu cầu, gồm nguồn, đơn vị, mốc cập nhật và kết quả so ngưỡng. Kết luận về đủ bảo chứng cần thêm nguồn cung tương ứng |
-| CRE | Mô phỏng workflow Chainlink | Hồ sơ đầu vào, ca kiểm thử, kết quả mô phỏng bằng CLI và vấn đề còn mở. Bản mẫu hiện tạo hồ sơ bàn giao |
+| Code | Service | Pilot deliverable |
+| --- | --- | --- |
+| DF | Data Feed acceptance testing | Feed observations and a scenario-by-scenario report. Mark client application scenarios without access or evidence as Not checked. |
+| VAL | Valuation report | Client-provided ETH balance, a fresh ETH/USD price, USD value, and observation timestamp. If a suitable price is unavailable, leave valuation empty and record the reason. |
+| RES | RWA reserve feed monitoring | One on-demand Proof of Reserve observation with source, unit, update timestamp, and threshold result. A collateral sufficiency conclusion also requires the corresponding supply data. |
+| CRE | Chainlink workflow simulation | Input record, test cases, CLI simulation results, and open issues. The prototype prepares the handoff record. |
 
-Luồng chung: **nhận yêu cầu → kiểm tra đầu vào → chạy dịch vụ → rà soát bằng chứng → bàn giao phiên bản báo cáo**. Founder có thể kiêm người vận hành và điều phối kỹ thuật trong pilot. Khách hàng chịu trách nhiệm xác nhận mục đích sử dụng và đầu vào họ cung cấp.
+The shared workflow follows **intake → validate inputs → execute the service → review evidence → deliver a report version**. The Founder may also operate the pilot and coordinate technical work. Clients confirm their intended use and supplied inputs.
 
-## Kiến trúc phạm vi pilot
+## Pilot architecture
 
-1. **Hồ sơ công việc** giữ mã yêu cầu, dịch vụ, đầu vào đã thống nhất, người phụ trách và trạng thái. Một yêu cầu có thể có nhiều lần chạy.
-2. **Luồng đọc Chainlink** dùng chung cho DF, VAL và RES. Điểm bắt đầu là Ethereum, một feed cho mỗi ca và dữ liệu hiện tại. Mỗi quan sát cần mã mạng, địa chỉ feed, giá trị và đơn vị, thời điểm feed cập nhật, thời điểm đọc và trạng thái.
-3. **Điều phối CRE** nhận hồ sơ và bàn giao cho kỹ sư. Phiên bản đầu chạy CLI theo từng yêu cầu; người vận hành ghi kết quả mô phỏng vào hồ sơ chung.
-4. **Bàn giao** liên kết kết quả, bằng chứng, phiên bản và người duyệt. Kết quả đọc được, dữ liệu quá hạn, dữ liệu không hợp lệ và lỗi nguồn có trạng thái riêng.
+1. **Request records** hold the request ID, service, agreed input, owner, and status. One request can have multiple runs.
+2. **Chainlink reads** are shared by DF, VAL, and RES. Start with Ethereum, one feed per scenario, and current data. Each observation records the chain ID, feed address, value and unit, feed update time, read time, and status.
+3. **CRE coordination** collects inputs and hands them to the engineer. The initial version uses the CLI per request. The operator records simulation results with the request.
+4. **Delivery** links the result, evidence, version, and reviewer. Successful reads, stale data, invalid data, and source failures have distinct statuses.
 
-Demo đối chiếu cà phê minh họa nghiệp vụ dự trữ. Tích hợp dữ liệu kho thật cần thỏa thuận nguồn, chứng từ và người xác nhận riêng. Portal nhiều khách, cảnh báo chạy nền, định giá lịch sử, tích hợp nhiều mạng, thanh toán tự động và deploy CRE production nằm ở giai đoạn đánh giá sau pilot.
+The coffee reconciliation demo illustrates the reserves workflow. Real warehouse integration requires agreement on the source, supporting documents, and authorized confirmer. Multi-client portals, background alerts, historical valuation, multiple networks, automated payments, and production CRE deployments are for post-pilot evaluation.
 
-## Tài liệu thực hiện
+## Implementation references
 
-- [Tài liệu phân rã chức năng](../Functions/Larklink%20Feed%20Policy%20Check/FUNCTIONAL_DECOMPOSITION.md) là nguồn chung của các mã CORE, DF, VAL, RES và CRE.
-- [Kế hoạch triển khai](../products/DEPLOYMENT_PLAN.md) quy định thứ tự phân tích, mục tiêu nghiệm thu và trần 10 triệu đồng.
-- [Hồ sơ sản phẩm](../products/larklink/README.md) ghi rõ những phần bản mẫu đã có và nơi lưu mã.
-- [Hướng phát triển kinh doanh](../products/GROWTH_DIRECTION.md) ghi kênh doanh thu, cơ chế thu USDT/LINK và lộ trình sau pilot.
+- [Functional decomposition](../Functions/Larklink%20Feed%20Policy%20Check/FUNCTIONAL_DECOMPOSITION.md) defines the CORE, DF, VAL, RES, and CRE function IDs.
+- [Deployment plan](../products/DEPLOYMENT_PLAN.md) sets the sequence, acceptance goals, and VND 10,000,000 cap.
+- [Product record](../products/larklink/README.md) describes what the prototype implements and where the source lives.
+- [Growth direction](../products/GROWTH_DIRECTION.md) covers revenue channels, USDT/LINK payment options, and the post-pilot roadmap.

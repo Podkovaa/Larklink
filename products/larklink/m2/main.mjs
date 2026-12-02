@@ -20,9 +20,9 @@ async function retain(database, args) {
   const storage = openRetention(database, directory);
   try {
     if (task === 'backup') return await storage.createBackup();
-    if (task === 'maintain') return storage.maintain(required(params[0], 'người vận hành'));
-    if (task === 'purge') return storage.purge(required(params[0], 'mã hồ sơ'), required(params[1], 'người vận hành'),
-      params[2] === undefined ? null : required(params[2], 'tham chiếu phê duyệt'));
+    if (task === 'maintain') return storage.maintain(required(params[0], 'operator'));
+    if (task === 'purge') return storage.purge(required(params[0], 'request ID'), required(params[1], 'operator'),
+      params[2] === undefined ? null : required(params[2], 'approval reference'));
     if (task === 'restore') return storage.restore(params[0], params[1]);
     return storage.deletionLog();
   } finally {

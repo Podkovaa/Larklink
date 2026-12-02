@@ -8,7 +8,7 @@ const backupId = /^BK-[a-f0-9-]{36}$/;
 
 export function openRetention(database, directory, clock = Date.now) {
   const root = resolve(directory);
-  if (!statSync(database).isFile()) throw new OpsError('Kho kỹ thuật phải là một tệp SQLite');
+  if (!statSync(database).isFile()) throw new OpsError('The technical store must be a SQLite file');
   const ops = openOps(database, clock);
   let identity;
   try {
@@ -34,7 +34,7 @@ export function openRetention(database, directory, clock = Date.now) {
     `);
     ledger.prepare('INSERT OR IGNORE INTO binding VALUES (1,?)').run(identity);
     if (ledger.prepare('SELECT store_id FROM binding WHERE singleton=1').get().store_id !== identity) {
-      throw new OpsError('Sổ lưu giữ thuộc kho kỹ thuật khác');
+      throw new OpsError('The retention ledger belongs to a different technical store');
     }
   } catch (error) {
     ledger.close();
@@ -75,7 +75,7 @@ export function openRetention(database, directory, clock = Date.now) {
         source = new DatabaseSync(database, { open: true, readOnly: true });
         await backup(source, file(id));
         const update = ledger.prepare("UPDATE backups SET state='ready' WHERE id=? AND state='writing'").run(id);
-        if (update.changes !== 1) throw new OpsError('Bản sao đã hết chu kỳ khi đang tạo');
+        if (update.changes !== 1) throw new OpsError('The backup expired during creation');
         return { id, createdAt, expiresAt };
       } catch (error) {
         rmSync(file(id), { force: true });
@@ -86,7 +86,7 @@ export function openRetention(database, directory, clock = Date.now) {
       }
     },
     restore(id, target) {
-      if (!backupId.test(id)) throw new OpsError('Mã bản sao không hợp lệ', 400);
+      if (!backupId.test(id)) throw new OpsError('Invalid backup ID', 400);
       target = resolve(target);
       const token = randomUUID();
       const temporary = join(root, 'restore-' + token + '.tmp');
@@ -94,13 +94,13 @@ export function openRetention(database, directory, clock = Date.now) {
       ledger.exec('BEGIN IMMEDIATE');
       try {
         const row = ledger.prepare("SELECT * FROM backups WHERE id=? AND state='ready'").get(id);
-        if (!row || row.expires_at <= at()) throw new OpsError('Bản sao không tồn tại hoặc đã hết hạn');
+        if (!row || row.expires_at <= at()) throw new OpsError('The backup is missing or has expired');
         copyFileSync(file(id), temporary, constants.COPYFILE_EXCL);
         const ops = openOps(temporary, clock);
         const ids = deleted();
         let revokedStagingKeys;
         try {
-          if (ops.identity() !== identity) throw new OpsError('Bản sao thuộc kho kỹ thuật khác');
+          if (ops.identity() !== identity) throw new OpsError('The backup belongs to a different technical store');
           ops.applyDeleted(ids);
           revokedStagingKeys = ops.revokeRestoredStagingKeys();
           ops.scrub();

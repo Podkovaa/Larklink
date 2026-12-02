@@ -1,25 +1,25 @@
-# Phiếu chuẩn bị kết nối staging
+# Staging Connection Handoff
 
-**Trạng thái** · Đã chuẩn bị mẫu cấu hình và diễn tập local. Các giá trị môi trường khách chờ hai bên xác nhận. Người vận hành lưu bản đã điền trong kho hồ sơ có phân quyền.
+**Status** · Configuration examples and a local rehearsal are ready. Both parties confirm the client environment values before testing. Store the completed handoff in the access-controlled request store.
 
-## Cấu hình hai bên xác nhận
+## Configuration to confirm
 
-| Điều kiện | Phương án chuẩn bị | Giá trị đã duyệt |
-|---|---|---|
-| Luồng staging và app build | Một backend staging, một luồng nghiệp vụ, ghi phiên bản ứng dụng, kỹ sư phối hợp và cửa sổ thử | Chờ xác nhận |
-| Endpoint và TLS | Backend khách gọi HTTPS qua đường truy cập riêng được hai bên duyệt. Lớp HTTPS chuyển đúng hai route INT-01 về runtime Larklink tại `127.0.0.1:4311`. Xác minh hostname, chuỗi chứng chỉ và chế độ truy cập từ backend staging | Chờ hạ tầng, hostname và giới hạn truy cập |
-| Route cho khách | Cho phép `POST /v1/feed-checks` và `GET /v1/feed-checks/<runId>`. Chuyển nguyên `Authorization`, `Idempotency-Key`, `Location`, status và JSON. Tắt tự thử lại POST ở lớp trung gian. Màn hình M2 trên cổng 4322 dùng nội bộ | Chờ duyệt đường kết nối |
-| Runtime và dữ liệu | Bản dựng có commit và SHA-256. Tệp SQLite và kho hồ sơ nằm tại môi trường local do Larklink vận hành. Chốt nơi giữ bản sao và danh tính được phép | Chờ duyệt nơi chạy và người phụ trách |
-| Chính sách DF-01 | ETH/USD Ethereum Mainnet, chain 1, proxy và decimals theo cấu hình đã kiểm. Chốt nguồn metadata, phiên bản, heartbeat, grace, giới hạn nghiệp vụ và người duyệt | Chờ chính sách theo luồng khách |
-| Thời hạn endpoint và khóa | Ghi giờ mở và đóng UTC, hạn của từng khóa nằm trong cửa sổ endpoint. Đặt lịch vận hành ngắt route khi cửa sổ kết thúc và ghi người phụ trách | Chờ ngày giờ và người trực |
-| Thăm dò và hỗ trợ | Tối thiểu 2 giây giữa GET. Mốc đề xuất 8 giây mỗi HTTP request, 45 giây cho thao tác. Chốt đầu mối kỹ thuật và kênh phản hồi theo SLA 3 ngày làm việc | Chờ hai bên xác nhận |
-| Bằng chứng và lưu giữ | Chốt phạm vi dữ liệu, mã lưu chứng cứ, người được truy cập, thời hạn theo CORE-05 và người ký ma trận AC-23 | Chờ xác nhận |
+| Requirement | Preparation | Approved value |
+| --- | --- | --- |
+| Staging flow and application build | Identify one staging backend and business flow. Record the application version, collaborating engineer, and test window. | Pending confirmation |
+| Endpoint and TLS | Route the client backend over a private approved HTTPS path. Forward the two INT-01 routes to Larklink at `127.0.0.1:4311`. Verify hostname, certificate chain, and staging backend access. | Infrastructure, hostname, and access limits pending |
+| Client routes | Allow `POST /v1/feed-checks` and `GET /v1/feed-checks/<runId>`. Preserve `Authorization`, `Idempotency-Key`, `Location`, status, and JSON. Disable automatic POST retries at the proxy. Keep M2 Ops on port 4322 internal. | Connection approval pending |
+| Runtime and data | Use a build with a commit and SHA-256. Keep SQLite and the request store in the Larklink-operated local environment. Approve backup storage and authorized identities. | Runtime and operator approval pending |
+| DF-01 policy | ETH/USD on Ethereum Mainnet, chain ID 1, with the verified proxy and decimals. Agree on metadata source, versions, heartbeat, grace period, business limit, and approver. | Client flow policy pending |
+| Endpoint and key access periods | Record opening and closing times in UTC. Each key must expire within the endpoint window. Schedule ingress shutdown at the end of the window and assign an owner. | Times and owner pending |
+| Polling and support | Wait at least two seconds between GET requests. Proposed timeouts are eight seconds per HTTP request and 45 seconds per operation. Agree on technical contacts and the three-business-day response SLA. | Pending joint confirmation |
+| Evidence and retention | Agree on data scope, evidence references, authorized users, CORE-05 retention, and the AC-23 confirmer. | Pending confirmation |
 
-Trước buổi thử, kiểm backend staging đi được qua đường HTTPS đã duyệt, đường ngoài phạm vi bị chặn, và mã lỗi/Location đi qua lớp trung gian đúng như API local. Cấu hình ứng dụng và cấu hình hồ sơ phải cùng mã và phiên bản. [Mẫu backend](staging-client.example.json) · [Mẫu hồ sơ staging](staging-request.example.json)
+Before testing, verify that the staging backend can use the approved HTTPS path, that out-of-scope routes are blocked, and that HTTP statuses and `Location` pass through unchanged. Match request and policy IDs and versions in both configurations. [Backend example](staging-client.example.json) · [Staging request example](staging-request.example.json)
 
-## Nạp hồ sơ vào kho
+## Load the staging request
 
-Tạo bản riêng của `staging-request.example.json`, điền đủ intake và chính sách đã duyệt. Runtime kiểm trường bắt buộc và tính `maxAgeSec = min(heartbeatSec + graceSec, businessMaxSec)`. Mẫu để các giá trị chưa xác nhận trống để chặn nạp nhầm. Đưa đường dẫn tệp riêng cho lệnh local.
+Copy `staging-request.example.json` into restricted storage and fill in the intake and approved policy. The runtime validates required fields and computes `maxAgeSec = min(heartbeatSec + graceSec, businessMaxSec)`. The example deliberately leaves unconfirmed values blank. Use the private file path in the local CLI.
 
 ```powershell
 $entry = 'products/larklink/m1/main.mjs'
@@ -31,14 +31,14 @@ node $entry $db status $request
 node $entry $db ready $request 0 operator 'Confirmed staging scope and policy'
 ```
 
-`ready` dùng revision trả từ `status`. Ở bước thử lại đã duyệt, truyền thêm mã lần lỗi vào cuối lệnh `ready`; ứng dụng gửi cùng mã đó trong `retryOfRunId`.
+Pass the revision returned by `status` to `ready`. For an approved retry, append the failed run ID to `ready` and submit the same run ID in `retryOfRunId` from the application.
 
-## Cấp, đổi và thu hồi khóa
+## Issue, rotate, and revoke keys
 
-1. **Cấp.** Xác nhận mã khách, mã hồ sơ, quyền nhận và mốc hết hạn UTC. Từ PowerShell vận hành, đặt `$expiresUtc` theo cửa sổ đã duyệt và nhận kết quả vào biến cục bộ. Chuyển token một lần qua kênh secret đã thống nhất để backend nạp. Ghi `keyId`, mã khách/hồ sơ, người cấp, hạn UTC và tham chiếu chuyển giao. Lệnh liệt kê chỉ hiện metadata, SQLite giữ hash của token.
-2. **Đổi.** Cấp khóa mới cho cùng khách và hồ sơ. Nạp vào backend, kiểm GET lần đã biết hoặc POST lặp cùng khóa idempotency và nội dung. Xác nhận giữ nguyên mã lần chạy, rồi thu hồi khóa cũ. Kiểm khóa cũ trả **401**.
-3. **Thu hồi.** Thu hồi từng khóa theo `keyId` khi hết cửa sổ, đổi người nhận hoặc có sự cố. Hạn dùng của khóa được runtime áp dụng. Khi kết thúc quyền đối với toàn hồ sơ, dùng `access-revoke` để các khóa còn hợp lệ cũng nhận **404** cho hồ sơ đó. Ghi thời gian, lý do, người thao tác và kết quả kiểm. Ngắt ingress theo cửa sổ đã chốt.
-4. **Phục hồi.** Bản SQLite phục hồi theo CORE-05 thu hồi các khóa staging có trong bản sao trước khi xuất tệp. Kiểm quyền, đối chiếu sổ và tái cấp sau khi người vận hành duyệt lại cửa sổ.
+1. **Issue.** Verify the client ID, request ID, authorized recipient, and UTC expiry. Set `$expiresUtc` to an approved time and capture the command output in a local variable. Transfer the token once through the agreed secret channel for loading into the backend. Record `keyId`, client and request IDs, issuer, UTC expiry, and transfer reference. The key list displays metadata. SQLite stores the token hash.
+2. **Rotate.** Issue a new key for the same client and request. Load it in the backend and verify GET for a known run or resend POST with the same idempotency key and payload. Confirm the run ID is unchanged. Revoke the old key and verify it returns **401**.
+3. **Revoke.** Revoke by `keyId` at the end of the window, when the recipient changes, or after an incident. The runtime enforces key expiry. To end access to the entire request, use `access-revoke`. Any otherwise valid key then receives **404** for that request. Record the time, reason, actor, and verification result, and disable ingress at the agreed time.
+4. **Restore.** A CORE-05 restore revokes all staging keys in the backup before exporting the database. Verify access, reconcile the records, and reissue keys only after the operator approves a new window.
 
 ```powershell
 $issued = node $entry $db key-add-staging $customer $request $expiresUtc | ConvertFrom-Json
@@ -47,6 +47,6 @@ node $entry $db key-revoke $oldKeyId
 node $entry $db access-revoke $request operator 'End of staged access window'
 ```
 
-Nạp token từ `$issued.token` trực tiếp qua kênh được duyệt. Giữ token ngoài Git, log, chat và frontend. `key-add` là lệnh diễn tập cũ theo phạm vi khách. Dùng `key-add-staging` cho luồng staging để áp phạm vi hồ sơ và hạn dùng.
+Load `$issued.token` directly through the approved channel. Keep tokens out of Git, logs, chat, and the frontend. `key-add` is the legacy client-scoped rehearsal command. For staging, use `key-add-staging` to enforce request scope and expiry.
 
-[Hướng dẫn API](API_GUIDE.md) · [Ma trận AC-23](AC-23_MATRIX.md)
+[API guide](API_GUIDE.md) · [AC-23 matrix](AC-23_MATRIX.md)

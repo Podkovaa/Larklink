@@ -1,90 +1,90 @@
-# Larklink Feed Policy Check · Kế hoạch xây dựng
+# Larklink Feed Policy Check Build Plan
 
-**Dự thảo 0.2 · 30/11/2026 · QĐ-11, QĐ-05, GR-08 · Chờ Founder duyệt trước M0**
+**Draft 0.2 · 30 November 2026 · QĐ-11, QĐ-05, and GR-08 · Founder approval required before M0**
 
-## 1. Phạm vi và đầu ra
+## 1. Scope and deliverables
 
-Larklink Feed Policy Check kiểm một feed theo phiên bản chính sách khách đã duyệt. Gói DF pilot gồm một feed ETH/USD trên Ethereum Mainnet, một luồng staging, bốn ca cùng kỹ sư khách, báo cáo có bằng chứng và endpoint mà hệ thống khách gọi lại được. Một lõi phục vụ API pilot L1 và hai chế độ CLI L2 sau pilot. Hợp đồng API, quy tắc PLT-04 và idempotency PLT-02 nằm trong [đặc tả triển khai](INT-01_PLT-04_SPEC.md).
+Larklink checks a feed against a client-approved policy version. The DF pilot covers ETH/USD on Ethereum Mainnet, one staging flow, four scenarios with the client's engineer, an evidence-backed report, and an endpoint the client can call again. A shared core serves the L1 pilot API and two post-pilot L2 CLI modes. [API, PLT-04, and PLT-02 specification](INT-01_PLT-04_SPEC.md)
 
-| Mặt sản phẩm | Đầu ra | Khi xây |
-|---|---|---|
-| API kiểm chính sách feed | Tạo và đọc kết quả có mã hồ sơ, phiên bản chính sách, mã lần chạy và mã bằng chứng | M0–M3, L1 |
-| CLI health check, O01 | Kiểm danh sách feed và xuất kết quả từng feed | M4, L2 |
-| CLI integration check, O02 | Kiểm đầu vào tích hợp được cung cấp, như ngưỡng độ mới, decimals, giới hạn giá và uptime sequencer khi áp dụng. Phạm vi đầu vào sẽ được đặc tả ở M4 | M4, L2 |
+| Surface | Deliverable | Milestone |
+| --- | --- | --- |
+| Feed policy API | Create and retrieve results with request ID, policy version, run ID, and evidence ID. | M0–M3, L1 |
+| CLI health check, O01 | Check a feed list and export results by feed. | M4, L2 |
+| CLI integration check, O02 | Validate supplied freshness, decimals, price bounds, and sequencer uptime where applicable. M4 defines the input scope. | M4, L2 |
 
-## 2. Timeline phát triển
+## 2. Development timeline
 
-Ước tính cho **một kỹ sư chính** với người vận hành tham gia rà soát và diễn tập. Ngày trong bảng là ngày làm việc tính từ **ngày 1 sau khi Founder duyệt đặc tả, phạm vi và nguồn mã/môi trường dự kiến**. Ước tính chưa gồm thời gian chờ duyệt, cấp môi trường hoặc lịch khách. Mỗi mốc chuyển khi có bằng chứng đạt.
+One lead engineer is assumed, with an operator for review and rehearsal. Workdays start on day 1 after Founder approval of the specification, scope, source, and intended runtime. Approval, environment provisioning, and client scheduling delays are outside the estimate. Advance each milestone when its evidence passes.
 
-| Mốc | Ngày công dự kiến | Phát triển tính năng | Bằng chứng chuyển mốc |
-|---|---|---|---|
-| Trước M0 | Trước ngày 1 | Founder duyệt INT-01, PLT-04, PLT-02, phạm vi và nguồn mã/môi trường. Chốt baseline SHA-256, kho kỹ thuật dự kiến và người phụ trách | Quyết định duyệt và tham chiếu nguồn có thể phục hồi |
-| M0 · Runtime và cấu hình | Ngày 1–2 | Tái dựng PLT-01 từ baseline. Tạo registry DF-01, adapter RPC và fixture. Kiểm chain/proxy, đọc decimals/round tại cùng block | Log fixture, bản kê nguồn và một bằng chứng chọn block |
-| M0 · Chính sách và bằng chứng | Ngày 3–5 | Viết PLT-04, quy tắc thời gian và phân loại lỗi. Lưu quan sát gốc hoặc lỗi đã lọc cùng block, snapshot chính sách, phiên bản build. Chạy AC-18 | T1–T6 đạt, có bản ghi đọc thật trên môi trường định giao và thông tin bản dựng |
-| M1 · Run store và API | Ngày 6–8 | Lưu vòng đời hồ sơ/lần chạy, giao dịch idempotency và công việc chờ. Xây POST/GET, cấp quyền theo khách, trả kết quả có cấu trúc | Tạo rồi lấy kết quả qua API local. Cùng thao tác nhận cùng mã, phép kiểm mới có mã riêng |
-| M1 · Ca lỗi và khôi phục | Ngày 9–10 | Kiểm đồng thời, thử lại, gián đoạn lưu/chạy, tra ngoài quyền và ba lỗi qua API | T7–T8 đạt. Quá hạn, lỗi RPC và sai cấu hình được quan sát qua API local |
-| M2 · Báo cáo và màn hình vận hành | Ngày 11–13 | Sinh JSON/PDF từ mã hồ sơ, hiển thị lần chạy và ngoại lệ, duyệt và lưu phiên bản bàn giao | Người rà soát tái lập báo cáo từ dữ liệu gốc và chạy AC-22. Ứng dụng thiếu bằng chứng ghi Chưa kiểm |
-| M2 · Đối soát và dữ liệu | Ngày 14–15 | Xây sổ INT-03, diễn tập ghi một nghĩa vụ phí theo đơn, thử quy trình lưu/xóa/khôi phục CORE-05. Diễn tập bàn giao bốn ca | Mã đơn → hồ sơ → lần chạy → tham chiếu chứng từ mẫu. Có kiểm quyền và lưu/xóa. Dữ liệu diễn tập được ghi là mẫu |
-| M3 · Chuẩn bị bàn giao | Ngày 16–17 | Hoàn thiện hướng dẫn gọi API, cấu hình kết nối staging, cấp/thu hồi khóa và ma trận bốn ca | Có cấu hình môi trường được duyệt và điều kiện kết nối, người vận hành, thời hạn endpoint/khóa để chốt với khách |
-| M3 · Ký đơn, kết nối và nghiệm thu | Sau lệnh mở nhận đơn, theo lịch khách | Ký đơn, xác nhận chính sách thật, nối staging và chạy bốn ca. Dự trù 2 ngày công kỹ thuật khi khách cấp đủ đầu vào | Đơn đã ký, bằng chứng AC-23, phép kiểm mới qua cùng kết nối, báo cáo bàn giao và chứng từ thực thu khi có |
-| M4 · CLI L2 | Sau pilot, ước tính 5–7 ngày công khi duyệt | 1–2 ngày tách adapter/cấu hình, 2–3 ngày xây O01/O02, 2 ngày kiểm thử, hướng dẫn và chuẩn bị phát hành | Lõi ổn định sau một đơn thật, rà tách dữ liệu khách, rà bảo mật, Founder duyệt mở nguồn |
+| Milestone | Estimated workdays | Work | Exit evidence |
+| --- | --- | --- | --- |
+| Before M0 | Before day 1 | Founder approves INT-01, PLT-04, PLT-02, scope, source, and runtime. Record baseline SHA-256, expected technical store, and owner. | Approval and restorable source reference. |
+| M0 · Runtime and configuration | Days 1–2 | Rebuild PLT-01 from baseline. Create DF-01 registry, RPC adapter, and fixtures. Verify chain and proxy, read decimals and round at the same block. | Fixture logs, source manifest, and block selection evidence. |
+| M0 · Policy and evidence | Days 3–5 | Implement PLT-04, timestamp rules, and error classification. Save raw observation or sanitized error, block, policy snapshot, and build version. Run AC-18. | T1–T6 pass, with a live read and build details for the intended runtime. |
+| M1 · Run store and API | Days 6–8 | Store request and run lifecycle, transactional idempotency, and queued work. Add POST and GET, client access, and structured results. | Accept and retrieve through the local API. Repetition returns the same run ID, a new check returns a distinct ID. |
+| M1 · Errors and recovery | Days 9–10 | Test concurrency, retries, storage and runtime interruption, out-of-scope access, and three errors through the API. | T7–T8 pass. Observe stale, RPC failure, and configuration mismatch through the local API. |
+| M2 · Reports and Ops | Days 11–13 | Generate JSON and PDF by request ID, display runs and exceptions, approve and retain delivered versions. | Reviewer replays the report with original data under AC-22. Mark missing application evidence Not checked. |
+| M2 · Reconciliation and data | Days 14–15 | Build INT-03 ledger, rehearse one fee per order and CORE-05 retention, deletion, and restoration. Rehearse four-scenario delivery. | Link order → request → run → sample receipt. Verify permissions, retention, and deletion and identify rehearsal data. |
+| M3 · Handoff preparation | Days 16–17 | Prepare API guide, staging configuration, key issuance and revocation, and four-scenario matrix. | Approved environment defaults and connection conditions, operator, endpoint and key dates for client confirmation. |
+| M3 · Contract, integration, acceptance | After orders open, on client schedule | Sign, approve actual policy, connect staging, and run four scenarios. Allow two technical workdays when inputs are complete. | Signed order, AC-23 evidence, a new check on the same connection, delivered report, and receipt when available. |
+| M4 · CLI L2 | After pilot, estimated 5–7 workdays if approved | Allow 1–2 days for adapters/configuration, 2–3 for O01/O02, and two for tests, guidance, and release preparation. | Stable core after a real order, data separation and security review, and Founder approval for open-source release. |
 
-**Mốc thương mại QĐ-05.** Ngày 0 là ngày Founder phát lệnh mở nhận đơn sau các điều kiện hiện hành trong [kế hoạch triển khai](../../products/DEPLOYMENT_PLAN.md). Ghi ngày mở thực tế và tham chiếu lệnh ở đó. Cửa sổ 30 ngày áp cho hoàn tất lõi và ký đơn đầu tiên. Phần lõi đạt trước Ngày 0 được ghi nhận bằng bằng chứng M0–M2. M3 nối staging và nghiệm thu theo lịch khách. Đơn ký trong kỳ vẫn thuộc pilot nếu nối sau kỳ. Sổ thực thu cập nhật khi có chứng từ chuyển khoản VND.
+**QĐ-05 commercial milestone.** Day 0 is when the Founder authorizes taking orders under the [deployment plan](../../products/DEPLOYMENT_PLAN.md). Record the date and decision there. The 30-day window applies to core completion and signing the first order. Use M0–M2 evidence for work completed before Day 0. M3 integration and acceptance follow the client's schedule. An order signed in the window stays in the pilot if integration finishes later. Record actual VND bank receipts as they arrive.
 
-## 3. Bóc tách tính năng
+## 3. Feature breakdown
 
-| Mã | Tính năng | Mốc | Phạm vi |
-|---|---|---|---|
-| PLT-01 | Runtime đọc feed | M0 · Tái dựng | [Baseline `larklink-local.mjs`](../../products/larklink/baseline/larklink-local.mjs), SHA-256 `b75269ed…0550d`. Bổ sung đọc tại cùng block và bản ghi quan sát/lỗi từ M0 |
-| DF-01 | Registry và chính sách | M0 · Tái dựng | ETH-USD-ETHEREUM v0.2, chain 1, 8 decimals, một feed, một RPC đã kiểm chứng. Tính ngưỡng theo snapshot được duyệt |
-| PLT-04 | Máy kiểm chính sách | M0 · Xây | Quy tắc nguồn, dữ liệu, độ mới và các trạng thái theo CORE-02 |
-| PLT-02 | Kho lần chạy và idempotency | M1 · Xây | Một lần chạy cho một thao tác tiếp nhận. Phép kiểm mới và thử lại được phép tạo mã mới trong cùng hồ sơ |
-| INT-01 | API tiếp nhận và đọc kết quả | M1 · Xây | POST/GET, khóa theo khách và quyền truy cập theo hồ sơ. Kiểm ba lỗi qua API |
-| PLT-03 | Bằng chứng và báo cáo tự sinh | M0 thu, M2 xuất | Lấy dữ liệu gốc khi đọc. Sinh JSON/PDF theo hồ sơ, tái lập và giữ phiên bản |
-| PLT-03 | Màn hình vận hành | M2 · Xây | Trang nội bộ hiển thị hồ sơ, lần chạy, ngoại lệ và xuất báo cáo. Đặc tả này đủ để giao việc từ checkout sạch |
-| CORE-03 | Duyệt và bàn giao | M2 · Xây | Phạm vi kết luận, bằng chứng, người duyệt/nhận và phiên bản sửa |
-| INT-03 | Đối soát phí thủ công | M2 · Xây | Một nghĩa vụ phí trên đơn DF. Giá niêm yết khoảng 115 USDT, số tiền và chứng từ thực thu bằng VND/chuyển khoản |
-| CORE-05 | Lưu, xóa và khôi phục | M2 · Xây | Hồ sơ kỹ thuật và bản xuất 90 ngày từ Đóng, Hủy hoặc Từ chối. Bản sao lưu hết chu kỳ trong 30 ngày tiếp theo. Áp lại danh sách xóa khi khôi phục. Hợp đồng, hóa đơn và chứng từ theo lịch riêng |
-| INT-02 | Danh mục feed | M0 tối thiểu, M4 mở rộng | Một feed đã đối chiếu trong pilot. M4 mới mở danh sách |
-| O04 | Alert engine | Hàng chờ | Pilot chạy khi khách gọi |
-| Deviation monitor | So nguồn độc lập | Sau pilot | Cần dự toán và quyết định riêng |
-| O03 | Dependency scanner | Hàng chờ | Ngoài gói nghiệm thu DF |
-| Hosted API L3 và retainer H2/L4 | Dịch vụ vận hành | Sau pilot | Đủ sáu thước đo và Founder duyệt trước khi mở L3. H2/L4 cần phạm vi, ngân sách và SLA riêng |
-| CCIP C01/C03 | Đóng góp cộng đồng | Sau khi hoàn tất lõi | Nhánh đóng góp riêng khỏi M4, tối đa vài buổi theo R-11. Founder xác nhận phạm vi và thời điểm trước khi dành công |
-| Stablecoin S01–S04 | Đối soát | Hàng chờ | Chỉ xem xét mở theo R-10-B1. Ghi trạng thái R-02 khi đề xuất và xin Founder chốt điều kiện nghiệp vụ liên quan |
+| ID | Feature | Milestone | Scope |
+| --- | --- | --- | --- |
+| PLT-01 | Feed read runtime | M0 · Rebuild | [Baseline](../../products/larklink/baseline/larklink-local.mjs), SHA-256 `b75269ed…0550d`. Add block-pinned reads and observation/error records. |
+| DF-01 | Registry and policy | M0 · Rebuild | ETH-USD-ETHEREUM v0.2, chain 1, eight decimals, one feed, and a verified RPC. Compute threshold from the approved snapshot. |
+| PLT-04 | Policy engine | M0 · Build | Source, data, freshness, and CORE-02 status rules. |
+| PLT-02 | Run store and idempotency | M1 · Build | One run per accepted operation. New checks and approved retries may create new IDs in the same request. |
+| INT-01 | Intake and results API | M1 · Build | POST and GET with client keys and request-scoped access. Verify three failure scenarios. |
+| PLT-03 | Evidence and generated reports | M0 collect, M2 export | Capture original data. Generate JSON and PDF by request, replay, and retain versions. |
+| PLT-03 | Ops workspace | M2 · Build | Internal request, run, exception, and report export views. This specification supports work from a clean checkout. |
+| CORE-03 | Review and delivery | M2 · Build | Conclusion scope, evidence, reviewer, recipient, and revision history. |
+| INT-03 | Manual fee reconciliation | M2 · Build | One fee per DF order. Reference price about 115 USDT. Record actual VND bank transfer and receipt. |
+| CORE-05 | Retention, deletion, restoration | M2 · Build | Keep technical records and exports for 90 days after closure, cancellation, or rejection. Backups age out in the next 30 days. Reapply deletions on restore. Contract and finance records have separate schedules. |
+| INT-02 | Feed catalog | M0 minimal, M4 expansion | One verified feed for pilot. Expand the list in M4. |
+| O04 | Alert engine | Queued | Pilot runs on client request. |
+| Deviation monitor | Independent source comparison | Post-pilot | Separate estimate and decision. |
+| O03 | Dependency scanner | Queued | Outside DF acceptance scope. |
+| L3 hosted API and H2/L4 retainer | Managed operations | Post-pilot | Six measures and Founder approval before L3. H2/L4 require separate scope, budget, and SLA. |
+| CCIP C01/C03 | Community contribution | After core completion | Separate from M4 and limited to a few sessions under R-11. Founder approves scope and timing. |
+| Stablecoin S01–S04 | Reconciliation | Queued | Consider only under R-10-B1. Record R-02 status and secure Founder approval for commercial conditions. |
 
-## 4. Ranh giới phạm vi và điều kiện mở rộng
+## 4. Operating boundaries and expansion
 
-Pilot ưu tiên một feed, một luồng staging, API theo yêu cầu và màn hình vận hành nội bộ. Dashboard đa khách/đa feed, portal, alert server 24/7, CCIP tracker, stablecoin matcher, ghi on-chain, giữ khóa ví, chuyển tài sản và nguồn trả phí cần quyết định riêng. Kho kỹ thuật và hồ sơ khách theo [ranh giới bảo mật](../../governance/SECURITY_BOUNDARY.md). Pilot thu VND qua chuyển khoản theo QĐ-06. Điều khoản thu USDT/LINK thuộc R-02.
+Pilot scope is one feed, one staging flow, on-demand API calls, and internal Ops. Multi-client and multi-feed dashboards, portals, always-on alerts, a CCIP tracker, stablecoin matching, on-chain writes, wallet key custody, asset transfers, and paid sources require separate decisions. Keep client and technical storage within the [security boundary](../../governance/SECURITY_BOUNDARY.md). Collect VND bank transfers under QĐ-06. R-02 governs USDT/LINK terms.
 
-CLI L2, hosted L3, H2/L4, CCIP và Stablecoin có điều kiện riêng trong bảng trên. Lộ trình chi tiết M4 là ước tính để duyệt khi đủ điều kiện. Ý mới ghi vào R-10/R-11 để Founder quyết định. Mỗi mốc theo dõi chi phí trong trần 10 triệu đồng, gồm chi phí kết nối nếu phát sinh.
+L2 CLI, L3 hosting, H2/L4, CCIP, and Stablecoin follow their own conditions in the table. M4 estimates require approval. Record new ideas in R-10 or R-11 for the Founder. Track milestone costs, including connectivity, within VND 10,000,000.
 
-## 5. Tập kiểm thử và bằng chứng
+## 5. Tests and evidence
 
-Fixture `ETH-USD-TEST-7200` dùng `observedAt = 2026-11-27T03:30:00Z`, `answer = 234567890123`, `decimals = 8` và ngưỡng 7.200 giây. Ca khách thật dùng ngưỡng của snapshot chính sách đã duyệt.
+Fixture `ETH-USD-TEST-7200` uses `observedAt = 2026-11-27T03:30:00Z`, `answer = 234567890123`, `decimals = 8`, and a 7,200-second limit. Client cases use the approved policy snapshot threshold.
 
-| Ca | Đầu vào hoặc thao tác | Kết quả bắt buộc |
-|---|---|---|
-| T1 · Hợp lệ | Tuổi 3.600 và đúng 7.200 giây. Thử proxy đúng viết thường. Dùng cùng quan sát tuổi 601 giây cho hai chính sách 600 và 900 giây | 3.600 và 7.200 đạt, giá 2.345,67890123 USD/ETH. Tuổi 601 quá hạn với ngưỡng 600 và đạt với 900. Thiếu chính sách chặn Sẵn sàng |
-| T2 · Quá hạn | Tuổi 7.201 giây | Kết thúc · Quá hạn. Giữ kết quả với nhãn rõ |
-| T3 · Sai cấu hình | Thử riêng sai chain, sai proxy hợp lệ về cú pháp, sai decimals | Kết thúc · Cấu hình không phù hợp. Ghi trường sai |
-| T4 · Lỗi nguồn | RPC timeout hoặc trả lỗi | Lỗi hệ thống · Không đọc được. Bằng chứng lỗi đã lọc, không có giá thay thế |
-| T5 · Dữ liệu lỗi | Thử riêng giá bằng 0, giá âm, timestamp bằng 0, timestamp tương lai và trường bắt buộc thiếu trong phản hồi feed | Kết thúc · Dữ liệu không hợp lệ. Không xuất giá như quan sát hợp lệ |
-| T6 · Thiếu đầu vào và dừng sớm | Thử riêng proxy thiếu trong cấu hình, runtime không có `observedAt`, và tiến trình dừng trước lúc chốt | Thiếu proxy chặn Sẵn sàng. Thiếu đồng hồ hoặc gián đoạn ghi Lỗi hệ thống · kết luận trống, có lý do và dấu vết khôi phục |
-| T7 · Gửi lặp | Cùng khách, khóa và nội dung, tuần tự và đồng thời. Sau đó giữ khóa và đổi nội dung | Cùng mã lần chạy khi gửi lặp. Nội dung khác nhận lỗi xung đột. Không có lần chạy thừa |
-| T8 · Kiểm mới, retry và quyền | Khóa mới khi lần trước còn chạy, khóa mới sau khi hồ sơ Sẵn sàng, thử lại ca lỗi đã được duyệt, GET bằng khóa ngoài quyền | Chặn lần chạy đồng thời. Phép kiểm mới có mã riêng. Retry có mã mới và liên kết cũ. Không trả dữ liệu ngoài quyền |
+| Case | Input or action | Required result |
+| --- | --- | --- |
+| T1 · Valid | Ages 3,600 and 7,200 seconds, lowercase correct proxy, same 601-second observation under 600- and 900-second policies. | 3,600 and 7,200 pass at 2,345.67890123 USD/ETH. The 601-second sample fails at 600 and passes at 900. Missing policy blocks Ready. |
+| T2 · Stale | Age 7,201 seconds. | Completed and Stale. Keep the labeled result. |
+| T3 · Configuration mismatch | Test wrong chain, syntactically valid wrong proxy, and wrong decimals separately. | Completed and Configuration mismatch with the affected field. |
+| T4 · Source failure | RPC times out or returns an error. | System error and Unreadable. Sanitized failure evidence and no substitute price. |
+| T5 · Invalid data | Independently test zero and negative answers, zero and future timestamps, and a missing feed field. | Completed and Invalid data. Exclude from valid price output. |
+| T6 · Missing input and interruption | Separately omit proxy, omit runtime `observedAt`, and stop the process before finalization. | Missing proxy blocks Ready. Missing clock or interruption produces System error with empty outcome, reason, and recovery evidence. |
+| T7 · Repetition | Same client, key, and payload sequentially and concurrently. Then change the payload with the same key. | Same run ID for repetitions. Different payload conflicts. One run only. |
+| T8 · New checks, retry, access | Try a new key during an active run, after Ready, for an approved failed-run retry, and GET using an out-of-scope key. | Block concurrent runs. New check receives a distinct ID. Retry links its new ID to the failed run. Withhold out-of-scope data. |
 
-M0 chạy T1–T6 và AC-18. M1 chạy T7–T8 và T2/T4/T3 qua API. M2 thử tái lập AC-22 từ dữ liệu gốc đã lưu và đối soát một nghĩa vụ phí theo đơn. M3 chạy AC-23 và lưu hành vi quan sát của ứng dụng ở từng ca. Tệp bằng chứng theo [ARTIFACT_LINEAGE](../../governance/ARTIFACT_LINEAGE.md). Feed quá hạn hoặc RPC lỗi cần kết luận đúng và có dấu vết, kể cả khi không có giá hoặc block để lưu.
+M0 runs T1–T6 and AC-18. M1 runs T7–T8 and T2/T4/T3 through the API. M2 replays original evidence under AC-22 and reconciles one fee per order. M3 saves observed application behavior per AC-23 scenario. Record evidence under [artifact lineage](../../governance/ARTIFACT_LINEAGE.md). Correct status and evidence remain required for stale data and RPC failures even when price or block is unavailable.
 
-## 6. Sáu thước đo và thời điểm ghi nhận
+## 6. Six measures and when to record them
 
-| Thước đo | Bằng chứng |
-|---|---|
-| 1 · Khách dùng trong luồng | M3: log hoặc ảnh đã lọc của app staging sử dụng kết quả, kèm phiên bản app và mã lần chạy |
-| 2 · Tái sử dụng | M1 chứng minh idempotency. M3 chứng minh kết nối cũ thực hiện được phép kiểm mới có mã riêng và gửi lặp cùng thao tác trả đúng mã |
-| 3 · Khách trả tiền | M2 diễn tập sổ. Đạt khi có đơn và chứng từ thực thu VND của khách theo ngưỡng kế hoạch, đối soát qua INT-03 |
-| 4 · Tái lập | M2: người rà soát dùng mã hồ sơ, build, dữ liệu, block, thời điểm và chính sách để tái lập báo cáo |
-| 5 · Ba ca lỗi | M1 kiểm hợp đồng API local. Đạt khi có bằng chứng đủ ba lỗi qua API trên staging hoặc môi trường đã duyệt, gồm phiên bản app và hành vi quan sát |
-| 6 · Vốn | Theo dõi chi phí từng mốc trong sổ chi, đối chiếu trần 10 triệu đồng |
+| Measure | Evidence |
+| --- | --- |
+| 1 · Client use | M3 sanitized staging log or screenshot showing use, application version, and run ID. |
+| 2 · Reuse | M1 establishes idempotency. M3 shows a new run on the same connection and the same ID for the repeated operation. |
+| 3 · Client payment | M2 rehearses the ledger. Passes with a paid order at the plan threshold, VND bank receipt, and INT-03 reconciliation. |
+| 4 · Replay | M2 reviewer reproduces a report using request ID, build, input, block, time, and policy. |
+| 5 · Three failure cases | M1 verifies the local contract. Passes with execution of all three through the staging or approved API and application version and observed behavior. |
+| 6 · Capital | Track cost per milestone and confirm the VND 10,000,000 cap. |
 
-[Kế hoạch triển khai](../../products/DEPLOYMENT_PLAN.md) · [Đặc tả INT-01, PLT-04, PLT-02](INT-01_PLT-04_SPEC.md) · [CORE-01, CORE-02, DF-01](CORE-01_CORE-02_DF-01_SPEC.md) · [Phân rã chức năng](FUNCTIONAL_DECOMPOSITION.md) · [QĐ-11](../../products/GROWTH_DIRECTION.md) · [R-10](../../products/research/R-10_NGACH_SAN_PHAM.md) · [R-11](../../products/research/R-11_KIEM_CHUNG_TRUONG_SAN_PHAM.md)
+[Deployment plan](../../products/DEPLOYMENT_PLAN.md) · [INT-01, PLT-04, and PLT-02](INT-01_PLT-04_SPEC.md) · [CORE-01, CORE-02, and DF-01](CORE-01_CORE-02_DF-01_SPEC.md) · [Functional decomposition](FUNCTIONAL_DECOMPOSITION.md) · [QĐ-11](../../products/GROWTH_DIRECTION.md) · [R-10](../../products/research/R-10_NGACH_SAN_PHAM.md) · [R-11](../../products/research/R-11_KIEM_CHUNG_TRUONG_SAN_PHAM.md)

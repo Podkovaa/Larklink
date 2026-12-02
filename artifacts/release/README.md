@@ -1,3 +1,3 @@
-# release/
+# Release
 
-Release records (transaction) — mỗi release một file với version đầy đủ.
+Release decisions, version manifests, and acceptance evidence.

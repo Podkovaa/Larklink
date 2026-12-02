@@ -13,10 +13,10 @@ export async function replayEvidence({ original, sha256: evidenceSha256 }, archi
   const { source, build, policy } = original;
   if (!build?.packageSha256 || !build.commit || !source?.block?.number || !source.block.hash ||
       !source.attempts?.length || !original.observedAt || !policy?.policyVersion) {
-    throw new OpsError('Chưa tái lập: thiếu gói đọc, block, giờ quan sát, chính sách hoặc phản hồi nguồn');
+    throw new OpsError('Cannot replay: missing source package, block, observation time, policy, or source response');
   }
   const bytes = await readFile(archive);
-  if (sha256(bytes) !== build.packageSha256) throw new OpsError('Chưa tái lập: SHA-256 gói đọc không khớp');
+  if (sha256(bytes) !== build.packageSha256) throw new OpsError('Cannot replay: the source package failed SHA-256 verification');
   const directory = await mkdtemp(join(tmpdir(), 'larklink-ac22-'));
   try {
     const zip = join(directory, 'verified.zip');
@@ -26,7 +26,7 @@ export async function replayEvidence({ original, sha256: evidenceSha256 }, archi
     const { evaluate, preparePolicy, validTimestamp } = await import(moduleUrl('policy.mjs'));
     const { readFeed } = await import(moduleUrl('rpc.mjs'));
     const seconds = Date.parse(original.observedAt) / 1000;
-    if (!validTimestamp(seconds)) throw new OpsError('Chưa tái lập: giờ quan sát không hợp lệ');
+    if (!validTimestamp(seconds)) throw new OpsError('Cannot replay: invalid observation timestamp');
     const snapshot = preparePolicy(policy);
     let consumed = 0;
     let mismatch = false;
@@ -52,7 +52,7 @@ export async function replayEvidence({ original, sha256: evidenceSha256 }, archi
     const matches = Object.keys(result).every(name => isDeepStrictEqual(result[name], original[name]));
     if (mismatch || consumed !== source.attempts.length || !isDeepStrictEqual(decoded, source) ||
         !isDeepStrictEqual(snapshot, policy) || !matches) {
-      throw new OpsError('Chưa tái lập: phản hồi RPC, snapshot hoặc kết quả khác bằng chứng đã lưu');
+      throw new OpsError('Cannot replay: the RPC response, policy snapshot, or result differs from the stored evidence');
     }
     return { requestId: original.requestId, runId: original.runId, evidenceSha256, build,
       policyId: policy.policyId, policyVersion: policy.policyVersion, block: source.block,

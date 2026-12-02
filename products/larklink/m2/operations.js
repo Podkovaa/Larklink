@@ -3,20 +3,20 @@ const value = id => get(id).value.trim();
 const text = (id, content) => { get(id).textContent = content ?? ''; };
 const show = (id, visible) => { get(id).hidden = !visible; };
 const labels = {
-  new: 'Mới', ready: 'Sẵn sàng', processing: 'Đang xử lý', review: 'Chờ rà soát',
-  draft: 'Bản nháp', approved: 'Đã duyệt', delivered: 'Đã bàn giao', closed: 'Đóng',
-  cancel_pending: 'Đang hủy', cancelled: 'Hủy', rejected: 'Từ chối',
-  meets_policy: 'Đạt điều kiện', stale: 'Quá hạn', unreadable: 'Không đọc được',
-  config_mismatch: 'Sai cấu hình', invalid_data: 'Dữ liệu không hợp lệ',
-  queued: 'Đang chờ', started: 'Đang chạy', system_error: 'Lỗi hệ thống',
-  passed: 'Đạt', needs_action: 'Cần xử lý', not_checked: 'Chưa kiểm',
+  new: 'New', ready: 'Ready', processing: 'Processing', review: 'Awaiting review',
+  draft: 'Draft', approved: 'Approved', delivered: 'Delivered', closed: 'Closed',
+  cancel_pending: 'Cancellation pending', cancelled: 'Cancelled', rejected: 'Rejected',
+  meets_policy: 'Meets policy', stale: 'Stale', unreadable: 'Unreadable',
+  config_mismatch: 'Configuration mismatch', invalid_data: 'Invalid data',
+  queued: 'Queued', started: 'Running', system_error: 'System error',
+  passed: 'Passed', needs_action: 'Needs action', not_checked: 'Not checked',
 };
-const matrixCases = { normal: ['Giá hợp lệ','meets_policy'], stale: ['Quá hạn','stale'],
-  rpc: ['Lỗi RPC','unreadable'], configuration: ['Sai cấu hình','config_mismatch'] };
+const matrixCases = { normal: ['Valid price','meets_policy'], stale: ['Stale','stale'],
+  rpc: ['RPC error','unreadable'], configuration: ['Configuration mismatch','config_mismatch'] };
 const actions = {
-  draft: 'Tạo bản nháp', refresh: 'Tạo bản nháp mới', approve: 'Duyệt báo cáo',
-  deliver: 'Ghi bàn giao', reopen: 'Mở lại để sửa', close: 'Đóng hồ sơ',
-  cancel: 'Hủy hồ sơ', reject: 'Từ chối hồ sơ',
+  draft: 'Create draft', refresh: 'Refresh draft', approve: 'Approve report',
+  deliver: 'Record delivery', reopen: 'Reopen for revision', close: 'Close request',
+  cancel: 'Cancel request', reject: 'Reject request',
 };
 let token;
 let role;
@@ -71,7 +71,8 @@ function list() {
     const item = button(record.id, () => openRecord(record.id));
     if (record.id === selected) item.setAttribute('aria-current', 'true');
     const status = document.createElement('small');
-    status.textContent = labels[record.state] + ' · ' + record.runCount + ' lần chạy';
+    const runLabel = record.runCount === 1 ? 'run' : 'runs';
+    status.textContent = `${labels[record.state]} · ${record.runCount} ${runLabel}`;
     item.append(status);
     leaf.append(item);
     root.append(leaf);
@@ -125,7 +126,7 @@ function matrixFields() {
   show('matrix-note-wrap', note);
   get('matrix-note').required = note;
   const outcome = matrixCases[value('matrix-code')][1];
-  get('matrix-run').replaceChildren(new Option('Chọn lần chạy', ''), ...detail.runs
+  get('matrix-run').replaceChildren(new Option('Select a run', ''), ...detail.runs
     .filter(run => run.outcome === outcome)
     .map(run => new Option(run.runId, run.runId)));
 }
@@ -134,13 +135,13 @@ function renderPilot(data) {
   show('pilot-panel', Boolean(pilot));
   show('matrix-panel', Boolean(pilot));
   if (!pilot) return;
-  text('pilot-state', pilot.mode === 'sample' ? 'Dữ liệu mẫu' : 'Đơn dịch vụ');
+  text('pilot-state', pilot.mode === 'sample' ? 'Sample data' : 'Service order');
   text('pilot-summary', pilot.signed_ref ?
-    [pilot.order_id, pilot.signed_ref, pilot.opens_at + ' → ' + pilot.expires_at].join(' · ') : 'Chờ ghi đơn đã ký và cửa sổ staging');
+    [pilot.order_id, pilot.signed_ref, pilot.opens_at + ' → ' + pilot.expires_at].join(' · ') : 'Awaiting signed order and staging window');
   show('pilot-sign', !pilot.signed_ref && data.state === 'new' && (pilot.mode !== 'service' || role === 'founder'));
   show('pilot-ready', Boolean(pilot.signed_ref) && ['new','review'].includes(data.state));
   show('matrix-form', Boolean(pilot.signed_ref) && data.state === 'review');
-  text('matrix-progress', pilot.matrix.length + ' / 4 ca đã ghi');
+  text('matrix-progress', pilot.matrix.length + ' of 4 scenarios recorded');
   get('matrix-rows').replaceChildren();
   for (const [code, [label]] of Object.entries(matrixCases)) {
     const match = pilot.matrix.find(row => row.code === code);
@@ -154,13 +155,14 @@ function renderDetails(data) {
   text('case-state', labels[data.state]);
   text('scope', data.intake?.scope);
   show('details', true);
-  text('exceptions', data.runs.filter(run => run.reason).length + ' ngoại lệ');
+  const exceptionCount = data.runs.filter(run => run.reason).length;
+  text('exceptions', `${exceptionCount} ${exceptionCount === 1 ? 'exception' : 'exceptions'}`);
   get('runs').replaceChildren();
   for (const run of data.runs) {
     const row = get('runs').insertRow();
     for (const item of [run.runId, labels[run.outcome ?? run.state], run.reason, run.finishedAt]) cell(row, item);
   }
-  if (!data.runs.length) emptyTable('runs', 4, 'Chưa có lần chạy');
+  if (!data.runs.length) emptyTable('runs', 4, 'No runs yet');
   get('reports').replaceChildren();
   for (const report of data.reports) {
     const row = get('reports').insertRow();
@@ -174,7 +176,7 @@ function renderDetails(data) {
     }
     cell(row, exports);
   }
-  if (!data.reports.length) emptyTable('reports', 3, 'Chưa có báo cáo');
+  if (!data.reports.length) emptyTable('reports', 3, 'No reports yet');
   configureWorkflow(data);
   const operator = canOperate();
   const order = data.order;
@@ -182,9 +184,9 @@ function renderDetails(data) {
   show('finance', operator && !data.pilot);
   show('order-form', operator && !order && !['closed','cancelled','rejected','cancel_pending'].includes(data.state));
   show('receipt-form', operator && Boolean(order && !order.receipt_ref));
-  text('order-state', order?.receipt_ref ? 'Đã đối soát' : order ? 'Chờ chứng từ' : '');
+  text('order-state', order?.receipt_ref ? 'Reconciled' : order ? 'Awaiting receipt' : '');
   text('receipt-summary', order
-    ? [order.id, new Intl.NumberFormat('vi-VN').format(order.expected_vnd) + ' VND', order.receipt_ref].filter(Boolean).join(' · ')
+    ? [order.id, new Intl.NumberFormat('en').format(order.expected_vnd) + ' VND', order.receipt_ref].filter(Boolean).join(' · ')
     : '');
 }
 async function openRecord(id) {
@@ -205,7 +207,7 @@ async function refresh() {
     selected = undefined;
     detail = undefined;
     show('details', false);
-    text('case-title', 'Chưa có hồ sơ');
+    text('case-title', 'No requests yet');
     list();
   }
 }
@@ -215,7 +217,7 @@ function logout() {
   for (const form of document.forms) form.reset();
   for (const id of ['requests','runs','reports']) get(id).replaceChildren();
   for (const id of ['scope','case-state','role','order-state','receipt-summary']) text(id, '');
-  text('case-title', 'Chọn hồ sơ');
+  text('case-title', 'Select a request');
   show('workspace', false);
   show('pilot-intake', false);
   show('logout', false);
@@ -244,7 +246,7 @@ onSubmit('login', async () => {
     show('workspace', true);
     show('pilot-intake', canOperate());
     show('logout', true);
-    text('role', role === 'founder' ? 'Founder' : canOperate() ? 'Vận hành' : 'Chỉ xem');
+    text('role', role === 'founder' ? 'Founder' : canOperate() ? 'Operator' : 'Read-only');
     notice('');
     await refresh();
   } catch (error) {
@@ -260,32 +262,32 @@ onSubmit('workflow', async () => {
     recipient: value('recipient'), reference: value('reference'),
   });
   get('reason').value = '';
-  notice('Đã ghi thay đổi');
+  notice('Changes saved');
   await refresh();
 });
 onSubmit('order-form', async () => {
   await api(casePath(detail.id) + '/order', {
     orderId: value('order-id'), expectedVnd: Number(value('expected')), actor: value('order-actor'),
   });
-  notice('Đã ghi nghĩa vụ phí mẫu');
+  notice('Sample fee recorded');
   await refresh();
 });
 onSubmit('receipt-form', async () => {
   await api(casePath(detail.id) + '/receipt', {
     orderId: detail.order.id, receiptRef: value('receipt-ref'), amount: Number(value('amount')), actor: value('receipt-actor'),
   });
-  notice('Đã đối soát chứng từ mẫu');
+  notice('Sample receipt reconciled');
   await refresh();
 });
 onSubmit('pilot-intake-form', async () => {
   const file = get('pilot-profile').files[0];
-  if (!file || file.size > 15_000) throw new Error('Chọn tệp JSON hồ sơ staging có dung lượng tối đa 15 KB');
+  if (!file || file.size > 15_000) throw new Error('Choose a staging profile JSON file of up to 15 KB');
   const profile = JSON.parse(await file.text());
   const added = await (await api('/ops/requests', { profile, mode: value('pilot-mode'), actor: value('pilot-intake-actor') })).json();
   selected = added.id;
   get('pilot-intake-form').reset();
   get('pilot-intake').open = false;
-  notice('Đã tiếp nhận hồ sơ DF');
+  notice('DF request created');
   await refresh();
 });
 onSubmit('pilot-sign', async () => {
@@ -294,14 +296,14 @@ onSubmit('pilot-sign', async () => {
     connectionRef: value('pilot-connection'), opensAt: value('pilot-opens'), expiresAt: value('pilot-expires'),
     actor: value('pilot-sign-actor'),
   });
-  notice('Đã ghi tham chiếu đơn đã ký');
+  notice('Signed order recorded');
   await refresh();
 });
 onSubmit('pilot-ready', async () => {
   await api(casePath(detail.id) + '/pilot/ready', { revision: detail.revision, actor: value('pilot-ready-actor'),
     reason: value('pilot-ready-reason'), retryOfRunId: value('pilot-retry') });
   get('pilot-retry').value = '';
-  notice('Hồ sơ đã Sẵn sàng');
+  notice('Request marked as ready');
   await refresh();
 });
 onSubmit('matrix-form', async () => {
@@ -309,7 +311,7 @@ onSubmit('matrix-form', async () => {
     status: value('matrix-status'), actor: value('matrix-actor'), expected: value('matrix-expected'),
     runId: value('matrix-run'), actual: value('matrix-actual'), artifactRef: value('matrix-artifact'),
     origin: value('matrix-origin'), confirmedBy: value('matrix-confirmed'), note: value('matrix-note') });
-  notice('Đã lưu dòng AC-23');
+  notice('AC-23 row saved');
   await refresh();
 });
 get('matrix-code').addEventListener('change', matrixFields);

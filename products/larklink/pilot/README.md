@@ -1,35 +1,35 @@
-# Vận hành luồng dịch vụ DF trên local
+# Run the DF Service Locally
 
-Luồng xử lý gồm tiếp nhận hồ sơ, ghi nhận đơn đã ký và cửa sổ staging, cấp khóa, chạy API, ghi bốn ca AC-23, duyệt và bàn giao, đối soát VND, đóng và lưu giữ hồ sơ. Hồ sơ mẫu dùng một feed ETH/USD trên Ethereum Mainnet. [Quyết định của Founder](../../../artifacts/product/2026-12-01_LARKLINK_DF_E2E_APPROVAL.md)
+The workflow covers intake, signed order and staging window, scoped key issuance, API checks, four AC-23 scenarios, report approval and delivery, VND reconciliation, closeout, and retention. The sample uses ETH/USD on Ethereum Mainnet. [Founder decision](../../../artifacts/product/2026-12-01_LARKLINK_DF_E2E_APPROVAL.md)
 
-## Chạy diễn tập đầy đủ
+## Run the full rehearsal
 
-Từ gốc repo hoặc thư mục giải nén bản dựng, chạy:
+From the repository or extracted build root, run:
 
 ```powershell
 node --test products/larklink/pilot/e2e.test.mjs
 ```
 
-Dùng Node có `node:sqlite` và Python có ReportLab. Đặt `LARKLINK_M2_PYTHON` để chọn đường dẫn Python nếu cần. Đặt `LARKLINK_M2_PLAYWRIGHT` đến `index.mjs` của Playwright và `LARKLINK_M2_CHROME` đến Chrome để kiểm cả thao tác trên trình duyệt. Bài kiểm tạo kho kỹ thuật, sổ phí riêng và staging mẫu trong thư mục tạm. Các phản hồi RPC có kiểm soát tái hiện bốn ca.
+Use Node.js with `node:sqlite` and Python with ReportLab. Set `LARKLINK_M2_PYTHON` to override the interpreter. To exercise the UI, set `LARKLINK_M2_PLAYWRIGHT` to Playwright's `index.mjs` and `LARKLINK_M2_CHROME` to a Chrome or Chromium executable. The test creates a technical database, separate finance ledger, and sample staging flow in a temporary directory. Controlled RPC responses reproduce all four cases.
 
-## Mở màn hình và API local
+## Open Ops and the local API
 
-Dùng cùng tệp SQLite trong hai tiến trình. Chuẩn bị khóa Vận hành và Chỉ xem riêng biệt theo [hướng dẫn M2](../../../artifacts/qa/2026-12-01_LARKLINK_M2/README.md#chạy-bản-dựng). Chạy mỗi lệnh từ gốc bản dựng trong một cửa sổ riêng.
+Use one SQLite file in both processes. Prepare separate operator and read-only keys as described in the [M2 runbook](../../../artifacts/qa/2026-12-01_LARKLINK_M2/README.md#run-the-build). Run the commands in separate terminals from the build root.
 
 ```powershell
 node products/larklink/m1/main.mjs ../runs.sqlite serve ../build-manifest.json 4311
 node products/larklink/m2/main.mjs ../runs.sqlite serve 4322
 ```
 
-Mở [màn hình vận hành](http://127.0.0.1:4322). Trong **Tiếp nhận hồ sơ DF**, nạp [hồ sơ staging mẫu](staging-local.sample.json) hoặc một bản từ [mẫu staging](../m3/staging-request.example.json) được điền riêng trong kho có phân quyền. Chọn dữ liệu mẫu cho diễn tập. Ghi mã đơn, tham chiếu hợp đồng và phiếu kết nối, giờ UTC mở/đóng theo định dạng `yyyy-MM-ddTHH:mm:ss.fffZ`. Sau xác nhận, chuyển hồ sơ **Sẵn sàng**.
+Open [Ops](http://127.0.0.1:4322). Use **New DF request** to load the [sample profile](staging-local.sample.json) or a copy of the [staging template](../m3/staging-request.example.json) completed in restricted storage. Select **Sample data** for rehearsals. Enter the order ID, signed order and connection references, and UTC opening and closing times as `yyyy-MM-ddTHH:mm:ss.fffZ`. Confirm the order, then mark the request Ready.
 
-Cấp khóa bằng `key-add-staging` theo [quy trình cấp và thu hồi khóa](../m3/STAGING_HANDOFF.md#cấp-đổi-và-thu-hồi-khóa). Chọn hạn nằm trong cửa sổ hồ sơ. Backend dùng [hướng dẫn INT-01](../m3/API_GUIDE.md). Sau mỗi phép kiểm chốt, chuyển lại Sẵn sàng để chạy ca mới. Nếu đây là lần thử lại lỗi đã duyệt, ghi mã lần lỗi trong thao tác Sẵn sàng và gửi mã đó từ backend.
+Use `key-add-staging` to issue a key that expires inside the request window. Follow the [key procedures](../m3/STAGING_HANDOFF.md#issue-rotate-and-revoke-keys) and the [INT-01 guide](../m3/API_GUIDE.md). Return the request to Ready after a finalized check to run a new case. For an approved retry, give the operator the failed run ID when setting Ready and send the same ID from the backend.
 
-Màn hình **Ma trận AC-23** cho phép ghi **Đạt**, **Cần xử lý** hoặc **Chưa kiểm**. Dòng Đạt và Cần xử lý tham chiếu lần chạy đúng loại ca, kèm hành vi quan sát, chứng cứ đã lọc và người xác nhận. Dòng Chưa kiểm có lý do hoặc bước tiếp theo. Ghi đủ bốn dòng, tạo hoặc làm mới bản nháp, duyệt rồi ghi bàn giao. Tải JSON, PDF và phụ lục AC-23 theo đúng phiên bản. Khi mở lại và sửa, phiên bản đã bàn giao vẫn truy được.
+In the **AC-23 matrix**, choose **Passed**, **Needs action**, or **Not checked**. Passed and Needs action rows link the correct run with observed behavior, sanitized evidence, and a confirmer. Not checked rows need a reason or next step. Record the narrative in English. Complete all four rows, create or refresh the draft, approve it, then record delivery. Export the correct PDF, JSON, and AC-23 appendix versions. A revision retains the original delivered version.
 
-## Sổ thực thu riêng
+## Separate receipts ledger
 
-Đặt tệp sổ trong thư mục ngoài Git với quyền Windows giới hạn cho người phụ trách tài chính được duyệt. Dùng đường dẫn riêng khỏi SQLite kỹ thuật và các bản sao kỹ thuật. Quyền tệp do hệ điều hành quản lý. API và màn hình vận hành dùng kho kỹ thuật. Phần đối soát mẫu trước đây dành cho hồ sơ diễn tập M2.
+Store the ledger outside Git with OS permissions limited to authorized Finance users. Keep it separate from technical SQLite and its backups. The API and Ops use the technical store. The older M2 reconciliation sample is rehearsal data.
 
 ```powershell
 $ledger = 'C:/path-to-restricted-finance/receipts.sqlite'
@@ -43,10 +43,10 @@ node $entry $ledger receive $order 'C:/path-to-restricted-finance/receipt.json'
 node $entry $ledger show $order
 ```
 
-`fee.json` dùng các trường `baseVnd`, `taxVnd`, `quoteRef`, `invoiceRef`, `actor`. `invoiceRef` là tham chiếu hóa đơn hoặc hồ sơ lập hóa đơn theo mốc kế toán xác nhận. `receipt.json` dùng `bankRef`, `creditedVnd`, `creditedAt` (UTC ISO có mili giây), `actor`. Ghi số VND thực nhận từ chứng từ chuyển khoản. Sổ cập nhật trạng thái chờ thu, thu một phần, khớp hoặc thu thừa. Nhập lại đúng chứng từ giữ nguyên số thực thu. Dùng phiên bản báo cáo đã bàn giao khi liên kết vào sổ.
+`fee.json` uses `baseVnd`, `taxVnd`, `quoteRef`, `invoiceRef`, and `actor`. `invoiceRef` identifies the invoice or invoicing record for the milestone confirmed by Finance. `receipt.json` uses `bankRef`, `creditedVnd`, `creditedAt` (ISO UTC with milliseconds), and `actor`. Record the actual VND credited from the bank receipt. The ledger tracks pending, partial, matched, or overpaid. Submitting the same receipt preserves the total. Link the delivered report version.
 
-Thu hồi khóa và đóng hồ sơ sau bàn giao theo thỏa thuận. Bảo trì, sao lưu và khôi phục dữ liệu kỹ thuật theo [quy trình CORE-05](../../../artifacts/qa/2026-12-01_LARKLINK_M2/README.md#vận-hành-lưu-giữ). Sổ tài chính áp dụng lịch lưu riêng đã được kế toán xác nhận.
+Revoke keys and close the request after delivery under the agreement. Maintain, back up, and restore technical data under [CORE-05](../../../artifacts/qa/2026-12-01_LARKLINK_M2/README.md#retention-operations). Finance confirms the separate finance retention schedule.
 
-## Điều kiện chuyển sang đơn thật
+## Before a real service order
 
-Founder phát lệnh mở nhận đơn. Hồ sơ của khách điền chủ thể, báo giá VND, điều kiện hóa đơn, phiên bản chính sách, kết nối HTTPS riêng và cửa sổ được hai bên xác nhận. Nghiệm thu AC-23 được chạy lại trên staging của khách và ghi bằng chứng của chính luồng đó.
+The Founder authorizes opening orders. Confirm the contracting entities, VND quote, invoicing terms, policy version, private HTTPS connection, and access window. Rerun AC-23 on the client's staging flow and retain evidence from that flow.

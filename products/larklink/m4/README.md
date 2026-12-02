@@ -1,10 +1,10 @@
-# CLI Larklink Feed Policy Check
+# Larklink Feed Policy Check CLI
 
-M4 dùng bộ đọc và máy kiểm chính sách của Larklink để kiểm trực tiếp dữ liệu feed qua RPC đọc công khai. CLI chạy độc lập với API và màn hình pilot. Bản local này bao gồm **O01 · Health check**, **O02 · Integration check** và **INT-02 · Danh mục feed**.
+M4 uses Larklink's feed reader and policy engine over public read-only RPC. It runs independently of the pilot API and Ops workspace. The local build includes **O01 Health check**, **O02 Integration check**, and the **INT-02 feed catalog**.
 
-## Chạy trên local
+## Run locally
 
-Dùng Node.js 24. Từ gốc repo hoặc gốc gói CLI đã giải nén, chạy:
+Use Node.js 24 from the repository or extracted CLI package root.
 
 ```powershell
 node products/larklink/m4/main.mjs list
@@ -13,30 +13,30 @@ node products/larklink/m4/main.mjs integration products/larklink/m4/integration.
 node --test products/larklink/m4/acceptance.test.mjs
 ```
 
-Ba lệnh đầu xuất JSON. `list` chỉ đọc danh mục local. Hai lệnh kiểm cần kết nối RPC công khai. Lệnh `node --test` dùng fixture.
+The first three commands print JSON. `list` reads the local catalog. Both checks use public RPC. The tests use fixtures.
 
 ## O01 · Health check
 
-File JSON có dạng `{ "feeds": [ ... ] }` với 1–50 dòng. Mỗi dòng có `feedId` thuộc danh mục. `maxAgeSec` tùy chọn, mặc định bằng heartbeat của feed. Ngưỡng tối đa chấp nhận bằng đúng `maxAgeSec`. Với Arbitrum One, có thể đặt `sequencer.gracePeriodSec` và `sequencer.maxBlockAgeSec`. Mặc định tương ứng là 3.600 giây và 120 giây. Mỗi feed có một kết quả và vị trí dòng. Một dòng lỗi vẫn giữ kết quả các dòng còn lại. [Cấu hình mẫu O01](health.sample.json)
+Use `{ "feeds": [ ... ] }` with 1–50 items, each containing a catalog `feedId`. `maxAgeSec` defaults to the feed heartbeat and is inclusive. For Arbitrum One, optional `sequencer.gracePeriodSec` and `sequencer.maxBlockAgeSec` default to 3,600 and 120 seconds. Output includes each result and input index. One row failing does not discard other rows. [O01 example](health.sample.json)
 
 ## O02 · Integration check
 
-File JSON có dạng `{ "checks": [ ... ] }` với 1–50 dòng. Mỗi dòng gồm `feedId` và `expected` có `chainId`, `proxy`, `decimals`, `unit`, `maxAgeSec`, `minPrice` và `maxPrice`. Chọn giá trị theo cấu hình thực tế của ứng dụng. Kiểm chain, proxy, decimals và đơn vị trước với danh mục, rồi đối chiếu chain và decimals khi đọc RPC.
+Use `{ "checks": [ ... ] }` with 1–50 items. Each has `feedId` and `expected` containing `chainId`, `proxy`, `decimals`, `unit`, `maxAgeSec`, `minPrice`, and `maxPrice`. Use the application's configuration. The CLI checks chain, proxy, decimals, and unit against the catalog, then verifies chain and decimals over RPC.
 
-Giới hạn giá là chuỗi thập phân. Cả hai đầu khoảng được tính đạt và được so chính xác bằng số nguyên sau khi đồng nhất thang đo. Với feed Arbitrum One, khai báo thêm `sequencer.gracePeriodSec` và `sequencer.maxBlockAgeSec`. CLI đọc giá và sequencer ở cùng block, từ chối khi sequencer dừng, block quá cũ hoặc khoảng chờ phục hồi còn hiệu lực. Khi thời gian từ lúc phục hồi bằng đúng ngưỡng, kết luận vẫn là chờ. Mốc chưa khởi tạo hoặc đến sau giờ block được báo là dữ liệu sequencer không hợp lệ. [Cấu hình mẫu O02](integration.sample.json) · [Tài liệu sequencer của Chainlink](https://docs.chain.link/data-feeds/l2-sequencer-feeds)
+Price bounds are inclusive decimal strings, compared exactly as scaled integers. On Arbitrum One, supply `sequencer.gracePeriodSec` and `sequencer.maxBlockAgeSec`. Price and sequencer data share a block. The check blocks a down sequencer, stale block, or active recovery grace period. At exactly the recovery grace threshold the result still indicates waiting. An uninitialized time or one later than the block is invalid sequencer data. [O02 example](integration.sample.json) · [Chainlink sequencer feeds](https://docs.chain.link/data-feeds/l2-sequencer-feeds)
 
-## Kết quả và mã thoát
+## Results and exit codes
 
-| Mã | Ý nghĩa |
-|---|---|
-| `0` | Tất cả dòng đạt hoặc lệnh `list` hoàn tất. |
-| `1` | Có dòng cần rà soát, như quá hạn, lỗi RPC, sai cấu hình, giá ngoài khoảng hoặc sequencer bị chặn. |
-| `2` | Cú pháp hoặc cấu hình không hợp lệ. Khi lỗi nằm ở một dòng, JSON vẫn có kết quả từng dòng. |
+| Code | Meaning |
+| --- | --- |
+| `0` | All rows pass or `list` completes. |
+| `1` | At least one row requires review, such as stale, RPC error, configuration mismatch, out-of-range price, or blocked sequencer. |
+| `2` | Invalid syntax or configuration. A row-level error still produces per-row JSON. |
 
-`usable: true` là kết quả đạt của lần kiểm theo đầu vào. Khi `usable: false`, dữ liệu quan sát còn xuất hiện trong một số ca để đối chiếu. Xem `status`, `reasonCode`, `feedStatus` và trạng thái `sequencer` nếu có. Giá và round ID dùng chuỗi. Quan sát có block và mốc UTC khi lấy được. CLI dùng block hash khi RPC hỗ trợ. Nếu cần dùng số block, CLI kiểm lại hash trước và sau khi đọc.
+`usable: true` means the check passed. `usable: false` may still include an observation for comparison. Read `status`, `reasonCode`, `feedStatus`, and `sequencer` where present. Price and round ID are strings. Available observations include a block and UTC timestamps. Prefer a block hash when supported. If using a block number, verify the hash before and after reading.
 
-## Feed và ranh giới dữ liệu
+## Feeds and data boundary
 
-Danh mục local gồm ETH/USD, BTC/USD và LINK/USD trên Ethereum Mainnet, cùng ETH/USD trên Arbitrum One. Danh mục ghim nguồn, proxy, heartbeat, deviation và thời điểm tra cho từng feed. Mốc tuổi, giới hạn giá và cấu hình sequencer trong các file mẫu phục vụ diễn tập. [Danh mục Ethereum](https://reference-data-directory.vercel.app/feeds-mainnet.json) · [Danh mục Arbitrum](https://reference-data-directory.vercel.app/feeds-ethereum-mainnet-arbitrum-1.json) · [RPC Arbitrum One](https://docs.arbitrum.io/chain-info)
+The catalog includes ETH/USD, BTC/USD, and LINK/USD on Ethereum Mainnet, plus ETH/USD on Arbitrum One. It pins the source, proxy, heartbeat, deviation, and lookup time per feed. Sample ages, bounds, and sequencer settings are rehearsal inputs. [Ethereum catalog](https://reference-data-directory.vercel.app/feeds-mainnet.json) · [Arbitrum catalog](https://reference-data-directory.vercel.app/feeds-ethereum-mainnet-arbitrum-1.json) · [Arbitrum RPC](https://docs.arbitrum.io/chain-info)
 
-Gói CLI chỉ cần mã M4 và hai mô-đun đọc, đánh giá dùng chung. CLI gửi tham số đọc công khai tới RPC cố định của hai mạng và xuất quan sát cùng lý do đã phân loại. Cấu hình nhận đúng các trường công khai nêu trên. Hồ sơ khách, kho chạy, khóa API và sổ thực thu thuộc luồng pilot riêng.
+The CLI needs only M4 and the shared read and evaluation modules. It sends public read parameters to the configured network RPCs and returns observations and reason codes. Client requests, run storage, keys, and receipts stay in the pilot workflow.

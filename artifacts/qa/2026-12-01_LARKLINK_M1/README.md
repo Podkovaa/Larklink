@@ -1,37 +1,37 @@
-# Nghiệm thu kỹ thuật M1 · Larklink Feed Policy Check
+# Larklink Feed Policy Check M1 Acceptance
 
-**01/12/2026 · T7–T8 và ba ca qua API local đạt · Chi mới 0 đồng.** Bản dựng Windows local, Node.js v24.15.0 và SQLite tích hợp. [Quyết định chuyển M1](../../product/2026-12-01_LARKLINK_M1_APPROVAL.md)
+**1 December 2026 · T7–T8 and three local API scenarios passed · VND 0 new spend.** Windows, Node.js v24.15.0, built-in SQLite. [M1 approval](../../product/2026-12-01_LARKLINK_M1_APPROVAL.md)
 
-## T7–T8 · INT-01 và PLT-02
+## T7–T8 · INT-01 and PLT-02
 
-| Ca | Kết quả |
-|---|---|
-| T7 · Idempotency | 12 POST đồng thời và một lần gửi tuần tự với thứ tự trường JSON khác đều trả cùng mã lần chạy và `Location`. Dùng cùng khóa với nội dung khác trả `409 idempotency_conflict`. Đổi khóa API của cùng khách vẫn tra được lần cũ. Khách khác có phạm vi khóa riêng. |
-| T8 · Lần kiểm mới và thử lại | Khóa mới khi hồ sơ đang chạy trả `409 run_in_progress`. Sau khi người vận hành chuyển hồ sơ về Sẵn sàng, phép kiểm mới tạo mã riêng. Thử lại phép kiểm lỗi cần được duyệt, có mã riêng và liên kết lần cũ. |
-| T8 · Quyền | GET một lần chạy ngoài quyền và GET mã không tồn tại cùng trả `404 not_found`. Khóa đã thu hồi trả 401. Thu hồi quyền hồ sơ chặn cả GET và POST gửi lặp. |
-| PLT-02 · Gián đoạn | Lỗi giữa giao dịch tiếp nhận trả 503 và có thể gửi lại cùng khóa. Sau khi dừng tiến trình, việc đã bắt đầu ghi `run_interrupted` và chuyển Chờ rà soát, việc còn trong hàng chờ chạy tiếp đúng một lần. Lỗi ghi bằng chứng được ghi là `evidence_write_failed` khi kho cho phép chốt lại. |
+| Case | Outcome |
+| --- | --- |
+| T7 · Idempotency | Twelve concurrent POSTs and a subsequent request with reordered fields returned one run ID and `Location`. Changed payload returned `409 idempotency_conflict`. Key rotation for the same client preserved lookup. Another client had distinct scope. |
+| T8 · New check and retry | New key during a run returned `409 run_in_progress`. After Ready, a new check got a separate ID. An approved retry got a new ID linked to the failed run. |
+| T8 · Access | Missing or out-of-scope runs returned `404 not_found`. Revoked keys returned 401. Revoked request access blocked both GET and repeated POST. |
+| PLT-02 · Interruption | Transaction failure returned 503 and permitted resubmission with the same key. Started work was finalized as `run_interrupted` after process termination. Queued work resumed once. An evidence write failure finalized as `evidence_write_failed` once the store could write again. |
 
-**13/13** kiểm thử đạt trên gói lấy từ Git, gồm 6 ca M1 và 7 ca hồi quy M0. [Log TAP](acceptance-results.tap)
+**13/13** tests passed on the Git package, six M1 and seven M0 regression cases. [TAP log](acceptance-results.tap)
 
-## Ba ca qua HTTP local
+## Three local HTTP scenarios
 
-Ba ca dùng JSON-RPC chạy local có dữ liệu và lỗi do bộ kiểm thử kiểm soát. Mỗi ca đi qua POST và GET của INT-01, dùng bộ đọc và máy kiểm từ M0. Bản ghi gồm phản hồi HTTP, mã lần chạy và bằng chứng nội bộ tương ứng.
+Controlled JSON-RPC fixtures exercised POST/GET with the M0 reader and policy engine. Each record includes HTTP responses, run ID, and internal evidence.
 
-| Ca | POST → GET | Trạng thái và kết luận |
-|---|---|---|
-| T2 · Quá hạn 7.201 giây | 202 → 200 | `completed / stale`, lý do `max_age_exceeded`. Giữ quan sát cùng nhãn quá hạn. |
-| T4 · RPC timeout | 202 → 200 | `system_error / unreadable`, lý do `rpc_timeout`. Quan sát trống. |
-| T3 · Sai decimals | 202 → 200 | `completed / config_mismatch`, lý do `decimals_mismatch`. Quan sát trống. |
+| Case | POST → GET | Status and outcome |
+| --- | --- | --- |
+| T2 · Stale at 7,201 seconds | 202 → 200 | `completed / stale`, `max_age_exceeded`. Labeled observation retained. |
+| T4 · RPC timeout | 202 → 200 | `system_error / unreadable`, `rpc_timeout`. Empty observation. |
+| T3 · Wrong decimals | 202 → 200 | `completed / config_mismatch`, `decimals_mismatch`. Empty observation. |
 
-[Bằng chứng HTTP](local-http-evidence.json)
+[HTTP evidence](local-http-evidence.json)
 
-Đã chạy thêm luồng chuẩn bằng CLI và RPC Ethereum công khai. POST nhận 202 và GET nhận 200 với kết luận `meets_policy`. Hai lệnh đọc dùng cùng block và mã bằng chứng khớp giữa API và kho. Các ca trên ứng dụng khách vẫn ghi **Chưa kiểm**. [Log chạy với feed thật](cli-live-smoke.json)
+A separate CLI run used public Ethereum RPC. POST returned 202 and GET 200 with `meets_policy`. Both feed calls used the same block and API and database evidence IDs matched. Client application acceptance was Not checked. [Live smoke log](cli-live-smoke.json)
 
-## Dựng lại và chạy local
+## Rebuild and run locally
 
-Chạy `archiveCommand` trong bản kê, xác nhận SHA-256 và giải nén gói vào thư mục `source`. Đặt bản kê ở thư mục cha. Bộ kiểm thử chạy bằng `node --test products/larklink/m0/acceptance.test.mjs products/larklink/m1/acceptance.test.mjs` từ `source`. Đã tạo lại ZIP và đối chiếu hash trùng gói đã chạy. [Bản kê build](build-manifest.json)
+Run `archiveCommand`, verify the SHA-256, and extract to `source` with the manifest in its parent. The ZIP was reproduced with the original hash. Run `node --test products/larklink/m0/acceptance.test.mjs products/larklink/m1/acceptance.test.mjs` from `source`. [Build manifest](build-manifest.json)
 
-Từ `source`, mở một PowerShell để tạo hồ sơ mẫu và giữ token trong biến. SQLite lưu chứng cứ và hash của khóa. Dùng thư mục local có quyền truy cập phù hợp cho tệp SQLite và các tệp đi kèm.
+In PowerShell in `source`, create a sample request and retain the token in a local variable. SQLite stores evidence and token hashes. Use an appropriately restricted directory for the database and companion files.
 
 ```powershell
 $entry = 'products/larklink/m1/main.mjs'
@@ -42,7 +42,7 @@ node $entry $db request-demo $id SAMPLE-LOCAL operator
 node $entry $db ready $id 0 operator 'Approved internal feed check'
 ```
 
-Từ một PowerShell khác ở cùng thư mục `source`, chạy `node products/larklink/m1/main.mjs ../runs.sqlite serve ../build-manifest.json 4311`. API lắng nghe tại `127.0.0.1`. Quay lại cửa sổ có biến `$key` để gửi phép kiểm.
+In another terminal in `source`, run `node products/larklink/m1/main.mjs ../runs.sqlite serve ../build-manifest.json 4311`. From the session with `$key`, submit and retrieve the check.
 
 ```powershell
 $base = 'http://127.0.0.1:4311'
@@ -56,4 +56,4 @@ $result = Invoke-RestMethod -Uri ($base + $location) -Headers $headers
 $result
 ```
 
-Nếu kết quả còn `running`, thăm dò lại với nhịp tối thiểu 2 giây. Người vận hành xem trạng thái bằng `status <request-id>` và bằng chứng bằng `evidence <run-id>`. Khi duyệt lần mới hoặc thử lại, lấy revision hiện tại từ `status` rồi chạy `ready <request-id> <revision> <operator> <reason> [retry-of-run-id]`. Các lệnh vận hành gọi qua cùng entry point và cùng tệp SQLite.
+While `running`, poll at least two seconds apart. Use `status <request-id>` and `evidence <run-id>` to inspect the store. For a new check or approved retry, retrieve the current revision and run `ready <request-id> <revision> <operator> <reason> [retry-of-run-id]`. Use the same entry point and SQLite database.

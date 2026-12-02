@@ -1,12 +1,12 @@
-# Bằng chứng và hồ sơ Larklink
+# Larklink Evidence and Records
 
-| Thư mục | Bằng chứng cho Larklink |
-|---|---|
-| [product](product/) | Quyết định phạm vi, mẫu báo cáo và xác nhận đầu vào đã ẩn danh |
-| [qa](qa/) | Ma trận ca kiểm thử, kết quả mẫu và lỗi đã ghi nhận |
-| [security](security/) | Rà soát quyền truy cập, dữ liệu gửi qua tích hợp và quy trình lọc log |
-| [legal](legal/) | Rà soát compliance theo dịch vụ, đối tượng sử dụng và thị trường khi cần phát hành |
-| [beta](beta/) và [monitoring](monitoring/) | Kết quả thử nghiệm, phản hồi và sự cố đã lọc dữ liệu nhạy cảm |
-| [release](release/) | Quyết định phát hành, phiên bản và bằng chứng nghiệm thu |
+| Directory | Purpose |
+| --- | --- |
+| [Product](product/) | Scope decisions, report templates, and anonymized input approvals |
+| [QA](qa/) | Acceptance matrices, sample results, and recorded failures |
+| [Security](security/) | Access review, integration data, and log sanitization |
+| [Legal](legal/) | Compliance review for the service, audience, and target market |
+| [Beta](beta/) and [monitoring](monitoring/) | Trial results, feedback, and sanitized incident records |
+| [Release](release/) | Release decisions, versions, and acceptance evidence |
 
-Đặt tên bằng chứng theo ngày, mã sản phẩm và loại hồ sơ. Liên kết mã yêu cầu, lần chạy và phiên bản theo [quy tắc truy vết](../governance/ARTIFACT_LINEAGE.md). Dùng dữ liệu mẫu hoặc đã ẩn danh trong Git.
+Name evidence by date, product ID, and record type. Use request IDs, run IDs, and versions, as defined in [artifact lineage](../governance/ARTIFACT_LINEAGE.md). Commit sample or anonymized data only. Historical exports, logs, archives, and screenshots are retained in their original language and bytes for verification. Current documentation and new deliverables use English.

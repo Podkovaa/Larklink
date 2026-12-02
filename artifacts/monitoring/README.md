@@ -1,3 +1,3 @@
-# monitoring/
+# Monitoring
 
-Incident & monitoring reports (đầu vào cho Review Loop).
+Sanitized incident notes, operating metrics, and follow-up records.

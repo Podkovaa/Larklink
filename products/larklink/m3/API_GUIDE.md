@@ -1,10 +1,10 @@
-# Gọi API kiểm feed từ backend staging
+# Call the Feed Check API from a Staging Backend
 
-Larklink tiếp nhận yêu cầu đã được người vận hành chuyển **Sẵn sàng**. Backend staging gửi mã hồ sơ và phiên bản chính sách hai bên đã chốt. Mỗi lần kiểm trả về mã lần chạy và mã bằng chứng để kỹ sư đối chiếu.
+An operator must mark the request **Ready** before Larklink accepts a check. The staging backend submits the agreed request ID and policy version. Each check returns a run ID and, after completion, an evidence ID for review.
 
-## Cấu hình backend
+## Configure the backend
 
-Dùng [mẫu cấu hình ứng dụng](staging-client.example.json) và điền endpoint HTTPS riêng, `requestId`, `policyId` và `policyVersion` đã được bàn giao. Dùng biến `LARKLINK_FEED_API_KEY` lấy từ kho secret của backend. Mẫu mã [client.mjs](client.mjs) chạy bằng Node có `fetch`.
+Copy the [application configuration example](staging-client.example.json) and enter the private HTTPS endpoint and the agreed `requestId`, `policyId`, and `policyVersion`. Load `LARKLINK_FEED_API_KEY` from your backend secret store. The [reference client](client.mjs) uses Node.js with `fetch`.
 
 ```js
 import { readFile } from 'node:fs/promises';
@@ -22,34 +22,34 @@ export async function checkForOperation(operation, saveRunId) {
 }
 ```
 
-Ứng dụng cần giữ khóa idempotency cho từng thao tác trước POST đầu tiên. Nếu khởi động lại khi đã có `runId`, dùng `client.wait(runId)` để lấy kết quả. Nếu chưa biết POST có được tiếp nhận, gửi lại **cùng khóa và cùng nội dung**. Khóa mới dùng cho phép kiểm mới sau khi hồ sơ lại Sẵn sàng.
+Persist one idempotency key per operation before the first POST. If the backend restarts with a known `runId`, call `client.wait(runId)`. If the POST outcome is unknown, resend **the same key and payload**. Use a new key for a new check after the operator marks the request Ready again.
 
-## Hợp đồng HTTP
+## HTTP contract
 
-| Lời gọi | Yêu cầu | Phản hồi |
-|---|---|---|
-| `POST /v1/feed-checks` | `Authorization: Bearer <key>`, `Idempotency-Key` từ 1 đến 128 ký tự thuộc chữ, số, dấu chấm, gạch ngang hoặc gạch dưới, `Content-Type: application/json`. Thân gồm `requestId`, `policyId`, `policyVersion`, đều là chuỗi. | `202 Accepted` và `Location: /v1/feed-checks/<runId>`. POST lặp cùng khách, khóa và nội dung trả đúng mã lần chạy và `Location`, kể cả khi lần chạy đã kết thúc. |
-| `GET /v1/feed-checks/<runId>` | Cùng cơ chế Bearer và quyền đối với hồ sơ. | `200 OK`. Trạng thái `running`, `completed` hoặc `system_error`. Khi còn chạy, kết luận, quan sát và mã bằng chứng để trống. |
+| Call | Request | Response |
+| --- | --- | --- |
+| `POST /v1/feed-checks` | `Authorization: Bearer <key>`, `Idempotency-Key` of 1–128 characters using letters, digits, dots, hyphens, or underscores, and `Content-Type: application/json`. The body must contain string fields `requestId`, `policyId`, and `policyVersion`. | `202 Accepted` and `Location: /v1/feed-checks/<runId>`. The same client, key, and payload return the same run ID and `Location`, even after the run has ended. |
+| `GET /v1/feed-checks/<runId>` | A Bearer key with access to the request. | `200 OK`. Status is `running`, `completed`, or `system_error`. The outcome, observation, and evidence ID are empty while the run is in progress. |
 
-Lần thử lại do người vận hành duyệt dùng khóa idempotency mới và thêm `retryOfRunId` là mã của lần lỗi được phép thử lại. Hệ thống tạo một mã mới có liên kết với lần cũ.
+For an operator-approved retry, submit a new idempotency key and set `retryOfRunId` to the approved failed run ID. The API returns a new run ID linked to the previous run.
 
-Thăm dò tối thiểu **2 giây** giữa các lượt GET và dừng khi đạt trạng thái cuối hoặc hết thời gian đã thống nhất. Cấu hình mẫu đề xuất 8 giây cho mỗi HTTP request, 45 giây cho cả thao tác và tối đa 3 lần POST cho lỗi truyền tải hoặc 503. Chốt lại các giá trị với kỹ sư khách trước khi dùng.
+Wait at least **two seconds** between GET requests. Stop at a terminal status or after the agreed timeout. The example uses eight seconds per HTTP request, 45 seconds per operation, and at most three POST attempts for transport errors or HTTP 503. Agree on those values with the client engineer before use.
 
-| HTTP hoặc tình huống | Xử lý |
-|---|---|
-| `400 invalid_input` | Sửa thân yêu cầu hoặc khóa idempotency. |
-| `401 invalid_credentials` | Gặp đầu mối Larklink để xác nhận khóa, hạn dùng và thu hồi. |
-| `404 not_found` | Kiểm tra mã hồ sơ/lần chạy và quyền được cấp. |
-| `409 idempotency_conflict` | Đối chiếu khóa đã lưu và nội dung gốc của thao tác. |
-| `409 run_in_progress` | Theo dõi lần hiện tại. Phép kiểm mới cần hồ sơ Sẵn sàng. |
-| `409 request_not_ready`, `policy_not_approved`, `retry_not_allowed` | Yêu cầu người vận hành rà soát trạng thái, phiên bản chính sách hoặc quyền thử lại. |
-| `503 service_unavailable` hoặc lỗi truyền tải | Khi chưa rõ kết quả POST, gửi lại cùng khóa và cùng nội dung trong ngân sách thời gian. Khi đã có mã lần chạy, tiếp tục GET mã đó. |
-| Hết thời gian thăm dò | Giữ mã lần chạy, chuyển trường hợp sang rà soát và có thể tiếp tục GET lần đã nhận. |
+| HTTP code or condition | Handling |
+| --- | --- |
+| `400 invalid_input` | Correct the request body or idempotency key. |
+| `401 invalid_credentials` | Ask your Larklink contact to verify the key, expiry, and revocation status. |
+| `404 not_found` | Verify the request or run ID and the access granted. |
+| `409 idempotency_conflict` | Check the stored key and original payload for the operation. |
+| `409 run_in_progress` | Follow the current run. A new check requires Ready status. |
+| `409 request_not_ready`, `policy_not_approved`, `retry_not_allowed` | Ask the operator to review the request status, policy version, or retry approval. |
+| `503 service_unavailable` or transport failure | If the POST outcome is unknown, resend the same key and payload within the time budget. If you have the run ID, continue with GET. |
+| Polling timeout | Keep the run ID, route the case to review, and resume GET for that run when appropriate. |
 
-## Dùng kết quả
+## Use the result
 
-Backend chỉ chuyển giá sang bước nghiệp vụ tiếp theo khi lần chạy `completed` với `observationResult: meets_policy`. Giá và giá nguyên dùng chuỗi thập phân, giữ nguyên độ chính xác khi lưu. Kết luận `stale` có thể kèm quan sát để đối chiếu. `unreadable`, `config_mismatch`, `invalid_data` hoặc kết luận trống cần người vận hành rà soát. Lỗi RPC của lần đã được tiếp nhận thường xuất hiện dưới GET **200** với `system_error / unreadable`.
+Send the price to the next business step only when the run is `completed` and `observationResult` is `meets_policy`. Price and raw value use decimal strings. Preserve their precision when storing them. A `stale` result may include an observation for comparison. Route `unreadable`, `config_mismatch`, `invalid_data`, or a missing outcome to the operator. An accepted run with an RPC failure normally returns GET **200** with `system_error / unreadable`.
 
-Trong log nghiệm thu, giữ mã lần chạy, mã bằng chứng, phiên bản ứng dụng, trạng thái và hành vi đã quan sát. Lọc Bearer token, header nhạy cảm, dữ liệu riêng và địa chỉ nội bộ trước khi chia sẻ.
+Include the run ID, evidence ID, application version, status, and observed behavior in acceptance logs. Remove Bearer tokens, sensitive headers, private data, and internal addresses before sharing them.
 
-[Phiếu kết nối và quy trình khóa](STAGING_HANDOFF.md) · [Ma trận bốn ca](AC-23_MATRIX.md)
+[Staging connection and key procedures](STAGING_HANDOFF.md) · [Four-scenario acceptance matrix](AC-23_MATRIX.md)

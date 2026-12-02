@@ -1,14 +1,14 @@
 # QA · larklink-plugin 0.2.0
 
-Ngày 01/12/2026. Kiểm trên workspace Windows với HEAD nền `e25018f` và các sửa đổi local, Node `v24.15.0`, npm `11.12.1`, ReportLab `4.4.9`, Playwright và Chrome. Hồ sơ mẫu `HS-DF-E2E-SAMPLE`, mã đơn CLI `DF-CLI-SAMPLE`.
+1 December 2026. Windows workspace based on `e25018f` with local changes, Node `v24.15.0`, npm `11.12.1`, ReportLab `4.4.9`, Playwright, and Chrome. Sample request `HS-DF-E2E-SAMPLE`; CLI order `DF-CLI-SAMPLE`.
 
-| Lệnh | Kết quả | Phạm vi |
-|---|---|---|
-| `npm test` | **26/26 đạt**, 0 bỏ qua | M0–M4, AC-22, tải PDF qua giao diện Ops, INT-03, CORE-05 và backend E2E |
-| `npm run test:cli` | **1/1 đạt** | Pack, cài ngoại tuyến trong đường dẫn có dấu cách, gọi `larklink df` qua npm bin, kiểm toàn luồng và lệnh tương thích |
+| Command | Outcome | Coverage |
+| --- | --- | --- |
+| `npm test` | **26/26 passed**, none skipped | M0–M4, AC-22, browser PDF download, INT-03, CORE-05, E2E backend |
+| `npm run test:cli` | **1/1 passed** | Pack, offline install into a path with spaces, `larklink df` via npm bin, full workflow and compatibility commands |
 
-CLI kiểm tạo phiếu đồng thời, quyền viewer/operator/Founder, chạy lại sau khi API đã tạo lần chạy mà ghi dòng ma trận bị từ chối, cách ly phiếu, bốn ca AC-23 qua mock RPC, xuất JSON/PDF và phụ lục, thu một phần rồi khớp VND, chống ghi trùng chứng từ, yêu cầu liên kết báo cáo trước khi đóng và thu hồi khóa.
+CLI testing covered concurrent intake, role-based access, resuming after a run was accepted but its matrix row rejected, request isolation, four controlled AC-23 cases, JSON/PDF/appendix exports, partial then matched VND receipts, duplicate bank receipt protection, mandatory report linking before closeout, and key revocation.
 
-Gói thử `larklink-plugin-0.2.0.tgz` chứa 30 file. npm báo integrity `sha512-7w9TACOdYWNVqQeLfJYf139mikh6SaKTemtVKocUgU5ee+uQbb1OxXN41CMDUXfk8O42hkkzftR6s2nIt7QRBg==`. Ca CLI kiểm danh sách file gói để loại state cũ, cơ sở dữ liệu, fixture và log runtime. Khóa và chứng từ sử dụng trong bài kiểm là dữ liệu mẫu.
+The tested `larklink-plugin-0.2.0.tgz` contained 30 files. npm integrity was `sha512-7w9TACOdYWNVqQeLfJYf139mikh6SaKTemtVKocUgU5ee+uQbb1OxXN41CMDUXfk8O42hkkzftR6s2nIt7QRBg==`. The package test verified exclusion of legacy state, databases, fixtures, and runtime logs. Credentials and receipts were sample data.
 
-Đã kiểm trọn vòng kỹ thuật local. Còn cần chạy trên macOS, nghiệm thu trên iPhone/iPad nếu nằm trong phạm vi khách, và chạy AC-23 trên staging HTTPS của khách khi có kết nối được phê duyệt.
+The local technical workflow passed. Pending checks were macOS, iPhone/iPad if included in client scope, and AC-23 on approved client HTTPS staging.

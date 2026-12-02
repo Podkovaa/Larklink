@@ -1,82 +1,82 @@
-# Mẫu hợp đồng dịch vụ nghiệm thu Data Feed (DF)
+# Data Feed Acceptance Services Agreement
 
-**Mẫu v0.1 · 01/12/2026 · Founder đã duyệt nội dung mẫu**
+**Template v0.1 · 1 December 2026 · English translation of the Founder-approved template**
 
-Điền các trường trong ngoặc vuông theo đơn. Rà soát phần chủ thể, hóa đơn và thuế với kế toán, phần luật áp dụng và giới hạn trách nhiệm với tư vấn pháp lý khi cần.
+Complete the bracketed fields for each order. Review the contracting entities, invoicing, and tax with Finance. Consult legal counsel as needed on governing law and liability limits.
 
-**Số hợp đồng** · [Mã]
+**Agreement number** · [Reference]
 
-**Ngày hiệu lực** · [Ngày hoặc điều kiện có hiệu lực]
+**Effective date** · [Date or condition for taking effect]
 
-| Thông tin | Bên A · Khách hàng | Bên B · Đơn vị cung cấp dịch vụ Larklink |
-|---|---|---|
-| Tên pháp lý và mã đăng ký/mã số thuế | [Điền theo hồ sơ] | [Điền theo hồ sơ] |
-| Địa chỉ | [Địa chỉ] | [Địa chỉ] |
-| Đại diện và căn cứ thẩm quyền ký | [Tên, chức vụ, căn cứ] | [Tên, chức vụ, căn cứ] |
-| Đầu mối nhận thông báo | [Vai trò, email] | [Vai trò, email] |
+| Details | Party A · Client | Party B · Larklink service provider |
+| --- | --- | --- |
+| Legal name and registration or tax number | [As recorded in company records] | [As recorded in company records] |
+| Address | [Address] | [Address] |
+| Representative and authority to sign | [Name, title, and basis of authority] | [Name, title, and basis of authority] |
+| Notices contact | [Role and email] | [Role and email] |
 
-## Điều 1. Phạm vi dịch vụ
+## 1. Services
 
-Bên B cùng kỹ sư Bên A thực hiện một buổi nghiệm thu Chainlink ETH/USD trên Ethereum Mainnet cho một luồng staging. Hai bên thống nhất phiên bản ứng dụng, chính sách feed, cửa sổ kết nối và hành vi mong đợi trong Phụ lục 1. Bốn ca gồm giá hợp lệ, quá hạn, lỗi RPC và sai cấu hình.
+Party B and Party A's engineer will perform one acceptance session for the Chainlink ETH/USD feed on Ethereum Mainnet in one staging flow. The parties agree on the application version, feed policy, connection window, and expected behavior in Schedule 1. The four scenarios cover a valid price, a stale price, an RPC error, and a configuration mismatch.
 
-Bên B bàn giao hướng dẫn gọi API, quyền dùng endpoint HTTPS trong thời hạn đã chốt, và báo cáo có **ma trận AC-23 làm phụ lục**. Báo cáo ghi kết quả quan sát, bằng chứng tương ứng và việc cần xử lý. Mọi mở rộng về feed, luồng, môi trường, thời gian hỗ trợ hoặc số buổi cần hai bên xác nhận bằng văn bản cùng tác động đến phí và lịch.
+Party B will provide API calling instructions, access to the HTTPS endpoint for the agreed period, and a report with the **AC-23 matrix as an appendix**. The report records observed results, their supporting evidence, and follow-up actions. The parties must confirm in writing any expansion in feeds, flows, environments, support period, or sessions, including its effect on fees and timing.
 
-## Điều 2. Phối hợp, lịch và hỗ trợ
+## 2. Coordination, schedule, and support
 
-Bên A bố trí kỹ sư, cấp quyền staging và quyền sử dụng dữ liệu cần thiết, chốt ngưỡng độ mới và xác nhận cách tạo lỗi trong phiên thử đã cô lập. Bên B cấu hình hồ sơ, cung cấp hướng dẫn và cấp khóa theo hồ sơ qua kênh bảo mật đã thống nhất. Hai bên xác nhận hồ sơ **Sẵn sàng** sau khi kiểm đủ đầu vào, quyền và phương án kết nối.
+Party A will assign an engineer, provide the required staging access and data-use permissions, agree on a freshness threshold, and confirm how failures will be reproduced in an isolated test session. Party B will configure the request, provide instructions, and issue a request-scoped key through the agreed secure channel. The parties will mark the request **Ready** after confirming input, access, and connection details.
 
-Lịch chạy, ngày giao báo cáo và thời hạn truy cập ghi tại Phụ lục 1. Nếu thiếu đầu vào hoặc phụ thuộc bên thứ ba làm gián đoạn, đầu mối ghi nguyên nhân, thông báo và xác nhận lại lịch. Bên B phản hồi yêu cầu hỗ trợ trong **3 ngày làm việc** qua [kênh], theo [lịch và múi giờ]. Mốc khắc phục hoặc kiểm lại do hai bên xác nhận theo từng trường hợp.
+Schedule 1 sets the test, report delivery, and access dates. If missing input or a third-party dependency interrupts the work, the contact records the cause, sends notice, and reconfirms the schedule. Party B will respond to support requests within **three business days** via [channel], according to [calendar and time zone]. The parties agree on remediation or retest timing for each case.
 
-## Điều 3. Nghiệm thu và bàn giao
+## 3. Acceptance and delivery
 
-Phụ lục 1 xác định kỳ vọng cho từng ca. Khi chạy, Bên B ghi kết luận API riêng với hành vi thực tế của ứng dụng. Ma trận AC-23 ghi phiên bản app, mã lần chạy, mã bằng chứng, log hoặc ảnh đã lọc, kết quả và người xác nhận. Hai bên kiểm thêm việc gửi lặp trả cùng mã và phép kiểm mới trên cùng kết nối tạo mã riêng.
+Schedule 1 sets the expected behavior for each scenario. Party B will record the API outcome separately from observed application behavior. The AC-23 matrix records the application version, run ID, evidence ID, sanitized logs or screenshots, result, and confirmer. The parties also verify that repeating a request returns the same run ID and that a new check using the same connection receives a separate run ID.
 
-Trong [số ngày làm việc] kể từ khi nhận báo cáo, Bên A xác nhận hoặc gửi ý kiến theo từng ca. Ca thiếu điều kiện hoặc bằng chứng ghi **Chưa kiểm** kèm nguyên nhân, người phụ trách và lịch dự kiến. Hai bên ghi rõ phần được chấp nhận và phần phải kiểm lại. Khi sửa, Bên B lập phiên bản mới dẫn về bản đã bàn giao và ghi lý do. Việc nghiệm thu được ghi nhận bằng [biên bản hoặc hình thức xác nhận bằng văn bản].
+Within [number of business days] of receiving the report, Party A will confirm the results or provide feedback by scenario. Mark scenarios with unmet prerequisites or missing evidence as **Not checked**, with the reason, owner, and target date. Both parties record which work they accept and which work requires retesting. If a correction is required, Party B will issue a new version with a reference to the prior delivery and a reason for the revision. Record acceptance in [written acceptance record or other agreed written confirmation].
 
-## Điều 4. Phí, hóa đơn và thanh toán
+## 4. Fees, invoicing, and payment
 
-Phí dịch vụ trước thuế là **[số tiền] VND**, thuế áp dụng **[loại thuế và số tiền theo xác nhận kế toán]**, tổng thanh toán **[số tiền] VND**. Bên A thanh toán bằng **chuyển khoản VND** vào tài khoản đứng tên [chủ thể nhận tiền đã xác nhận], theo [mốc và hạn thanh toán], với nội dung [mã đơn]. Hai bên xác nhận cách chịu phí ngân hàng tại Phụ lục 1.
+The service fee before tax is **[amount] VND**. Applicable tax is **[tax type and amount confirmed by Finance]**. The total payable is **[amount] VND**. Party A pays by **VND bank transfer** to the account held by [confirmed payment recipient], following [milestone and due date] and using [order ID] as the payment reference. Schedule 1 records who pays bank charges.
 
-Bên B lập hóa đơn và chứng từ theo mốc áp dụng cho đơn. Các khoản thay đổi hoặc hoàn trả được hai bên xác nhận bằng văn bản và xử lý cùng chứng từ liên quan. Bên B đối soát khoản thu với mã đơn và chứng từ ngân hàng.
+Party B issues invoices and supporting documents at the milestones applicable to the order. The parties confirm adjustments or refunds in writing and process them with the associated documents. Party B reconciles the payment against the order ID and bank receipt.
 
-## Điều 5. Bảo mật, quyền truy cập và lưu giữ
+## 5. Confidentiality, access, and retention
 
-Hai bên chỉ dùng dữ liệu và quyền truy cập được cấp cho phạm vi tại Điều 1. Bên A giữ khóa API trong kho secret của backend và thông báo ngay cho Bên B nếu nghi ngờ lộ khóa. Bên B giới hạn khóa theo hồ sơ, ghi hạn UTC, cấp lại hoặc thu hồi theo Phụ lục 1. Hai bên lọc thông tin xác thực và dữ liệu ngoài phạm vi khỏi log hoặc ảnh chia sẻ.
+Both parties use the data and access granted solely for the scope in Section 1. Party A keeps the API key in its backend secret store and immediately informs Party B of suspected exposure. Party B scopes the key to the request, records its UTC expiry, and rotates or revokes the key under Schedule 1. Both parties remove credentials and out-of-scope data from shared logs and screenshots.
 
-Hai bên giữ bí mật thông tin kỹ thuật, thương mại và hồ sơ chưa công khai. Chỉ người có nhiệm vụ và thẩm quyền mới được truy cập. Khi phải cung cấp theo quy định áp dụng, bên cung cấp giới hạn thông tin ở phạm vi được yêu cầu và thông báo cho bên kia khi được phép.
+The parties keep nonpublic technical and commercial information and records confidential. Access is limited to authorized personnel who need it. Where disclosure is required under applicable rules, the disclosing party limits disclosure to the required scope and notifies the other party where permitted.
 
-Bên B giữ hồ sơ kỹ thuật và bản xuất **90 ngày từ ngày Đóng, Hủy hoặc Từ chối hồ sơ**. Bản sao lưu chứa hồ sơ đã xóa hết chu kỳ trong **30 ngày tiếp theo**. Khi khôi phục, Bên B áp lại danh sách xóa. Hợp đồng, hóa đơn và chứng từ thanh toán theo thời hạn riêng của từng loại hồ sơ và nghĩa vụ áp dụng. Hai bên ghi đầu mối nhận yêu cầu xóa và xử lý bản đã bàn giao trong Phụ lục 1.
+Party B retains technical records and exports for **90 days from the request's closure, cancellation, or rejection**. Backups containing deleted records expire within the **following 30 days**. Party B reapplies the deletion list when restoring from backup. Agreements, invoices, and payment documents follow their individual retention obligations. Schedule 1 identifies the deletion request contact and the handling of delivered copies.
 
-## Điều 6. Phạm vi kết luận và trách nhiệm
+## 6. Scope of conclusions and liability
 
-Larklink ghi nhận hành vi của [phiên bản ứng dụng] với [feed, mạng] trong [môi trường và khoảng UTC]. Kết luận áp dụng cho các ca có bằng chứng đính kèm. Các ca thiếu bằng chứng ghi **Chưa kiểm**. Bên A quyết định phát hành và chịu trách nhiệm về cách dùng dữ liệu trong vận hành. Hai bên dùng báo cáo và endpoint theo mục đích, phạm vi và thời hạn đã thỏa thuận.
+Larklink records the behavior of [application version] with [feed and network] in [environment and UTC window]. Conclusions apply to scenarios supported by attached evidence. Scenarios without evidence are marked **Not checked**. Party A decides whether to release and is responsible for its operational use of the data. Both parties use the report and endpoint for the agreed purpose, scope, and period.
 
-Hai bên chốt trách nhiệm khắc phục, căn cứ bồi thường, mức giới hạn [số tiền hoặc cách tính] và các ngoại lệ phù hợp với luật áp dụng tại Điều 8.
+Both parties agree on remediation obligations, grounds for compensation, the liability limit of [amount or calculation], and any exceptions permitted under the governing law in Section 8.
 
-## Điều 7. Tạm dừng, hủy và kết thúc
+## 7. Suspension, cancellation, and closeout
 
-Bên yêu cầu dừng hoặc hủy thông báo bằng văn bản qua đầu mối hợp đồng. Hai bên ghi phần việc đã thực hiện, phần có thể bàn giao, phí phải trả hoặc hoàn lại, mốc xử lý và ảnh hưởng đến hóa đơn. Khi đóng hoặc hủy, Bên B chốt trạng thái hồ sơ, thu hồi quyền theo lịch đã thỏa thuận và áp thời hạn lưu giữ tại Điều 5. Nghĩa vụ bảo mật, thanh toán còn lại và lưu chứng từ tiếp tục theo các điều khoản tương ứng.
+The party requesting suspension or cancellation gives written notice via the contract contact. Both parties record completed work, deliverable work, fees due or refundable, processing dates, and effects on invoicing. Upon closeout or cancellation, Party B finalizes the request status, revokes access on the agreed schedule, and applies the retention period in Section 5. Confidentiality, outstanding payment, and recordkeeping obligations continue under the relevant provisions.
 
-## Điều 8. Hiệu lực và giải quyết tranh chấp
+## 8. Effectiveness and dispute resolution
 
-Hợp đồng có hiệu lực theo mốc ghi ở đầu. Hai bên xác nhận mọi sửa đổi về phạm vi, lịch, phí và dữ liệu bằng văn bản do người có thẩm quyền chấp thuận. Luật áp dụng là [luật]. Hai bên trao đổi qua đầu mối hợp đồng trong [thời hạn] trước khi đưa tranh chấp tới [cơ quan hoặc cơ chế giải quyết đã thống nhất].
+This agreement takes effect as stated above. Both parties confirm changes to scope, schedule, fees, or data in writing with the approval of authorized representatives. The governing law is [law]. Both parties discuss disputes through their contract contacts for [period] before referring the dispute to [agreed authority or resolution mechanism].
 
-| Bên A | Bên B |
-|---|---|
-| [Tên, chức vụ, chữ ký, ngày] | [Tên, chức vụ, chữ ký, ngày] |
+| Party A | Party B |
+| --- | --- |
+| [Name, title, signature, and date] | [Name, title, signature, and date] |
 
-## Phụ lục 1. Phiếu phạm vi và kết nối staging
+## Schedule 1. Staging scope and connection details
 
-| Hạng mục | Thông tin hai bên xác nhận |
-|---|---|
-| Mã đơn, mã hồ sơ và mô tả luồng | [Mã, môi trường, phiên bản backend và bước nghiệp vụ dùng giá] |
-| Chính sách ETH/USD | [Chain ID, proxy, decimals, mã và phiên bản chính sách, nguồn metadata, heartbeat, grace, giới hạn nghiệp vụ, ngưỡng độ mới và người duyệt] |
-| Kết nối và khóa | [Tham chiếu phiếu HTTPS riêng, ngày mở/đóng UTC, hạn khóa, người cấp/thu hồi, thời gian chờ và kênh secret] |
-| Lịch, đầu mối và báo cáo | [Ngày Sẵn sàng, lịch thử, hạn giao, thời hạn phản hồi, người vận hành, người nhận và kênh hỗ trợ] |
-| Phạm vi dữ liệu | [Quyền sử dụng và lưu bằng chứng, kho được phép, người truy cập, đầu mối lưu/xóa và cách xử lý bản đã tải] |
-| Bốn ca và cách xác nhận | [Phiên bản ma trận AC-23, kỳ vọng của ứng dụng, cách tạo lỗi, người xác nhận và cách xử lý ca chưa kiểm] |
-| Điều kiện thương mại theo đơn | [Phí ngân hàng, mốc thanh toán, cách xử lý đổi lịch/hủy và phần việc kiểm lại nếu có] |
+| Item | Details confirmed by both parties |
+| --- | --- |
+| Order ID, request ID, and flow | [References, environment, backend version, and step that uses the price] |
+| ETH/USD policy | [Chain ID, proxy, decimals, policy ID and version, metadata source, heartbeat, grace period, business limit, freshness threshold, and approver] |
+| Connection and keys | [Private HTTPS connection reference, open and close dates in UTC, key expiry, issuer and revoker, timeout, and secret channel] |
+| Schedule, contacts, and report | [Ready date, test schedule, delivery due date, response window, operator, recipient, and support channel] |
+| Data scope | [Evidence use and retention permissions, approved stores, authorized users, retention and deletion contact, and handling of downloaded copies] |
+| Four scenarios and acceptance | [AC-23 matrix version, intended application behavior, failure reproduction method, confirmer, and handling of unchecked scenarios] |
+| Order terms | [Bank charges, payment milestones, rescheduling and cancellation, and any retest work] |
 
-## Phụ lục 2. Ma trận AC-23 kèm báo cáo bàn giao
+## Schedule 2. AC-23 appendix to the delivered report
 
-Hai bên dùng [mẫu AC-23](../../products/larklink/m3/AC-23_MATRIX.md) để ghi kỳ vọng trước buổi chạy. Bản đã điền và xác nhận mang số phiên bản [điền] là phụ lục của báo cáo bàn giao, liên kết với mã hợp đồng, mã hồ sơ và phiên bản báo cáo. Cấu hình kết nối được tham chiếu theo [phiếu staging](../../products/larklink/m3/STAGING_HANDOFF.md).
+Use the [AC-23 template](../../products/larklink/m3/AC-23_MATRIX.md) to record expectations before the session. Attach the completed and confirmed matrix version [version] to the delivered report and link it to the agreement number, request ID, and report version. Reference the configuration in the [staging handoff](../../products/larklink/m3/STAGING_HANDOFF.md).

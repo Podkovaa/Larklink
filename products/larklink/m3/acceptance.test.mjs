@@ -134,7 +134,7 @@ test('M3 local: four acceptance cases, lost acknowledgement, and a new run on th
     observations.push({
       case: name, expected, fixtureCause, runId: result.runId, evidenceId: result.evidenceId,
       evidenceSha256: evidence.sha256, observedAt: evidence.evidence.observedAt, result,
-      localSampleBackendAction: usage, customerApplicationStatus: 'Chưa kiểm',
+      localSampleBackendAction: usage, customerApplicationStatus: 'Not checked',
     });
   }
   assert.equal(firstAcknowledgement.status, 202);
