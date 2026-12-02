@@ -3,8 +3,12 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.13.0" },
-  "bin": { "larklink": "./plugins/larklink/cli.js" },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "bin": {
+    "larklink": "./plugins/larklink/cli.js"
+  },
   "files": [
     "plugins/larklink/cli.js",
     "plugins/larklink/index.js",
@@ -20,5 +24,14 @@
     "test": "node --test products/larklink/m0/acceptance.test.mjs products/larklink/m1/acceptance.test.mjs products/larklink/m2/acceptance.test.mjs products/larklink/m3/acceptance.test.mjs products/larklink/m4/acceptance.test.mjs products/larklink/pilot/e2e.test.mjs",
     "test:cli": "node --test products/larklink/pilot/cli.test.mjs",
     "test:attestation": "node onchain/scripts/test-df-attestation.mjs"
-  }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Podkovaa/Larklink.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Podkovaa/Larklink/issues"
+  },
+  "homepage": "https://github.com/Podkovaa/Larklink#readme"
 }

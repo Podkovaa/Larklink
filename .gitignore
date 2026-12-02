@@ -38,3 +38,6 @@ agency-agents/
 # book skills may embed copyrighted content -> keep them untracked by default.
 .agents/skills/*
 !.agents/skills/book-to-skill/
+
+# Generated scratch files
+output/_*.txt

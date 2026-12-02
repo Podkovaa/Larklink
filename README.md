@@ -1,12 +1,42 @@
 # Larklink
 
-Welcome to the **Larklink** repository – a Chainlink integration service.
+![Tests](https://github.com/Podkovaa/Larklink/actions/workflows/ci.yml/badge.svg)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
+![Node](https://img.shields.io/badge/node-%E2%89%A522.13-green)
 
-## Overview
-- **Documentation** lives under the `docs/` directory:
-  - Governance and compliance files: `docs/governance/`
-  - Product specifications, drafts, and research: `docs/products/`
-- **Source code** (future implementation) should be placed in `src/`.
-- **Development helpers** (scripts, CI, tests, configs) are in `scripts/`, `tests/`, and `config/`.
+**Larklink** is an independent Chainlink integration and support service. The flagship pilot, **Feed Policy Check**, verifies how one application workflow consumes a Chainlink Data Feed (ETH/USD on Ethereum Mainnet) before launch: two sides agree a versioned policy, run four acceptance scenarios with a customer engineer, and hand over an evidence pack for the release decision.
 
-This repository follows a clean, modular layout inspired by the [blender‑skills](https://github.com/EL4CTEO/blender-skills) project. Feel free to explore the `docs/` folder for detailed specifications, the `src/` folder for code, and the other top‑level directories for tooling.
+## Quick start
+
+```sh
+npm install
+npm test                       # acceptance tests (m0–m4) + DF pilot e2e
+docker compose up api          # Feed Check API on :4311 (HTTP 401 without a key)
+docker compose up ops          # Operator workspace on :4322
+```
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `products/` | Service code and acceptance tests: `m0` feed reads · `m1` API · `m2` operator/reports · `m3` client · `m4` CLI · `pilot` settlement & lifecycle |
+| `Functions/` | Functional decomposition; function IDs (PLT, CORE, AC-23…) link specs, code and evidence |
+| `docs/governance/` | System spec, security boundary, Founder authority, artifact lineage |
+| `docs/products/` | Deployment plan, growth direction, market research |
+| `artifacts/` | Dated evidence records (approvals, QA, release, monitoring) |
+| `integrations/` | Third-party integration notes |
+| `onchain/` | Feed attestation contracts and scripts |
+| `docker/`, `compose.yaml`, `Dockerfile` | Local and deployment setup |
+| `output/` | Customer-facing deliverables (capability statements) |
+| `.github/workflows/ci.yml` | Docker build + tests + compose smoke checks |
+
+## Documentation
+
+- [System specification](docs/governance/LARKLINK_SYSTEM_SPEC.md)
+- [Security boundary](docs/governance/SECURITY_BOUNDARY.md)
+- [Deployment plan](docs/products/DEPLOYMENT_PLAN.md)
+- [API guide](products/larklink/m3/API_GUIDE.md) and [AC-23 acceptance matrix](products/larklink/m3/AC-23_MATRIX.md)
+
+## License
+
+[MIT](LICENSE)
