@@ -34,4 +34,4 @@ Attach AC-23 to the report. Keep the receipts ledger in separate restricted stor
 | Receipt | VND credited, bank credit date, fees or discrepancy where relevant, and reconciliation status |
 | Access and retention | Recorder, reconciliation operator, authorized viewers, storage, and retention by document type |
 
-Give the Founder the conclusion applicable to the order, contract changes, and actions due before signing, collection, or invoicing. Record confirmation date, confirmer, and reference. Keep conclusions, records, and bank details in restricted storage. USDT/LINK requests require the separate R-02 review. [R-02 questions](../../products/research/R-02_KETOAN_HOIDAP.md) · [DF deployment plan](../../products/DEPLOYMENT_PLAN.md)
+Give the Founder the conclusion applicable to the order, contract changes, and actions due before signing, collection, or invoicing. Record confirmation date, confirmer, and reference. Keep conclusions, records, and bank details in restricted storage. USDT/LINK requests require the separate R-02 review. [DF deployment plan](../../products/DEPLOYMENT_PLAN.md)

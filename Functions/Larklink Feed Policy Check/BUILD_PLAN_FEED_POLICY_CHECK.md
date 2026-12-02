@@ -87,4 +87,4 @@ M0 runs T1–T6 and AC-18. M1 runs T7–T8 and T2/T4/T3 through the API. M2 repl
 | 5 · Three failure cases | M1 verifies the local contract. Passes with execution of all three through the staging or approved API and application version and observed behavior. |
 | 6 · Capital | Track cost per milestone and confirm the VND 10,000,000 cap. |
 
-[Deployment plan](../../products/DEPLOYMENT_PLAN.md) · [INT-01, PLT-04, and PLT-02](INT-01_PLT-04_SPEC.md) · [CORE-01, CORE-02, and DF-01](CORE-01_CORE-02_DF-01_SPEC.md) · [Functional decomposition](FUNCTIONAL_DECOMPOSITION.md) · [QĐ-11](../../products/GROWTH_DIRECTION.md) · [R-10](../../products/research/R-10_NGACH_SAN_PHAM.md) · [R-11](../../products/research/R-11_KIEM_CHUNG_TRUONG_SAN_PHAM.md)
+[Deployment plan](../../products/DEPLOYMENT_PLAN.md) · [INT-01, PLT-04, and PLT-02](INT-01_PLT-04_SPEC.md) · [CORE-01, CORE-02, and DF-01](CORE-01_CORE-02_DF-01_SPEC.md) · [Functional decomposition](FUNCTIONAL_DECOMPOSITION.md) · [QĐ-11](../../products/GROWTH_DIRECTION.md) ·

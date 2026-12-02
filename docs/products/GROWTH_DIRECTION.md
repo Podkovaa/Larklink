@@ -28,7 +28,7 @@ Build an independent Chainlink integration, acceptance, and support service with
 | **QĐ-10** | DF pilot reference | Keep about 115 USDT (about VND 3,000,000) to measure willingness to pay. USD 300 applies to international and post-pilot DF quotes. Integration stays at a USD 3,000 minimum at all times. |
 | **QĐ-11** | One product, 30 November 2026 | Combine O01 and O02 into **Larklink Feed Policy Check**. Pilot v2 is its first commercial transaction. L2 is the combined open-source CLI after core stabilization. CCIP is a limited contribution after core completion under R-11. Stablecoin Reconciliation stays queued under R-10-B1. Adopt A1+B1+C1. |
 
-The 27 November revisions corrected the original LINK bounty assumption to USDC on Immunefi or platform awards on HackerOne. They deferred bounties, confirmed Founder custody and approximately 30% LINK retention, and set the pilot DF exception. The 30 November decision narrowed the product. [R-05 bounty research](research/R-05_BUG_BOUNTY.md) · [R-10 scope](research/R-10_NGACH_SAN_PHAM.md) · [R-11 market evidence](research/R-11_KIEM_CHUNG_TRUONG_SAN_PHAM.md) · [Build plan](../Functions/Larklink%20Feed%20Policy%20Check/BUILD_PLAN_FEED_POLICY_CHECK.md)
+The 27 November revisions corrected the original LINK bounty assumption to USDC on Immunefi or platform awards on HackerOne. They deferred bounties, confirmed Founder custody and approximately 30% LINK retention, and set the pilot DF exception. The 30 November decision narrowed the product. · [Build plan](../Functions/Larklink%20Feed%20Policy%20Check/BUILD_PLAN_FEED_POLICY_CHECK.md)
 
 ## Four growth paths
 
@@ -42,7 +42,7 @@ The 27 November revisions corrected the original LINK bounty assumption to USDC 
 - **H1.** Follow the VND pilot table for local price discovery and segment international quotes. Quote integration separately by application scope.
 - **H2.** The minimum retainer monitors one feed, alerts on stale or unreadable data, and includes monthly evidence.
 - **H3.** The historical assessment cited Chainlink's move toward CRE and the 2026 Convergence CRE and AI track, with USD 17,000 of more than USD 120,000 total prizes. Use events for learning and recognition. The product schedule follows QĐ-02 and QĐ-04. [Convergence](https://chain.link/hackathon) · [Continuity track reference](https://ethglobal.com/events/newyork2026/prizes/chainlink)
-- **H4.** The dated bounty review recorded USDC on Immunefi with up to USD 3,000,000 for a critical case, and platform awards of USD 100–100,000 on HackerOne. Confidentiality restricts marketing use. Revisit only after the first real-user integration. Use free certifications in capability materials and write an anonymized case study after delivery. [R-05](research/R-05_BUG_BOUNTY.md) · [Chainlink certifications](https://chain.link/blog/smartcon-2024-recap) · [Security boundary](../governance/SECURITY_BOUNDARY.md) · [Independent positioning example](https://www.77innovationlabs.com/en)
+- **H4.** The dated bounty review recorded USDC on Immunefi with up to USD 3,000,000 for a critical case, and platform awards of USD 100–100,000 on HackerOne. Confidentiality restricts marketing use. Revisit only after the first real-user integration. Use free certifications in capability materials and write an anonymized case study after delivery. · [Chainlink certifications](https://chain.link/blog/smartcon-2024-recap) · [Security boundary](../governance/SECURITY_BOUNDARY.md) · [Independent positioning example](https://www.77innovationlabs.com/en)
 
 ## International pricing under QĐ-03
 
@@ -63,7 +63,7 @@ Historical status as reviewed on 27 November 2026.
 | --- | --- | --- |
 | Client fees for DF, VAL, RES, CRE, and integration | VND, future USDT/LINK if approved | Pilot channel. Include client fees. |
 | Monitoring retainer | Monthly USDT/LINK if approved | Design after pilot. Include when there is an offer. |
-| Bounties (Immunefi, HackerOne) | USDC or platform awards | Deferred. Budget zero and recognize if received. [R-05](research/R-05_BUG_BOUNTY.md) |
+| Bounties (Immunefi, HackerOne) | USDC or platform awards | Deferred. Budget zero and recognize if received. |
 | Anonymized case studies leading to new clients | New orders | Use real orders after first integration (GR-03). Exclude from forecast. |
 | ETHGlobal 2027 Continuity | USD prize | Plan after first integration (GR-04). Budget zero. |
 | Chainlink Certifications | Reputation | Recorded as free and open. Budget zero. |
@@ -100,11 +100,11 @@ The proposed default after R-02 approval is a direct payment option to the Found
 | R-02 | USDT/LINK, invoices, tax, and export evidence. Collection gate. | Written restricted Finance conclusion. | Founder and Finance |
 | R-03 | Chainlink trademark guidance. | Prepublication name, logo, and offer checklist. [Brand assets](https://chain.link/brand-assets) | Founder |
 | R-04 | ETHGlobal 2027 Continuity schedule and prizes. | GR-04 plan after Stage 1 priorities. | Founder |
-| R-05 | Bounty scope and terms. | Research complete. Revisit after first integration. [R-05](research/R-05_BUG_BOUNTY.md) | Founder |
-| R-06 | Build/SCALE and Web3/RWA prospects for GR-07. | H1 prospect list and channels. [R-06](research/R-06.md) | Founder |
+| R-05 | Bounty scope and terms. | Research complete. Revisit after first integration. | Founder |
+| R-06 | Build/SCALE and Web3/RWA prospects for GR-07. | H1 prospect list and channels.  | Founder |
 | R-07 | USDT/LINK-to-fiat intermediary for orders above USD 500. | Compare fees, Vietnam support, and evidence. | Founder |
 | R-08 | Chainlink data provider or node operator. | Requirements, fees, and track record. Stage 3 onward. | Founder |
-| R-09 | Founder-managed wallet platform and networks. | Wallet and network recommendation and receipt tracking. [R-09](research/R-09_VI_THU.md) | Founder |
+| R-09 | Founder-managed wallet platform and networks. | Wallet and network recommendation and receipt tracking.  | Founder |
 
 ## Implementation backlog
 

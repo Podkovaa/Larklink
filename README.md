@@ -22,7 +22,7 @@ docker compose up ops          # Operator workspace on :4322
 | `products/` | Service code and acceptance tests: `m0` feed reads · `m1` API · `m2` operator/reports · `m3` client · `m4` CLI · `pilot` settlement & lifecycle |
 | `Functions/` | Functional decomposition; function IDs (PLT, CORE, AC-23…) link specs, code and evidence |
 | `docs/governance/` | System spec, security boundary, Founder authority, artifact lineage |
-| `docs/products/` | Deployment plan, growth direction, market research |
+| `docs/products/` | Deployment plan and growth direction |
 | `artifacts/` | Dated evidence records (approvals, QA, release, monitoring) |
 | `integrations/` | Third-party integration notes |
 | `onchain/` | Feed attestation contracts and scripts |
