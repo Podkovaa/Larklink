@@ -48,7 +48,7 @@ async function body(request) {
 }
 
 export async function startOperations({ database, operatorToken, viewerToken, founderToken, operatorActor, founderActor,
-  settlement, attestationPublisher, port = 4322, render = renderReport }) {
+  settlement, attestationPublisher, port = 4322, bind = '127.0.0.1', render = renderReport }) {
   const check = value => typeof value === 'string' && /^[A-Za-z0-9_-]{32,128}$/.test(value);
   const identities = [['operator', operatorToken,
     operatorActor === undefined ? undefined : required(operatorActor, 'danh tính vận hành', 80)], ['viewer', viewerToken]];
@@ -223,7 +223,7 @@ export async function startOperations({ database, operatorToken, viewerToken, fo
   try {
     await new Promise((resolve, reject) => {
       server.once('error', reject);
-      server.listen(port, '127.0.0.1', () => {
+      server.listen(port, bind, () => {
         server.off('error', reject);
         host = '127.0.0.1:' + server.address().port;
         resolve();

@@ -99,7 +99,9 @@ try {
         build.node !== process.version || build.platform !== process.platform) {
       throw new Error('Build manifest is incomplete or does not match the local runtime');
     }
-    const api = await startLocalApi({ database, build, port });
+    const bind = process.env.LARKLINK_API_BIND ?? '127.0.0.1';
+    if (!['127.0.0.1', '0.0.0.0'].includes(bind)) throw new Error('Invalid LARKLINK_API_BIND');
+    const api = await startLocalApi({ database, build, port, bind });
     print({ url: api.url });
     const stop = () => api.close().catch(() => { process.exitCode = 1; });
     process.once('SIGINT', stop);

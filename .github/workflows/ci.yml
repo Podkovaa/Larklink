@@ -1,0 +1,52 @@
+name: Kiểm thử và Docker
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      LARKLINK_REVISION: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Build image
+        run: |
+          docker run --rm node:24.15.0-bookworm-slim node -e '
+            const { randomBytes } = require("node:crypto");
+            for (const name of ["LARKLINK_M2_OPERATOR_KEY", "LARKLINK_M2_VIEWER_KEY",
+              "LARKLINK_M2_FOUNDER_KEY", "LARKLINK_SETTLEMENT_KEY"]) {
+              console.log(`${name}=${randomBytes(32).toString("base64url")}`);
+            }
+          ' > docker/ops.env
+          printf '%s\n' 'LARKLINK_M2_OPERATOR_ACTOR=CI Operator' 'LARKLINK_M2_FOUNDER_ACTOR=CI Founder' >> docker/ops.env
+          docker compose build api
+          docker run --rm larklink:local --help
+
+      - name: Kiểm thử CLI và báo cáo trên Linux
+        run: |
+          docker run --rm --entrypoint sh --mount "type=bind,source=$PWD,target=/src,readonly" \
+            --workdir /src larklink:local -c 'npm test && npm run test:cli'
+
+      - name: Kiểm thử Compose từ máy chủ
+        run: |
+          docker compose up --no-build --wait --wait-timeout 60
+          curl --fail --silent --show-error http://127.0.0.1:4322/ > /dev/null
+          test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            -X POST http://127.0.0.1:4311/v1/feed-checks)" = 401
+          docker compose exec -T api larklink api /data/technical.sqlite request-demo CI-SAMPLE ci ci-operator
+          docker compose down
+          docker compose up --no-build --wait --wait-timeout 60
+          docker compose exec -T ops larklink api /data/technical.sqlite status CI-SAMPLE > /dev/null
+
+      - name: Ghi log khi kiểm thử lỗi
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Dọn môi trường kiểm thử
+        if: always()
+        run: docker compose down --volumes

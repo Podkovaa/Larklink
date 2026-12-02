@@ -1,0 +1,50 @@
+x-larklink: &larklink
+  image: larklink:local
+  build:
+    context: .
+    args:
+      LARKLINK_REVISION: ${LARKLINK_REVISION:-}
+  volumes:
+    - technical:/data
+  restart: unless-stopped
+  stop_grace_period: 30s
+
+services:
+  api:
+    <<: *larklink
+    command: [api, /data/technical.sqlite, serve, /opt/larklink-build.json]
+    environment:
+      LARKLINK_API_BIND: 0.0.0.0
+    ports:
+      - "127.0.0.1:4311:4311"
+    networks: [api]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:4311/v1/feed-checks', {method: 'POST'}).then(r => { if (r.status !== 401) process.exitCode = 1; }).catch(() => { process.exitCode = 1; })"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+
+  ops:
+    <<: *larklink
+    command: [ops, /data/technical.sqlite, serve]
+    env_file: docker/ops.env
+    environment:
+      LARKLINK_OPS_BIND: 0.0.0.0
+    ports:
+      - "127.0.0.1:4322:4322"
+    networks: [ops]
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:4322/').then(r => { if (!r.ok) process.exitCode = 1; }).catch(() => { process.exitCode = 1; })"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+
+networks:
+  api:
+  ops:
+
+volumes:
+  technical:

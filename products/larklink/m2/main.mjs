@@ -36,8 +36,10 @@ try {
   if (command === 'serve' && args.length <= 1) {
     const port = args.length ? Number(args[0]) : 4322;
     if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Invalid port');
+    const bind = process.env.LARKLINK_OPS_BIND ?? '127.0.0.1';
+    if (!['127.0.0.1', '0.0.0.0'].includes(bind)) throw new Error('Invalid LARKLINK_OPS_BIND');
     const server = await startOperations({
-      database, port, operatorToken: process.env.LARKLINK_M2_OPERATOR_KEY, viewerToken: process.env.LARKLINK_M2_VIEWER_KEY,
+      database, port, bind, operatorToken: process.env.LARKLINK_M2_OPERATOR_KEY, viewerToken: process.env.LARKLINK_M2_VIEWER_KEY,
       operatorActor: process.env.LARKLINK_M2_OPERATOR_ACTOR, founderToken: process.env.LARKLINK_M2_FOUNDER_KEY,
       founderActor: process.env.LARKLINK_M2_FOUNDER_ACTOR, settlement: settlementKey(),
     });

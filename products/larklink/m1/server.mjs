@@ -83,7 +83,7 @@ function lockWorker(database) {
 }
 
 export async function startLocalApi({
-  database, build, port = 0, read = readFeed, clock = defaultClock,
+  database, build, port = 0, bind = '127.0.0.1', read = readFeed, clock = defaultClock,
   reportError = () => console.error('Larklink M1: local processing or storage error'),
 }) {
   const lock = lockWorker(database);
@@ -163,7 +163,7 @@ export async function startLocalApi({
     store.recover(systemError('run_interrupted'));
     await new Promise((resolve, reject) => {
       server.once('error', reject);
-      server.listen(port, '127.0.0.1', () => {
+      server.listen(port, bind, () => {
         server.off('error', reject);
         resolve();
       });
