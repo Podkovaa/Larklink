@@ -1,6 +1,6 @@
 # Working in Larklink
 
-Larklink is an independent Chainlink integration and support service. Read the [README](README.md), [system specification](governance/LARKLINK_SYSTEM_SPEC.md), and [deployment plan](products/DEPLOYMENT_PLAN.md) before changing scope or code. Use the function IDs in the [functional decomposition](Functions/Larklink%20Feed%20Policy%20Check/FUNCTIONAL_DECOMPOSITION.md) to link specifications, implementation, and acceptance evidence.
+Larklink is an independent Chainlink integration and support service. Read the [README](README.md), [system specification](docs/governance/LARKLINK_SYSTEM_SPEC.md), and [deployment plan](docs/products/DEPLOYMENT_PLAN.md) before changing scope or code. Use the function IDs in the [functional decomposition](Functions/Larklink%20Feed%20Policy%20Check/FUNCTIONAL_DECOMPOSITION.md) to link specifications, implementation, and acceptance evidence.
 
 ## Project language
 
@@ -15,4 +15,4 @@ Larklink is an independent Chainlink integration and support service. Read the [
 - Start with CORE-01, CORE-02, and DF-01. Agree on inputs, outputs, exceptions, and acceptance scenarios before implementing a function.
 - Use sample or anonymized data in the repository. Store credentials and actual customer records in approved storage. Record reviewed results by version and request ID.
 - The pilot reads Ethereum feeds on demand. When a source fails or data is missing or stale, surface the corresponding status and route the case to the operator. Record CRE preparation, simulation results, and deployment status.
-- Follow the [security boundary](governance/SECURITY_BOUNDARY.md), [Founder authority](governance/FOUNDER_AUTHORITY.md), and [artifact lineage](governance/ARTIFACT_LINEAGE.md).
+- Follow the [security boundary](docs/governance/SECURITY_BOUNDARY.md), [Founder authority](docs/governance/FOUNDER_AUTHORITY.md), and [artifact lineage](docs/governance/ARTIFACT_LINEAGE.md).
