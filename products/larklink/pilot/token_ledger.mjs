@@ -86,43 +86,39 @@ export function openTokenLedger(path) {
       const tokenAddr = required(input.tokenAddress, 'token address');
       const quote = required(input.quoteRef, 'quote reference');
       const invoice = required(input.invoiceRef, 'invoice reference');
-      const id = agreement.order_id;
-      // If order already exists, simply return it (idempotent)
+      const id = required(agreement.order_id, 'order ID');
+      const requestId = required(agreement.request_id, 'request ID');
       const existing = findOrder(id);
-      if (existing) return existing;
-      // Prevent duplicate request_id or invoice_ref across orders
-      if (get('SELECT 1 FROM token_ledger_orders WHERE request_id=? OR invoice_ref=?', agreement.request_id, invoice)) {
+      if (existing) {
+        if (existing.mode !== agreement.mode || existing.request_id !== requestId || existing.token_address !== tokenAddr ||
+            existing.amount !== amount || existing.quote_ref !== quote || existing.invoice_ref !== invoice) {
+          throw new OpsError('The order ID is already linked to different sample terms', 409);
+        }
+        return existing;
+      }
+      if (get('SELECT 1 FROM token_ledger_orders WHERE request_id=? OR invoice_ref=?', requestId, invoice)) {
         throw new OpsError('Duplicate request or invoice reference');
       }
-      // Insert the order and return the created object
       run('INSERT INTO token_ledger_orders VALUES (?,?,?,?,?,?,?,?,?,?)',
-        id, agreement.request_id, agreement.mode, tokenAddr, amount, 5, quote, invoice,
+        id, requestId, agreement.mode, tokenAddr, amount, 5, quote, invoice,
         required(input.actor, 'actor'), now());
-      return {
-        order_id: id,
-        request_id: agreement.request_id,
-        mode: agreement.mode,
-        token_address: tokenAddr,
-        amount,
-        reference_usdt: 5,
-        quote_ref: quote,
-        invoice_ref: invoice,
-        actor: required(input.actor, 'actor'),
-        created_at: now()
-      };
-
+      return findOrder(id);
     }),
     // Record a receipt – must be a single transaction, reject duplicates and over‑payment
     recordReceipt: async (orderId, input) => tx(() => {
       const order = findOrder(orderId);
       if (!order) throw new OpsError('Order not found');
+      if (order.mode !== 'sample') throw new OpsError('Token ledger only accepts "sample" mode');
       const receiptId = required(input.receiptId, 'receipt id');
       const amount = tokenAmount(input.creditedAmount, 'credited amount', 1);
       const at = isoTimestamp(input.creditedAt);
       const actor = required(input.actor, 'actor');
-      // Duplicate receipt identifier
-      if (get('SELECT 1 FROM token_ledger_receipts WHERE receipt_id=?', receiptId)) {
-        throw new OpsError('Duplicate receipt id');
+      const previous = get('SELECT * FROM token_ledger_receipts WHERE receipt_id=?', receiptId);
+      if (previous) {
+        if (previous.order_id !== orderId || previous.credited_amount !== amount || previous.at !== at) {
+          throw new OpsError('The receipt ID is already linked to different sample data', 409);
+        }
+        return { order, newReceipt: { receiptId, amount, at, actor: previous.actor } };
       }
       // Compute total already credited for this order
       const totalCredited = all('SELECT credited_amount FROM token_ledger_receipts WHERE order_id=?', orderId)

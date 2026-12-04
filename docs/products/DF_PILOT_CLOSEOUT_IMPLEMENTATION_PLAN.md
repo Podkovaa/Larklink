@@ -1,10 +1,14 @@
 # Feed Policy Check Pilot Closeout Implementation Plan
 
-Version 0.1 · 4 December 2026 · Agent handoff
+Version 0.2 · 4 December 2026 · Agent handoff
 
 Implement the [pilot closeout specification](../../Functions/Larklink%20Feed%20Policy%20Check/DF_PILOT_CLOSEOUT_SPEC.md) in reviewable phases. Start with the existing CORE-01, CORE-02 and DF-01 inputs and outputs. Use the [functional decomposition](../../Functions/Larklink%20Feed%20Policy%20Check/FUNCTIONAL_DECOMPOSITION.md) IDs in implementation, test names, and evidence.
 
 The implementation agent owns code, tests, migration, runbooks and the evidence pack. Codex reviews the artifacts and recommends approval or changes. The Founder approves scope, spending, public testnet writes, paid-order opening and release. Record approval per gate. A phase review or a successful rehearsal does not grant release authority.
+
+## Current priority
+
+Close the Phase 0 evidence handoff, implement local token escrow and wallet checkout (Phase 3), integrate per-order notifications (Phase 2), and then rehearse the combined workflow on the approved public testnet (Phase 4). Phase 1 and the VND release work in Phase 5 are deferred. Continue running the existing VND acceptance as a compatibility check. Before a real-token release, the Founder must approve asset, chain, payment terms, missing-signer recovery, operational budgets and release evidence.
 
 ## Phase 0 · Confirm the baseline
 

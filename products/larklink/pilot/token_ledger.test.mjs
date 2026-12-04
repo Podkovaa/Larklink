@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { test } from 'node:test';
@@ -18,7 +18,7 @@ async function withTempDB(fn) {
   }
 }
 
-test('open order, record receipt, enforce overpay protection', async t => {
+test('open order, record receipt, enforce overpay protection and retry safely', async () => {
   await withTempDB(async ledger => {
     const agreement = { order_id: 'order-1', request_id: 'req-1', signed_ref: 'sig', mode: 'sample' };
     const input = {
@@ -28,18 +28,24 @@ test('open order, record receipt, enforce overpay protection', async t => {
       invoiceRef: 'INV-1',
       actor: 'tester',
     };
-      console.log('OPEN RESULT', ledger.openOrder(agreement, input));
-      const order = ledger.openOrder(agreement, input);
-      assert.equal(order.amount, 5_000_000);
+    const order = ledger.openOrder(agreement, input);
+    assert.equal(order.amount, 5_000_000);
+    assert.deepEqual(ledger.openOrder(agreement, input), order);
+    assert.throws(() => ledger.openOrder(agreement, { ...input, amount: 5_000_001 }), /different sample terms/);
+    assert.throws(() => ledger.openOrder({ ...agreement, mode: 'service' }, input), /sample/);
 
     // Record a partial receipt
-    const receipt1 = await ledger.recordReceipt('order-1', {
+    const receipt = {
       receiptId: 'rcpt-1',
       creditedAmount: 2_000_000,
       creditedAt: new Date().toISOString(),
       actor: 'tester',
-    });
+    };
+    const receipt1 = await ledger.recordReceipt('order-1', receipt);
     assert.equal(receipt1.newReceipt.amount, 2_000_000);
+    assert.deepEqual(await ledger.recordReceipt('order-1', receipt), receipt1);
+    await assert.rejects(ledger.recordReceipt('order-1', { ...receipt, creditedAmount: 2_000_001 }), /different sample data/);
+    assert.equal(ledger.read('order-1').received, 2_000_000);
 
     // Record a second receipt that would exceed the total – should throw
     await assert.rejects(

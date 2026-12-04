@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Larklink token checkout</title>
+  <link rel="stylesheet" href="/checkout.css">
+  <script defer src="/ethers.js"></script>
+  <script type="module" src="/checkout.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="brand">Larklink</p>
+      <h1>Feed Policy Check</h1>
+      <p>Token payment rehearsal. Use test wallets and test tokens.</p>
+      <button id="connect">Connect wallet</button>
+      <p id="wallet">Wallet disconnected</p>
+    </header>
+    <section aria-labelledby="order-title">
+      <h2 id="order-title">Order</h2>
+      <label for="order">Order ID</label>
+      <input id="order" spellcheck="false" autocomplete="off" maxlength="66">
+      <div class="buttons">
+        <button id="refresh">Load order</button>
+        <button id="new-order" hidden>Generate order ID</button>
+      </div>
+      <dl id="details"></dl>
+      <div id="terms" hidden>
+        <label for="scope">Signed scope SHA-256</label>
+        <input id="scope" spellcheck="false" autocomplete="off" maxlength="66">
+        <label for="amount">Deposit in mock USDT</label>
+        <input id="amount" inputmode="decimal" value="5">
+        <label for="funding-hours">Hours to fund</label>
+        <input id="funding-hours" type="number" min="1" max="168" value="24">
+        <button id="open">Open test order</button>
+      </div>
+      <div class="buttons">
+        <button id="approve" hidden>Approve token amount</button>
+        <button id="fund" hidden>Fund escrow</button>
+        <button id="start" hidden>Record work start</button>
+        <button id="refund" hidden>Refund before start</button>
+        <button id="cancel" hidden>Request cancellation</button>
+      </div>
+    </section>
+    <section id="payment" hidden aria-labelledby="payment-title">
+      <h2 id="payment-title">Payout</h2>
+      <div id="proposal" hidden>
+        <label id="evidence-label" for="evidence">Delivered manifest SHA-256</label>
+        <input id="evidence" spellcheck="false" autocomplete="off" maxlength="66">
+        <div id="split" hidden>
+          <label for="operator-amount">Operator amount in mock USDT</label>
+          <input id="operator-amount" inputmode="decimal">
+        </div>
+        <label for="expiry-hours">Hours to sign</label>
+        <input id="expiry-hours" type="number" min="1" max="168" value="24">
+        <button id="propose">Record payout proposal</button>
+      </div>
+      <dl id="payout"></dl>
+      <div id="approval" hidden>
+        <label for="evidence-file">Verify the delivered manifest or cancellation statement</label>
+        <input id="evidence-file" type="file" accept=".json,application/json">
+        <button id="sign" disabled>Sign approval</button>
+        <label for="own-signature">Your approval signature</label>
+        <textarea id="own-signature" readonly rows="2"></textarea>
+        <p id="share">Share your approval with the operator through the agreed private channel.</p>
+        <div id="submission" hidden>
+          <label for="payer-signature">Payer approval signature</label>
+          <textarea id="payer-signature" rows="2" spellcheck="false"></textarea>
+          <button id="settle" disabled>Submit payout</button>
+        </div>
+      </div>
+    </section>
+    <p id="status" role="status" aria-live="polite">Connect a browser wallet or open the page in your wallet browser.</p>
+  </main>
+</body>
+</html>

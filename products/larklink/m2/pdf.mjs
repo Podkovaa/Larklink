@@ -9,7 +9,7 @@ const script = fileURLToPath(new URL('./report.py', import.meta.url));
  * The function rejects if the script exits with a non‑zero status
  * or the output does not start with the PDF magic header.
  */
-export async function renderReport(report, python = process.env.LARKLINK_M2_PYTHON || 'python3') {
+export async function renderReport(report, python = process.env.LARKLINK_M2_PYTHON || (process.platform === 'win32' ? 'python' : 'python3')) {
   return new Promise((resolve, reject) => {
     const child = spawn(python, [script], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'], timeout: 15_000 });
     const chunks = [];

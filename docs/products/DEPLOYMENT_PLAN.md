@@ -4,7 +4,7 @@ The first offer is **acceptance testing of one Data Feed with the client's engin
 
 ## Implementation sequence
 
-The [Feed Policy Check pilot closeout plan](DF_PILOT_CLOSEOUT_IMPLEMENTATION_PLAN.md) covers milestone-based VND reconciliation, notifications for both parties, and a separate MetaMask escrow rehearsal on testnet.
+The [Feed Policy Check pilot closeout plan](DF_PILOT_CLOSEOUT_IMPLEMENTATION_PLAN.md) prioritizes token checkout, wallet approvals, notifications for both parties, and an escrow rehearsal on testnet. New VND milestone work is deferred. The existing commercial prerequisites govern real payments.
 
 | Step | Owner | Work and completion evidence |
 | --- | --- | --- |
