@@ -36,7 +36,7 @@ export function openTokenLedger(path) {
       CREATE TABLE IF NOT EXISTS token_ledger_receipts (
         receipt_id TEXT PRIMARY KEY,
         order_id TEXT NOT NULL REFERENCES token_ledger_orders(order_id),
-        credited_amount INTEGER NOT NULL,
+        credited_amount INTEGER NOT NULL CHECK(credited_amount>0),
         at TEXT NOT NULL,
         actor TEXT NOT NULL,
         recorded_at TEXT NOT NULL
@@ -68,6 +68,7 @@ export function openTokenLedger(path) {
 
   return {
     close: () => db.close(),
+    // Read order state
     read: id => tx(() => {
       const order = findOrder(id);
       if (!order) throw new OpsError('Order not found', 404);
@@ -77,17 +78,19 @@ export function openTokenLedger(path) {
       const status = balance === 0 ? 'paid' : received ? 'partial' : 'pending';
       return { order, receipts, received, balance, status };
     }, 'DEFERRED'),
+    // Create a new order – only allowed in "sample" mode (pilot testnet)
     openOrder: (agreement, input) => tx(() => {
       if (!agreement?.signed_ref) throw new OpsError('Signed order required');
+      if (agreement.mode !== 'sample') throw new OpsError('Token ledger only accepts "sample" mode');
       const amount = tokenAmount(input.amount, 'order amount', 1);
       const tokenAddr = required(input.tokenAddress, 'token address');
       const quote = required(input.quoteRef, 'quote reference');
       const invoice = required(input.invoiceRef, 'invoice reference');
       const id = agreement.order_id;
-      if (findOrder(id)) {
-        return tx(() => {}); // already exists, return existing read? Simplify: just return read
-      }
-      // Ensure no duplicate request_id or invoice_ref
+      // If order already exists, simply return it (idempotent)
+      const existing = findOrder(id);
+      if (existing) return existing;
+      // Prevent duplicate request_id or invoice_ref across orders
       if (get('SELECT 1 FROM token_ledger_orders WHERE request_id=? OR invoice_ref=?', agreement.request_id, invoice)) {
         throw new OpsError('Duplicate request or invoice reference');
       }
@@ -96,6 +99,7 @@ export function openTokenLedger(path) {
         required(input.actor, 'actor'), now());
       return findOrder(id);
     }),
+    // Record a receipt – must be a single transaction, reject duplicates and over‑payment
     recordReceipt: (orderId, input) => tx(() => {
       const order = findOrder(orderId);
       if (!order) throw new OpsError('Order not found');
@@ -103,16 +107,14 @@ export function openTokenLedger(path) {
       const amount = tokenAmount(input.creditedAmount, 'credited amount', 1);
       const at = isoTimestamp(input.creditedAt);
       const actor = required(input.actor, 'actor');
-      // Prevent duplicate receipt
+      // Duplicate receipt identifier
       if (get('SELECT 1 FROM token_ledger_receipts WHERE receipt_id=?', receiptId)) {
         throw new OpsError('Duplicate receipt id');
       }
-      // Ensure not overpaying
-      const current = tx(() => {
-        const r = all('SELECT credited_amount FROM token_ledger_receipts WHERE order_id=?', orderId);
-        return r.reduce((sum, row) => sum + row.credited_amount, 0);
-      });
-      if (current + amount > order.amount) {
+      // Compute total already credited for this order
+      const totalCredited = all('SELECT credited_amount FROM token_ledger_receipts WHERE order_id=?', orderId)
+        .reduce((sum, row) => sum + row.credited_amount, 0);
+      if (totalCredited + amount > order.amount) {
         throw new OpsError('Receipt would overpay the order');
       }
       run('INSERT INTO token_ledger_receipts VALUES (?,?,?,?,?,?)', receiptId, orderId, amount, at, actor, now());

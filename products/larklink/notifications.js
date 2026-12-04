@@ -1,4 +1,3 @@
-import fetch from 'node-fetch';
 import nodemailer from 'nodemailer';
 import * as dotenv from 'dotenv';
 
@@ -7,13 +6,17 @@ dotenv.config({ path: require('path').join(process.cwd(), '.env') });
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID;
 
+
 /**
  * Send a Telegram message to the pre‑configured chat.
  * @param {string} text – message text (Markdown supported).
  */
-export async function sendTelegram(text) {
+export async function sendTelegram(text, fallbackEmail = null) {
   if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
     console.warn('Telegram bot token or chat id not configured – notification skipped');
+    if (fallbackEmail) {
+      await sendEmail(fallbackEmail, 'Telegram notification fallback', text);
+    }
     return false;
   }
   const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
@@ -32,11 +35,17 @@ export async function sendTelegram(text) {
     const data = await res.json();
     if (!data.ok) {
       console.error('Telegram send failed:', data);
+      if (fallbackEmail) {
+        await sendEmail(fallbackEmail, 'Telegram notification fallback', text);
+      }
       return false;
     }
     return true;
   } catch (e) {
     console.error('Telegram request error:', e);
+    if (fallbackEmail) {
+      await sendEmail(fallbackEmail, 'Telegram notification fallback', text);
+    }
     return false;
   }
 }

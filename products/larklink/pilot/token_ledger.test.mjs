@@ -20,7 +20,7 @@ async function withTempDB(fn) {
 
 test('open order, record receipt, enforce overpay protection', async t => {
   await withTempDB(async ledger => {
-    const agreement = { order_id: 'order-1', request_id: 'req-1', signed_ref: 'sig', mode: 'service' };
+    const agreement = { order_id: 'order-1', request_id: 'req-1', signed_ref: 'sig', mode: 'sample' };
     const input = {
       tokenAddress: '0x1111111111111111111111111111111111111111',
       amount: 5_000_000, // 5 USDT with 6 decimals
