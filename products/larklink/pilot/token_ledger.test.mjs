@@ -28,11 +28,12 @@ test('open order, record receipt, enforce overpay protection', async t => {
       invoiceRef: 'INV-1',
       actor: 'tester',
     };
-    const order = ledger.openOrder(agreement, input);
-    assert.equal(order.amount, 5_000_000);
+      console.log('OPEN RESULT', ledger.openOrder(agreement, input));
+      const order = ledger.openOrder(agreement, input);
+      assert.equal(order.amount, 5_000_000);
 
     // Record a partial receipt
-    const receipt1 = ledger.recordReceipt('order-1', {
+    const receipt1 = await ledger.recordReceipt('order-1', {
       receiptId: 'rcpt-1',
       creditedAmount: 2_000_000,
       creditedAt: new Date().toISOString(),

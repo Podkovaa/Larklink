@@ -94,13 +94,26 @@ export function openTokenLedger(path) {
       if (get('SELECT 1 FROM token_ledger_orders WHERE request_id=? OR invoice_ref=?', agreement.request_id, invoice)) {
         throw new OpsError('Duplicate request or invoice reference');
       }
+      // Insert the order and return the created object
       run('INSERT INTO token_ledger_orders VALUES (?,?,?,?,?,?,?,?,?,?)',
         id, agreement.request_id, agreement.mode, tokenAddr, amount, 5, quote, invoice,
         required(input.actor, 'actor'), now());
-      return findOrder(id);
+      return {
+        order_id: id,
+        request_id: agreement.request_id,
+        mode: agreement.mode,
+        token_address: tokenAddr,
+        amount,
+        reference_usdt: 5,
+        quote_ref: quote,
+        invoice_ref: invoice,
+        actor: required(input.actor, 'actor'),
+        created_at: now()
+      };
+
     }),
     // Record a receipt – must be a single transaction, reject duplicates and over‑payment
-    recordReceipt: (orderId, input) => tx(() => {
+    recordReceipt: async (orderId, input) => tx(() => {
       const order = findOrder(orderId);
       if (!order) throw new OpsError('Order not found');
       const receiptId = required(input.receiptId, 'receipt id');
