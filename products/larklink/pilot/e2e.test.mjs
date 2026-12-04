@@ -189,6 +189,7 @@ if (true) {
   pdf = Buffer.from(await (await response(path + '/reports/2.pdf', 200)).arrayBuffer());
   }
     const appendixBytes = Buffer.from(await (await response(path + '/reports/2.ac23.json', 200)).arrayBuffer());
+const appendix = JSON.parse(appendixBytes.toString());
 let attestation;
   if (chain) {
     const route = path + '/reports/2/attestation';
@@ -308,7 +309,7 @@ let attestation;
   }
   if (process.env.LARKLINK_PILOT_PROOF) {
     await writeFile(process.env.LARKLINK_PILOT_PROOF, JSON.stringify({
-      build: manifest, mode: 'sample', orderId: order, requestId: id, observations, appendix: null,
+      build: manifest, mode: 'sample', orderId: order, requestId: id, observations, appendix,
       pdfSha256: sha256(pdf), ac22: replay?.result ?? null,
       reconciliation: { status: matched.status, receipts: 2, receivedVnd: matched.receivedVnd },
       ...(attestation ? { attestation, creSubmissions: chain.submissions() } : {}),
