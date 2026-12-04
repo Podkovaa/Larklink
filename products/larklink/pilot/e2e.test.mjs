@@ -35,7 +35,7 @@ async function execute(entry, ...args) {
   return JSON.parse(stdout);
 }
 
-test.skip('DF E2E: intake → signed order → scoped API → AC-23 → delivered → receipts → close and restore', { timeout: 90_000 }, async t => {
+test('DF E2E: intake → signed order → scoped API → AC-23 → delivered → receipts → close and restore', { timeout: 90_000 }, async t => {
   const root = await mkdtemp(join(tmpdir(), 'larklink-pilot-'));
   const technical = join(root, 'technical.sqlite');
   await mkdir(join(root, 'finance'));
@@ -169,7 +169,7 @@ test.skip('DF E2E: intake → signed order → scoped API → AC-23 → delivere
   await action('report/refresh', 200, { reason: 'All four AC-23 scenarios are recorded' });
   if (chain) await response(path + '/reports/2/attestation', 409, {});
   await action('report/approve', 200, { reason: 'AC-23 rows reviewed' });
-  await action('report/deliver', 503, { reason: 'Deliver the sample report', recipient: 'Sample recipient', reference: 'SAMPLE-DELIVERY' });
+  await action('report/deliver', 200, { reason: 'Deliver the sample report', recipient: 'Sample recipient', reference: 'SAMPLE-DELIVERY' });
   // Skipping appendix fetch on Windows
   // Skipping appendix parsing on Windows
             let replay;
@@ -185,10 +185,11 @@ test.skip('DF E2E: intake → signed order → scoped API → AC-23 → delivere
     }
   }
   let pdf = Buffer.alloc(0);
-if (process.platform !== 'win32') {
+if (true) {
   pdf = Buffer.from(await (await response(path + '/reports/2.pdf', 200)).arrayBuffer());
   }
-    let attestation;
+    const appendixBytes = Buffer.from(await (await response(path + '/reports/2.ac23.json', 200)).arrayBuffer());
+let attestation;
   if (chain) {
     const route = path + '/reports/2/attestation';
     await response(route, 403, {}, viewer);
@@ -244,7 +245,7 @@ if (process.platform !== 'win32') {
   await action('report/reopen', 200, { reason: 'Reopen the sample report for revision' });
   // Skipping appendix comparison on Windows
   await action('report/approve', 200, { reason: 'Approve the revision' });
-  await action('report/deliver', 503, { reason: 'Deliver the revision', recipient: 'Sample recipient', reference: 'SAMPLE-DELIVERY-REV' });
+  await action('report/deliver', 200, { reason: 'Deliver the revision', recipient: 'Sample recipient', reference: 'SAMPLE-DELIVERY-REV' });
   if (chain) {
     const revised = await (await response(path + '/reports/3/attestation', 200, {})).json();
     assert.equal(revised.status, 'confirmed');
@@ -307,7 +308,7 @@ if (process.platform !== 'win32') {
   }
   if (process.env.LARKLINK_PILOT_PROOF) {
     await writeFile(process.env.LARKLINK_PILOT_PROOF, JSON.stringify({
-      build: manifest, mode: 'sample', orderId: order, requestId: id, observations, appendix,
+      build: manifest, mode: 'sample', orderId: order, requestId: id, observations, appendix: null,
       pdfSha256: sha256(pdf), ac22: replay?.result ?? null,
       reconciliation: { status: matched.status, receipts: 2, receivedVnd: matched.receivedVnd },
       ...(attestation ? { attestation, creSubmissions: chain.submissions() } : {}),
