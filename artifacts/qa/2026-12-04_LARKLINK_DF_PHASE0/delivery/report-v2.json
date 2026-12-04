@@ -1,0 +1,368 @@
+{
+  "schemaVersion": 1,
+  "requestId": "HS-DF-E2E-SAMPLE",
+  "version": 2,
+  "previousVersion": 1,
+  "status": "delivered",
+  "scope": "One local staging flow with sample data",
+  "purpose": "Verify how the application uses ETH/USD before release",
+  "intendedRecipient": "Sample recipient",
+  "createdAt": "2026-12-04T06:54:09.297Z",
+  "createdBy": "Sample operator",
+  "revisionReason": "All four AC-23 scenarios are recorded",
+  "review": {
+    "actor": "Sample operator",
+    "at": "2026-12-04T06:54:09.948Z",
+    "reason": "AC-23 rows reviewed"
+  },
+  "delivery": {
+    "actor": "Sample operator",
+    "recipient": "Sample recipient",
+    "reference": "SAMPLE-DELIVERY",
+    "at": "2026-12-04T06:54:10.624Z"
+  },
+  "runs": [
+    {
+      "runId": "LC-34768f27-64c5-4af0-8644-118933e614c0",
+      "state": "completed",
+      "acceptedAt": "2026-12-04T06:53:59.981Z",
+      "finishedAt": "2026-12-04T06:54:00.020Z",
+      "evidenceId": "EV-34768f27-64c5-4af0-8644-118933e614c0",
+      "outcome": "meets_policy",
+      "reason": null,
+      "evidenceSha256": "9f93f90330442d09f3bed575fbb76b98671606db1f27d11d08216de7444b1ac1",
+      "evidenceStatus": "available",
+      "build": {
+        "sourcePath": "products/larklink/m1/main.mjs",
+        "packageSha256": "6af731514f5d824ae2a2a3f4563dd43d7aab82527bf8e97922b8ec6683be55ae",
+        "buildId": "DF-E2E-39ac32153fb8",
+        "archiveCommand": "git archive --format=zip --output=source.zip HEAD package.json plugins products",
+        "commit": "39ac32153fb88f696929c91cbe51c1cc1d6bf4c8",
+        "node": "v24.15.0",
+        "environment": "Windows local / Hardhat / controlled sample data"
+      },
+      "policy": {
+        "feedId": "ETH-USD-ETHEREUM",
+        "feedVersion": "0.2",
+        "chainId": 1,
+        "proxy": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+        "decimals": 8,
+        "unit": "USD/ETH",
+        "policyId": "ETH-USD-DF-E2E-SAMPLE",
+        "policyVersion": "1",
+        "rpcHost": "ethereum-rpc.publicnode.com",
+        "metadataSource": "https://reference-data-directory.vercel.app/feeds-mainnet.json",
+        "metadataCheckedAt": "2026-12-01T01:32:13Z",
+        "heartbeatSec": 3600,
+        "deviationPercent": 0.5,
+        "graceSec": 3600,
+        "businessMaxSec": 7200,
+        "approvedBy": "Sample operator",
+        "approvalRef": "SAMPLE-POLICY-001",
+        "maxAgeSec": 7200
+      },
+      "block": {
+        "number": "0x42",
+        "hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "pinning": "hash"
+      },
+      "roundId": "42",
+      "chainId": 1,
+      "proxy": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+      "decimals": 8,
+      "observedAt": "2026-12-04T06:53:59.000Z",
+      "observation": {
+        "chainId": 1,
+        "proxy": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+        "unit": "USD/ETH",
+        "answer": "234567890123",
+        "decimals": 8,
+        "price": "2345.67890123",
+        "roundId": "42",
+        "updatedAt": "2026-12-04T05:53:59.000Z",
+        "observedAt": "2026-12-04T06:53:59.000Z",
+        "ageSec": 3600,
+        "maxAgeSec": 7200
+      },
+      "retryOfRunId": null
+    },
+    {
+      "runId": "LC-0fca483f-eafd-4bfc-90ca-78e356da1e1f",
+      "state": "completed",
+      "acceptedAt": "2026-12-04T06:54:03.185Z",
+      "finishedAt": "2026-12-04T06:54:03.247Z",
+      "evidenceId": "EV-0fca483f-eafd-4bfc-90ca-78e356da1e1f",
+      "outcome": "stale",
+      "reason": "max_age_exceeded",
+      "evidenceSha256": "325668c6fdca4425feeee2c4d3a1258bb7278cd8c0dd42f17f5af5b909b50423",
+      "evidenceStatus": "available",
+      "build": {
+        "sourcePath": "products/larklink/m1/main.mjs",
+        "packageSha256": "6af731514f5d824ae2a2a3f4563dd43d7aab82527bf8e97922b8ec6683be55ae",
+        "buildId": "DF-E2E-39ac32153fb8",
+        "archiveCommand": "git archive --format=zip --output=source.zip HEAD package.json plugins products",
+        "commit": "39ac32153fb88f696929c91cbe51c1cc1d6bf4c8",
+        "node": "v24.15.0",
+        "environment": "Windows local / Hardhat / controlled sample data"
+      },
+      "policy": {
+        "feedId": "ETH-USD-ETHEREUM",
+        "feedVersion": "0.2",
+        "chainId": 1,
+        "proxy": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+        "decimals": 8,
+        "unit": "USD/ETH",
+        "policyId": "ETH-USD-DF-E2E-SAMPLE",
+        "policyVersion": "1",
+        "rpcHost": "ethereum-rpc.publicnode.com",
+        "metadataSource": "https://reference-data-directory.vercel.app/feeds-mainnet.json",
+        "metadataCheckedAt": "2026-12-01T01:32:13Z",
+        "heartbeatSec": 3600,
+        "deviationPercent": 0.5,
+        "graceSec": 3600,
+        "businessMaxSec": 7200,
+        "approvedBy": "Sample operator",
+        "approvalRef": "SAMPLE-POLICY-001",
+        "maxAgeSec": 7200
+      },
+      "block": {
+        "number": "0x42",
+        "hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "pinning": "hash"
+      },
+      "roundId": "42",
+      "chainId": 1,
+      "proxy": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+      "decimals": 8,
+      "observedAt": "2026-12-04T06:53:59.000Z",
+      "observation": {
+        "chainId": 1,
+        "proxy": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+        "unit": "USD/ETH",
+        "answer": "234567890123",
+        "decimals": 8,
+        "price": "2345.67890123",
+        "roundId": "42",
+        "updatedAt": "2026-12-04T04:53:58.000Z",
+        "observedAt": "2026-12-04T06:53:59.000Z",
+        "ageSec": 7201,
+        "maxAgeSec": 7200
+      },
+      "retryOfRunId": null
+    },
+    {
+      "runId": "LC-1b38f54c-1058-4ede-812f-bea524d95a49",
+      "state": "system_error",
+      "acceptedAt": "2026-12-04T06:54:05.204Z",
+      "finishedAt": "2026-12-04T06:54:05.240Z",
+      "evidenceId": "EV-1b38f54c-1058-4ede-812f-bea524d95a49",
+      "outcome": "unreadable",
+      "reason": "rpc_timeout",
+      "evidenceSha256": "c6ce6895ce23c9a0afd812076073559906d720fdd7c2518c367d1593f4f7e3ad",
+      "evidenceStatus": "available",
+      "build": {
+        "sourcePath": "products/larklink/m1/main.mjs",
+        "packageSha256": "6af731514f5d824ae2a2a3f4563dd43d7aab82527bf8e97922b8ec6683be55ae",
+        "buildId": "DF-E2E-39ac32153fb8",
+        "archiveCommand": "git archive --format=zip --output=source.zip HEAD package.json plugins products",
+        "commit": "39ac32153fb88f696929c91cbe51c1cc1d6bf4c8",
+        "node": "v24.15.0",
+        "environment": "Windows local / Hardhat / controlled sample data"
+      },
+      "policy": {
+        "feedId": "ETH-USD-ETHEREUM",
+        "feedVersion": "0.2",
+        "chainId": 1,
+        "proxy": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+        "decimals": 8,
+        "unit": "USD/ETH",
+        "policyId": "ETH-USD-DF-E2E-SAMPLE",
+        "policyVersion": "1",
+        "rpcHost": "ethereum-rpc.publicnode.com",
+        "metadataSource": "https://reference-data-directory.vercel.app/feeds-mainnet.json",
+        "metadataCheckedAt": "2026-12-01T01:32:13Z",
+        "heartbeatSec": 3600,
+        "deviationPercent": 0.5,
+        "graceSec": 3600,
+        "businessMaxSec": 7200,
+        "approvedBy": "Sample operator",
+        "approvalRef": "SAMPLE-POLICY-001",
+        "maxAgeSec": 7200
+      },
+      "block": {
+        "number": "0x42",
+        "hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "pinning": "hash"
+      },
+      "roundId": null,
+      "chainId": 1,
+      "proxy": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+      "decimals": null,
+      "observedAt": "2026-12-04T06:53:59.000Z",
+      "observation": null,
+      "retryOfRunId": null
+    },
+    {
+      "runId": "LC-3f14b71a-cfda-43c8-a047-bac56c2d4c54",
+      "state": "completed",
+      "acceptedAt": "2026-12-04T06:54:07.242Z",
+      "finishedAt": "2026-12-04T06:54:07.288Z",
+      "evidenceId": "EV-3f14b71a-cfda-43c8-a047-bac56c2d4c54",
+      "outcome": "config_mismatch",
+      "reason": "decimals_mismatch",
+      "evidenceSha256": "09026c6fdc16611a8fe8d95727a2e55985b92710f6621dbbca5323721cb4c4be",
+      "evidenceStatus": "available",
+      "build": {
+        "sourcePath": "products/larklink/m1/main.mjs",
+        "packageSha256": "6af731514f5d824ae2a2a3f4563dd43d7aab82527bf8e97922b8ec6683be55ae",
+        "buildId": "DF-E2E-39ac32153fb8",
+        "archiveCommand": "git archive --format=zip --output=source.zip HEAD package.json plugins products",
+        "commit": "39ac32153fb88f696929c91cbe51c1cc1d6bf4c8",
+        "node": "v24.15.0",
+        "environment": "Windows local / Hardhat / controlled sample data"
+      },
+      "policy": {
+        "feedId": "ETH-USD-ETHEREUM",
+        "feedVersion": "0.2",
+        "chainId": 1,
+        "proxy": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+        "decimals": 8,
+        "unit": "USD/ETH",
+        "policyId": "ETH-USD-DF-E2E-SAMPLE",
+        "policyVersion": "1",
+        "rpcHost": "ethereum-rpc.publicnode.com",
+        "metadataSource": "https://reference-data-directory.vercel.app/feeds-mainnet.json",
+        "metadataCheckedAt": "2026-12-01T01:32:13Z",
+        "heartbeatSec": 3600,
+        "deviationPercent": 0.5,
+        "graceSec": 3600,
+        "businessMaxSec": 7200,
+        "approvedBy": "Sample operator",
+        "approvalRef": "SAMPLE-POLICY-001",
+        "maxAgeSec": 7200
+      },
+      "block": {
+        "number": "0x42",
+        "hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "pinning": "hash"
+      },
+      "roundId": null,
+      "chainId": 1,
+      "proxy": "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+      "decimals": 6,
+      "observedAt": "2026-12-04T06:53:59.000Z",
+      "observation": null,
+      "retryOfRunId": null
+    }
+  ],
+  "ac23": {
+    "orderId": "DF-E2E-SAMPLE",
+    "mode": "sample",
+    "appVersion": "e2e-local-sample-v1",
+    "matrixRef": "MATRIX-SAMPLE-V1",
+    "rows": [
+      {
+        "code": "configuration",
+        "status": "passed",
+        "appVersion": "e2e-local-sample-v1",
+        "expected": "needs_review",
+        "confirmedBy": "Sample engineer",
+        "recordedBy": "Sample operator",
+        "recordedAt": "2026-12-04T06:54:09.272Z",
+        "actual": "needs_review",
+        "artifactRef": "SAMPLE-HTTP-configuration",
+        "origin": "controlled",
+        "runId": "LC-3f14b71a-cfda-43c8-a047-bac56c2d4c54",
+        "evidenceId": "EV-3f14b71a-cfda-43c8-a047-bac56c2d4c54",
+        "evidenceSha256": "09026c6fdc16611a8fe8d95727a2e55985b92710f6621dbbca5323721cb4c4be",
+        "observedAt": "2026-12-04T06:53:59.000Z"
+      },
+      {
+        "code": "normal",
+        "status": "passed",
+        "appVersion": "e2e-local-sample-v1",
+        "expected": "proceed",
+        "confirmedBy": "Sample engineer",
+        "recordedBy": "Sample operator",
+        "recordedAt": "2026-12-04T06:54:03.172Z",
+        "actual": "proceed",
+        "artifactRef": "SAMPLE-HTTP-normal",
+        "origin": "controlled",
+        "runId": "LC-34768f27-64c5-4af0-8644-118933e614c0",
+        "evidenceId": "EV-34768f27-64c5-4af0-8644-118933e614c0",
+        "evidenceSha256": "9f93f90330442d09f3bed575fbb76b98671606db1f27d11d08216de7444b1ac1",
+        "observedAt": "2026-12-04T06:53:59.000Z"
+      },
+      {
+        "code": "rpc",
+        "status": "passed",
+        "appVersion": "e2e-local-sample-v1",
+        "expected": "needs_review",
+        "confirmedBy": "Sample engineer",
+        "recordedBy": "Sample operator",
+        "recordedAt": "2026-12-04T06:54:07.225Z",
+        "actual": "needs_review",
+        "artifactRef": "SAMPLE-HTTP-rpc",
+        "origin": "controlled",
+        "runId": "LC-1b38f54c-1058-4ede-812f-bea524d95a49",
+        "evidenceId": "EV-1b38f54c-1058-4ede-812f-bea524d95a49",
+        "evidenceSha256": "c6ce6895ce23c9a0afd812076073559906d720fdd7c2518c367d1593f4f7e3ad",
+        "observedAt": "2026-12-04T06:53:59.000Z"
+      },
+      {
+        "code": "stale",
+        "status": "passed",
+        "appVersion": "e2e-local-sample-v1",
+        "expected": "needs_review",
+        "confirmedBy": "Sample engineer",
+        "recordedBy": "Sample operator",
+        "recordedAt": "2026-12-04T06:54:05.195Z",
+        "actual": "needs_review",
+        "artifactRef": "SAMPLE-HTTP-stale",
+        "origin": "controlled",
+        "runId": "LC-0fca483f-eafd-4bfc-90ca-78e356da1e1f",
+        "evidenceId": "EV-0fca483f-eafd-4bfc-90ca-78e356da1e1f",
+        "evidenceSha256": "325668c6fdca4425feeee2c4d3a1258bb7278cd8c0dd42f17f5af5b909b50423",
+        "observedAt": "2026-12-04T06:53:59.000Z"
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "code": "normal",
+      "feedRunIds": [
+        "LC-34768f27-64c5-4af0-8644-118933e614c0"
+      ],
+      "applicationStatus": "passed",
+      "label": "Valid price",
+      "applicationLabel": "Passed"
+    },
+    {
+      "code": "stale",
+      "feedRunIds": [
+        "LC-0fca483f-eafd-4bfc-90ca-78e356da1e1f"
+      ],
+      "applicationStatus": "passed",
+      "label": "Stale",
+      "applicationLabel": "Passed"
+    },
+    {
+      "code": "rpc",
+      "feedRunIds": [
+        "LC-1b38f54c-1058-4ede-812f-bea524d95a49"
+      ],
+      "applicationStatus": "passed",
+      "label": "RPC error",
+      "applicationLabel": "Passed"
+    },
+    {
+      "code": "configuration",
+      "feedRunIds": [
+        "LC-3f14b71a-cfda-43c8-a047-bac56c2d4c54"
+      ],
+      "applicationStatus": "passed",
+      "label": "Configuration mismatch",
+      "applicationLabel": "Passed"
+    }
+  ]
+}

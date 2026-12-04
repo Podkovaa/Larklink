@@ -1,0 +1,2 @@
+# Preserve the exact delivered bytes and their manifest hashes on checkout.
+* -text

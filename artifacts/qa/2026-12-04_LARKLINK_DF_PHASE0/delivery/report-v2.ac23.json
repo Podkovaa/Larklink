@@ -1,0 +1,86 @@
+{
+  "requestId": "HS-DF-E2E-SAMPLE",
+  "reportVersion": 2,
+  "reportStatus": "delivered",
+  "orderId": "DF-E2E-SAMPLE",
+  "mode": "sample",
+  "appVersion": "e2e-local-sample-v1",
+  "matrixRef": "MATRIX-SAMPLE-V1",
+  "rows": [
+    {
+      "code": "configuration",
+      "status": "passed",
+      "appVersion": "e2e-local-sample-v1",
+      "expected": "needs_review",
+      "confirmedBy": "Sample engineer",
+      "recordedBy": "Sample operator",
+      "recordedAt": "2026-12-04T06:54:09.272Z",
+      "actual": "needs_review",
+      "artifactRef": "SAMPLE-HTTP-configuration",
+      "origin": "controlled",
+      "runId": "LC-3f14b71a-cfda-43c8-a047-bac56c2d4c54",
+      "evidenceId": "EV-3f14b71a-cfda-43c8-a047-bac56c2d4c54",
+      "evidenceSha256": "09026c6fdc16611a8fe8d95727a2e55985b92710f6621dbbca5323721cb4c4be",
+      "observedAt": "2026-12-04T06:53:59.000Z"
+    },
+    {
+      "code": "normal",
+      "status": "passed",
+      "appVersion": "e2e-local-sample-v1",
+      "expected": "proceed",
+      "confirmedBy": "Sample engineer",
+      "recordedBy": "Sample operator",
+      "recordedAt": "2026-12-04T06:54:03.172Z",
+      "actual": "proceed",
+      "artifactRef": "SAMPLE-HTTP-normal",
+      "origin": "controlled",
+      "runId": "LC-34768f27-64c5-4af0-8644-118933e614c0",
+      "evidenceId": "EV-34768f27-64c5-4af0-8644-118933e614c0",
+      "evidenceSha256": "9f93f90330442d09f3bed575fbb76b98671606db1f27d11d08216de7444b1ac1",
+      "observedAt": "2026-12-04T06:53:59.000Z"
+    },
+    {
+      "code": "rpc",
+      "status": "passed",
+      "appVersion": "e2e-local-sample-v1",
+      "expected": "needs_review",
+      "confirmedBy": "Sample engineer",
+      "recordedBy": "Sample operator",
+      "recordedAt": "2026-12-04T06:54:07.225Z",
+      "actual": "needs_review",
+      "artifactRef": "SAMPLE-HTTP-rpc",
+      "origin": "controlled",
+      "runId": "LC-1b38f54c-1058-4ede-812f-bea524d95a49",
+      "evidenceId": "EV-1b38f54c-1058-4ede-812f-bea524d95a49",
+      "evidenceSha256": "c6ce6895ce23c9a0afd812076073559906d720fdd7c2518c367d1593f4f7e3ad",
+      "observedAt": "2026-12-04T06:53:59.000Z"
+    },
+    {
+      "code": "stale",
+      "status": "passed",
+      "appVersion": "e2e-local-sample-v1",
+      "expected": "needs_review",
+      "confirmedBy": "Sample engineer",
+      "recordedBy": "Sample operator",
+      "recordedAt": "2026-12-04T06:54:05.195Z",
+      "actual": "needs_review",
+      "artifactRef": "SAMPLE-HTTP-stale",
+      "origin": "controlled",
+      "runId": "LC-0fca483f-eafd-4bfc-90ca-78e356da1e1f",
+      "evidenceId": "EV-0fca483f-eafd-4bfc-90ca-78e356da1e1f",
+      "evidenceSha256": "325668c6fdca4425feeee2c4d3a1258bb7278cd8c0dd42f17f5af5b909b50423",
+      "observedAt": "2026-12-04T06:53:59.000Z"
+    }
+  ],
+  "review": {
+    "actor": "Sample operator",
+    "at": "2026-12-04T06:54:09.948Z",
+    "reason": "AC-23 rows reviewed"
+  },
+  "delivery": {
+    "actor": "Sample operator",
+    "recipient": "Sample recipient",
+    "reference": "SAMPLE-DELIVERY",
+    "at": "2026-12-04T06:54:10.624Z"
+  }
+}
