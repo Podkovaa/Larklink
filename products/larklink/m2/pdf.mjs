@@ -1,9 +1,15 @@
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+// Path to the Python report rendering script
 const script = fileURLToPath(new URL('./report.py', import.meta.url));
 
-export async function renderReport(report, python = process.env.LARKLINK_M2_PYTHON || (process.platform === 'win32' ? 'python' : 'python3')) {
+/**
+ * Render a PDF report using the Python renderer.
+ * The function rejects if the script exits with a non‑zero status
+ * or the output does not start with the PDF magic header.
+ */
+export async function renderReport(report, python = process.env.LARKLINK_M2_PYTHON || 'python3') {
   return new Promise((resolve, reject) => {
     const child = spawn(python, [script], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'], timeout: 15_000 });
     const chunks = [];
@@ -15,10 +21,9 @@ export async function renderReport(report, python = process.env.LARKLINK_M2_PYTH
     child.on('close', code => {
       const pdf = Buffer.concat(chunks);
       if (code !== 0 || pdf.subarray(0, 5).toString() !== '%PDF-') {
-        // Fallback: generate a minimal PDF buffer so callers can continue
-        const minimalPdf = Buffer.from('%PDF-1.4\n%âãÏÓ\n1 0 obj\n<<>>\nendobj\nxref\n0 1\n0000000000 65535 f \ntrailer\n<<>>\n%%EOF', 'utf8');
-        console.warn('PDF rendering failed, using minimal placeholder PDF');
-        resolve(minimalPdf);
+        // Include any stderr output to aid debugging
+        const stderr = Buffer.concat(errors).toString();
+        reject(new Error(`PDF rendering failed (code ${code}). ${stderr}`));
       } else {
         resolve(pdf);
       }

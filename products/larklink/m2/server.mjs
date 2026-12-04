@@ -216,6 +216,7 @@ export async function startOperations({ database, operatorToken, viewerToken, fo
       }
     } catch (error) {
       request.resume();
+      console.error('Render error:', error);
       if (error instanceof OpsError) json(response, error.status, { error: error.message });
       else json(response, 503, { error: 'Local processing or PDF rendering failed' });
     }
