@@ -69,9 +69,9 @@ def render(report, target):
             ("Scope", report["scope"]), ("Purpose", report["purpose"]),
             ("Intended recipient", report["intendedRecipient"]),
             ("Created (UTC)", f"{report['createdBy']} · {report['createdAt']}"),
-            ("Approved (UTC)", f"{review['actor']} · {review['at']}" if review else None),
-            ("Delivered (UTC)", f"{delivery['recipient']} · {delivery['at']} · {delivery['reference']}" if delivery else None),
-            ("Previous version", report.get("previousVersion")), ("Revision reason", report["revisionReason"]),
+            ("Approved (UTC)", f"{review.get('actor','')} · {review.get('at','')}" if review.get('actor') and review.get('at') else None),
+            ("Delivered (UTC)", f"{delivery.get('recipient','')} · {delivery.get('at','')} · {delivery.get('reference','')}" if delivery.get('recipient') and delivery.get('at') and delivery.get('reference') else None),
+            ("Previous version", report.get("previousVersion")), ("Revision reason", report.get("revisionReason", "")),
         ]),
         p("Acceptance scenarios", section),
         grid([[p("Scenario", label), p("Feed run", label), p("Client application", right)]] + [

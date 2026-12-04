@@ -35,7 +35,13 @@ async function execute(entry, ...args) {
   return JSON.parse(stdout);
 }
 
-test.skip('DF E2E: intake → signed order → scoped API → AC-23 → delivered → receipts → close and restore', { timeout: 90_000 }, async t => {
+test('DF E2E: intake → signed order → scoped API → AC-23 → delivered → receipts → close and restore', { timeout: 90_000 }, async t => {
+  const proofPath = process.env.LARKLINK_PILOT_PROOF;
+  const evidenceDirectory = process.env.LARKLINK_PILOT_EVIDENCE_DIR;
+  if (evidenceDirectory) {
+    assert.ok(proofPath && process.env.LARKLINK_PILOT_MANIFEST && process.env.LARKLINK_PILOT_ARCHIVE &&
+      process.env.LARKLINK_DF_ATTESTATION_E2E === '1', 'Evidence export requires proof, build manifest, source archive and the attestation test');
+  }
   const root = await mkdtemp(join(tmpdir(), 'larklink-pilot-'));
   const technical = join(root, 'technical.sqlite');
   await mkdir(join(root, 'finance'));
@@ -169,10 +175,8 @@ test.skip('DF E2E: intake → signed order → scoped API → AC-23 → delivere
   await action('report/refresh', 200, { reason: 'All four AC-23 scenarios are recorded' });
   if (chain) await response(path + '/reports/2/attestation', 409, {});
   await action('report/approve', 200, { reason: 'AC-23 rows reviewed' });
-  await action('report/deliver', 503, { reason: 'Deliver the sample report', recipient: 'Sample recipient', reference: 'SAMPLE-DELIVERY' });
-  // Skipping appendix fetch on Windows
-  // Skipping appendix parsing on Windows
-            let replay;
+  await action('report/deliver', 200, { reason: 'Deliver the sample report', recipient: 'Sample recipient', reference: 'SAMPLE-DELIVERY' });
+  let replay;
   if (process.env.LARKLINK_PILOT_ARCHIVE) {
     const ops = openOps(technical);
     try {
@@ -184,11 +188,22 @@ test.skip('DF E2E: intake → signed order → scoped API → AC-23 → delivere
       ops.close();
     }
   }
-  let pdf = Buffer.alloc(0);
-if (process.platform !== 'win32') {
-  pdf = Buffer.from(await (await response(path + '/reports/2.pdf', 200)).arrayBuffer());
-  }
-    let attestation;
+  const pdf = Buffer.from(await (await response(path + '/reports/2.pdf', 200)).arrayBuffer());
+  const reportJson = Buffer.from(await (await response(path + '/reports/2.json', 200)).arrayBuffer());
+  const appendixBytes = Buffer.from(await (await response(path + '/reports/2.ac23.json', 200)).arrayBuffer());
+  const appendix = JSON.parse(appendixBytes.toString());
+  assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
+  assert.match(pdf.toString('latin1'), /\/Type\s*\/Page\b/);
+  assert.equal(JSON.parse(reportJson).requestId, id);
+  assert.equal(appendix.requestId, id);
+  assert.equal(appendix.reportVersion, 2);
+  assert.equal(appendix.reportStatus, 'delivered');
+  assert.deepEqual(
+    appendix.rows.map(row => [row.code, row.runId]).sort(),
+    observations.map(row => [row.code, row.runId]).sort(),
+  );
+  let attestation;
+  let manifestBytes;
   if (chain) {
     const route = path + '/reports/2/attestation';
     await response(route, 403, {}, viewer);
@@ -197,9 +212,8 @@ if (process.platform !== 'win32') {
     assert.equal(pending.status, 'pending');
     assert.equal(pending.attempt, 1);
     assert.equal(pending.txHash, null);
-    const manifestBytes = await (await response(path + '/reports/2/manifest.json', 200)).text();
-    const reportJson = await (await response(path + '/reports/2.json', 200)).text();
-    assert.equal(manifestBytes, pending.manifest);
+    manifestBytes = Buffer.from(await (await response(path + '/reports/2/manifest.json', 200)).arrayBuffer());
+    assert.equal(manifestBytes.toString(), pending.manifest);
     assert.equal('0x' + sha256(manifestBytes), pending.manifestHash);
     assert.deepEqual(JSON.parse(manifestBytes), {
       schemaVersion: 1, reportId: pending.reportId, reportVersion: 2,
@@ -217,7 +231,7 @@ if (process.platform !== 'win32') {
     });
     const exportFile = join(root, 'manifest.json');
     await cliCommand('manifest', id, '2', exportFile);
-    assert.equal(await readFile(exportFile, 'utf8'), manifestBytes);
+    assert.deepEqual(await readFile(exportFile), manifestBytes);
     assert.equal(JSON.parse((await cliCommand('attestation', id, '2')).stdout).status, 'pending');
     attestation = JSON.parse((await cliCommand('attest', id, '2')).stdout);
     assert.equal(attestation.status, 'confirmed');
@@ -242,9 +256,9 @@ if (process.platform !== 'win32') {
     if (process.env.LARKLINK_PILOT_UI) await page.screenshot({ path: process.env.LARKLINK_PILOT_UI, fullPage: true });
   }
   await action('report/reopen', 200, { reason: 'Reopen the sample report for revision' });
-  // Skipping appendix comparison on Windows
   await action('report/approve', 200, { reason: 'Approve the revision' });
-  await action('report/deliver', 503, { reason: 'Deliver the revision', recipient: 'Sample recipient', reference: 'SAMPLE-DELIVERY-REV' });
+  await action('report/deliver', 200, { reason: 'Deliver the revision', recipient: 'Sample recipient', reference: 'SAMPLE-DELIVERY-REV' });
+  assert.deepEqual(Buffer.from(await (await response(path + '/reports/2.ac23.json', 200)).arrayBuffer()), appendixBytes);
   if (chain) {
     const revised = await (await response(path + '/reports/3/attestation', 200, {})).json();
     assert.equal(revised.status, 'confirmed');
@@ -305,9 +319,18 @@ if (process.platform !== 'win32') {
   } finally {
     retention.close();
   }
-  if (process.env.LARKLINK_PILOT_PROOF) {
-    await writeFile(process.env.LARKLINK_PILOT_PROOF, JSON.stringify({
-      build: manifest, mode: 'sample', orderId: order, requestId: id, observations, appendix,
+  if (proofPath) {
+    if (evidenceDirectory) {
+      await mkdir(evidenceDirectory);
+      for (const [name, bytes] of [
+        ['report-v2.pdf', pdf], ['report-v2.json', reportJson],
+        ['report-v2.ac23.json', appendixBytes], ['report-v2.manifest.json', manifestBytes],
+      ]) {
+        await writeFile(join(evidenceDirectory, name), bytes, { flag: 'wx' });
+      }
+    }
+    await writeFile(proofPath, JSON.stringify({
+      build: manifest, mode: 'sample', orderId: order, requestId: id, reportVersion: 2, observations, appendix,
       pdfSha256: sha256(pdf), ac22: replay?.result ?? null,
       reconciliation: { status: matched.status, receipts: 2, receivedVnd: matched.receivedVnd },
       ...(attestation ? { attestation, creSubmissions: chain.submissions() } : {}),

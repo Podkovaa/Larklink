@@ -1,0 +1,14 @@
+
+> larklink-plugin@0.2.0 test:attestation
+> node onchain/scripts/test-df-attestation.mjs
+
+Nothing to compile
+✔ DF E2E: intake → signed order → scoped API → AC-23 → delivered → receipts → close and restore (21503.763ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21515.1632

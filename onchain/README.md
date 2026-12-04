@@ -2,6 +2,42 @@
 
 `ReportRecorder` stores a manifest SHA-256 by delivered report ID. DF reconciles VND in a separate ledger. `RewardEscrow` has its own suite in this Hardhat project.
 
+## DF token checkout rehearsal
+
+Use separate payer and operator accounts with a browser wallet. The operator opens the order against the signed scope hash. The payer approves the exact deposit and funds it. The operator records start, then submits a payout proposal referencing the delivered manifest. Both parties verify the evidence file and sign the current proposal. The operator submits both signatures and verifies the confirmed payout. For cancellation after start, record a cancellation request, propose a split against the agreed statement, and collect new approvals. Before start the payer can reclaim the entire deposit directly.
+
+From the repository root, install the locked on-chain dependencies and start a local chain in a dedicated terminal.
+
+```powershell
+npm ci --prefix onchain
+Push-Location onchain
+npx hardhat node --hostname 127.0.0.1
+```
+
+In a second terminal, choose a new configuration path and deploy using the local test accounts.
+
+```powershell
+$env:LARKLINK_TOKEN_CHAIN_ID = '31337'
+$env:LARKLINK_TOKEN_CONFIG = Join-Path $env:TEMP ('larklink-token-' + [guid]::NewGuid() + '.json')
+Push-Location onchain
+npx hardhat run scripts/deploy-df-token.js --network localhost
+Pop-Location
+if ($LASTEXITCODE -ne 0) { throw 'Local deployment failed' }
+node onchain/scripts/serve-df-checkout.mjs $env:LARKLINK_TOKEN_CONFIG
+```
+
+Open localhost port 4330 in the browser with the wallet extension. Use the printed local account addresses with chain ID 31337. For an approved mobile rehearsal, serve behind the approved HTTPS ingress and open the checkout in the wallet's browser. Use Sepolia and dedicated test wallets only after the Founder approves the network, addresses, and gas budget. The checkout accepts injected EVM wallets and sends no transactions from the server.
+
+Use sample scope and delivered manifest SHA-256 values. Exchange the payer's approval signature through the agreed private channel. The prototype reads state directly from the rehearsal chain, uses one local confirmation and three Sepolia confirmations for newly submitted transactions, and leaves test tokens pending when a signer is unavailable after work starts. It does not send Telegram messages or post receipts to the DF operator store. Use the order ID and recorded transaction hashes to inspect a pending or replaced transaction before retrying.
+
+Verify a completed payout from the repository root and retain the resulting JSON in the rehearsal evidence store.
+
+```powershell
+node onchain/scripts/verify-df-payout.mjs <deployment.json> <order-id> <tx-hash> <evidence.json>
+```
+
+Provide the exact delivered manifest for a full payout and the agreed statement for a cancellation split. A full refund before start has no evidence-file argument. The verifier checks the configured chain, canonical receipt, order state, proposal hash and token transfers. Use `LARKLINK_TOKEN_RPC` to select the approved Sepolia RPC during a public rehearsal.
+
 ## Build, test, and deploy locally
 
 Run from `onchain`:

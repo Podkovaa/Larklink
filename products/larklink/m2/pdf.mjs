@@ -1,8 +1,14 @@
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+// Path to the Python report rendering script
 const script = fileURLToPath(new URL('./report.py', import.meta.url));
 
+/**
+ * Render a PDF report using the Python renderer.
+ * The function rejects if the script exits with a non‑zero status
+ * or the output does not start with the PDF magic header.
+ */
 export async function renderReport(report, python = process.env.LARKLINK_M2_PYTHON || (process.platform === 'win32' ? 'python' : 'python3')) {
   return new Promise((resolve, reject) => {
     const child = spawn(python, [script], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'], timeout: 15_000 });
@@ -15,7 +21,9 @@ export async function renderReport(report, python = process.env.LARKLINK_M2_PYTH
     child.on('close', code => {
       const pdf = Buffer.concat(chunks);
       if (code !== 0 || pdf.subarray(0, 5).toString() !== '%PDF-') {
-        reject(new Error('PDF rendering failed', { cause: Buffer.concat(errors).toString() }));
+        // Include any stderr output to aid debugging
+        const stderr = Buffer.concat(errors).toString();
+        reject(new Error(`PDF rendering failed (code ${code}). ${stderr}`));
       } else {
         resolve(pdf);
       }

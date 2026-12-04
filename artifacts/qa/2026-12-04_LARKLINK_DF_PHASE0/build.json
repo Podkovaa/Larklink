@@ -1,0 +1,9 @@
+{
+  "sourcePath": "products/larklink/m1/main.mjs",
+  "packageSha256": "6af731514f5d824ae2a2a3f4563dd43d7aab82527bf8e97922b8ec6683be55ae",
+  "buildId": "DF-E2E-39ac32153fb8",
+  "archiveCommand": "git archive --format=zip --output=source.zip HEAD package.json plugins products",
+  "commit": "39ac32153fb88f696929c91cbe51c1cc1d6bf4c8",
+  "node": "v24.15.0",
+  "environment": "Windows local / Hardhat / controlled sample data"
+}

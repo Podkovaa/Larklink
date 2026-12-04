@@ -217,7 +217,10 @@ export async function startOperations({ database, operatorToken, viewerToken, fo
     } catch (error) {
       request.resume();
       if (error instanceof OpsError) json(response, error.status, { error: error.message });
-      else json(response, 503, { error: 'Local processing or PDF rendering failed' });
+      else {
+        console.error('Local processing failed', { type: error.name, code: error.code });
+        json(response, 503, { error: 'Local processing or PDF rendering failed' });
+      }
     }
   });
   try {
