@@ -1,0 +1,18 @@
+{
+  "orderId": "0x695f153835b7f0f452c039f049e5d2ccc481a157542ed97143c842b228993bdd",
+  "chainId": 31337,
+  "escrow": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+  "token": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "transactionHash": "0x8e403fa5510b4805e7fb440b313c2c2f83fc07fc6cb55b168531707449d7043d",
+  "blockHash": "0xf8cc45457ed4061cb7f29a6509f14919adee8cac52b0cee79f4daf3b4e2beea4",
+  "confirmations": 1,
+  "gasUsed": "93495",
+  "outcome": "full-release",
+  "scopeHash": "0xc6e6aff70fb97df3a6c4d04ebebc4b9abd2d329e696837beffc966402dfc94bf",
+  "evidenceHash": "0x7fc91a48bdecf23a4625cb3af311840247c2558940d2d9806a7cfad4b8a9b54a",
+  "revision": "1",
+  "payer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+  "operator": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "operatorAmount": "5000000",
+  "payerAmount": "0"
+}

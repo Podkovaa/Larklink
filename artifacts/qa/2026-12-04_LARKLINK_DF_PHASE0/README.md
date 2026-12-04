@@ -18,5 +18,6 @@ Request `HS-DF-E2E-SAMPLE`, order `DF-E2E-SAMPLE`, delivered report version 2. T
 
 - [Proof](proof.json) and [attestation test log](attestation-results.txt)
 - [Delivered PDF](delivery/report-v2.pdf), [report JSON](delivery/report-v2.json), [AC-23 appendix](delivery/report-v2.ac23.json), and [manifest](delivery/report-v2.manifest.json)
+- [Verified token payout](token-rehearsal-payout.json) from the mobile viewport rehearsal. Both simulated wallets signed over the hash of the exact delivered manifest in this bundle. The receipt verifier confirmed 5 mock USDT to the operator and rejected a different manifest file.
 
 The payment rehearsal used local test wallets. Public Sepolia, physical-device MetaMask and external Telegram delivery remain separate acceptance activities.
